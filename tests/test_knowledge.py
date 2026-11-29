@@ -27,6 +27,27 @@ def test_catalog_roundtrip():
     assert raw["course_rows"][0] == [37, "code-up-starter", "استارتر", 1, None, True]
 
 
+def test_catalog_import_from_saved_mcp_responses(tmp_path):
+    from jcs.snapshots import catalog_import
+    t = tmp_path / "tracks.json"
+    t.write_text(json.dumps({"model_key": "track", "items": [
+        {"id": 1, "slug": "code-up", "title_fa": "کدآپ", "is_visible": True, "show_in_landing": True,
+         "available_for_role": {"student": True}}]}), encoding="utf-8")
+    c1 = tmp_path / "c1.json"
+    c1.write_text(json.dumps({"model_key": "course", "items": [
+        {"id": 37, "slug": "code-up-starter", "title_fa": "استارتر", "track_id": 1, "level": None,
+         "is_enabled": True}]}), encoding="utf-8")
+    c2 = tmp_path / "c2.json"  # second page, plus a duplicate that must not double-count
+    c2.write_text(json.dumps({"model_key": "course", "items": [
+        {"id": 37, "slug": "code-up-starter", "title_fa": "استارتر", "track_id": 1, "level": None,
+         "is_enabled": True},
+        {"id": 1, "slug": "code-up-1", "title_fa": "سطح ۱", "track_id": 1, "level": 1, "is_enabled": True}]}),
+        encoding="utf-8")
+    out = tmp_path / "catalog.json"
+    assert catalog_import([t, c1, c2], out) == {"tracks": 1, "courses": 2}
+    assert [c["id"] for c in load_catalog(out)["courses"]] == [1, 37]
+
+
 def test_characters_point_to_real_tracks():
     cat = load_catalog()
     by_slug = {t["slug"]: t["id"] for t in cat["tracks"]}

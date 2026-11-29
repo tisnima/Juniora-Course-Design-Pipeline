@@ -106,6 +106,35 @@ def catalog_refresh(client: McpClient, out: Path = paths.CATALOG_SNAPSHOT) -> di
     return {"tracks": len(tracks), "courses": len(courses)}
 
 
+def _items(path: Path) -> tuple[str | None, list[dict]]:
+    """Read a saved list-*-tool response: {"model_key": ..., "items": [...]} or a bare list."""
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(raw, list):
+        return None, raw
+    return raw.get("model_key"), raw.get("items", [])
+
+
+def catalog_import(files: list[Path], out: Path = paths.CATALOG_SNAPSHOT) -> dict:
+    """Build the snapshot from list-tracks/list-courses responses saved by the agent
+    (the server is OAuth-only, so the CLI cannot fetch them itself)."""
+    tracks: dict[int, dict] = {}
+    courses: dict[int, dict] = {}
+    for f in files:
+        key, items = _items(f)
+        if key is None and items:
+            key = "track" if "available_for_role" in items[0] else "course"
+        target = {"track": tracks, "course": courses}.get(key)
+        if target is None:
+            raise ValueError(f"{f}: not a list-tracks/list-courses response (model_key={key!r})")
+        for it in items:
+            target[it["id"]] = it
+    if not tracks or not courses:
+        raise ValueError("need at least one tracks file and one courses file")
+    out.write_text(json.dumps(compact_catalog(list(tracks.values()), list(courses.values())),
+                              ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"tracks": len(tracks), "courses": len(courses)}
+
+
 def load_catalog(path: Path = paths.CATALOG_SNAPSHOT) -> dict:
     """Return {"tracks": [dict], "courses": [dict]} from the compact snapshot."""
     if not path.exists():

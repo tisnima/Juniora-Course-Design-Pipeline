@@ -39,6 +39,22 @@ def test_skills_have_valid_frontmatter():
         assert body.strip()
 
 
+def test_agents_and_commands_frontmatter():
+    agents = sorted((PLUGIN / "agents").glob("*.md"))
+    assert {a.stem for a in agents} >= {"spec-author", "course-architect"}
+    for a in agents:
+        meta, body = frontmatter(a)
+        assert meta["name"] == a.stem and meta["description"] and body.strip()
+        tools = [t.strip() for t in meta.get("tools", "").split(",") if t.strip()]
+        # subagents may read the site but never write it (only the publisher will, from M4)
+        assert not [t for t in tools if re.search(r"juniora-content-mcp__(create|update)-", t)], a.stem
+    commands = {c.stem: frontmatter(c) for c in (PLUGIN / "commands").glob("*.md")}
+    assert {"new", "continue", "status", "approve"} <= set(commands)
+    for name, (meta, body) in commands.items():
+        assert meta["description"], name
+    assert commands["approve"][0].get("disable-model-invocation") is True  # only humans pass gates
+
+
 def test_skill_file_references_exist():
     """Paths a skill tells the agent to read must exist (relative to the plugin or the skill)."""
     for d in SKILLS:

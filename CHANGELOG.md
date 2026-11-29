@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (2026-11-29), M2 design
+- OAuth-only access: the CLI no longer needs a token; `catalog import` builds the snapshot
+  from list-tool responses saved by the agent.
+- `blueprint lint` (BP-001…020, each tied to a playbook rule) and `blueprint render`
+  (gate-1 view: lesson table, outcome→assessment matrix, top-10 churn-risk steps, nudges).
+- `status`: stage line, gates, and who the course is waiting on.
+- Skills: jcs-pipeline, course-design (+ blueprint format), retention-playbook (R1-R23 + evidence).
+- Agents: spec-author, course-architect (read-only MCP tools).
+- Commands: /jcs:new, /jcs:continue, /jcs:status, /jcs:approve (human only).
+- Templates: blueprint.yaml. Tests: 113.
+
 ## 0.1.0 (2026-11-29), M1 foundation
 - Plugin `jcs` + marketplace `juniora`.
 - CLI (`plugins/jcs/cli/run.py`): `init`, `state show|set-stage|approve`, `spec lint`

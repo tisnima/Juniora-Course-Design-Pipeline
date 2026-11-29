@@ -81,15 +81,23 @@ The PostToolUse hook appends `{op, model, id, slug, version}` to `.jcs/ledger.js
 after every write. Use the ledger to decide create vs update; never create a
 second record for a slug that is already in the ledger.
 
-## Rate limits and the CLI
+## Who talks to the server
 
-The server allows roughly one request per 1.3 s and answers 429 when pushed.
-The CLI (`python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" …`) throttles and backs off by
-itself. It talks to `https://juniora.org/mcp/content` directly and needs a valid
-`JUNIORA_CONTENT_MCP_TOKEN`. Claude Code itself connects with OAuth, so when the
-token is missing or expired (HTTP 401), do the same reads/writes through the
-`mcp__juniora-content-mcp__*` tools instead; the hooks guard those too.
-When calling MCP tools yourself, call them one at a time, not in parallel batches.
+**All reads and writes go through Claude's own MCP tools** (`mcp__juniora-content-mcp__*`).
+The server is connected with OAuth; there is no API token (decided 2026-11-29).
+The hooks guard and log those calls. The CLI never calls the server; it works on
+local files only. To refresh a snapshot, call the MCP list tool yourself, save the
+raw JSON response to a file, and let the CLI import it:
+
+```bash
+# after saving list-tracks-tool and list-courses-tool responses (all pages)
+python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" catalog import tracks.json courses-p1.json courses-p2.json
+```
+
+Rate limit: about one request per 1.3 s; HTTP 429 when pushed. Call juniora tools
+one at a time, never in parallel batches. If a call fails with a connection error,
+check with a `get-…-full-tool` whether it was applied before retrying a create.
+(`cli/jcs/mcp_client.py` is kept for a future token, but nothing depends on it.)
 
 ## Known gaps
 

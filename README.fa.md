@@ -9,15 +9,16 @@
 
 پلن کامل در فایل `docs/plan.md` است.
 
-## وضعیت (نسخه‌ی 0.1.0، milestone M1)
+## وضعیت (نسخه‌ی 0.2.0، milestone M2)
 | بخش | وضعیت |
 |---|---|
 | اسکلت پلاگین و marketplace | ✅ |
-| CLI: `init`، `state`، `spec lint`، `mcp snapshot/diff`، `catalog refresh` | ✅ |
+| CLI: `init`، `state`، `spec lint`، `catalog import` | ✅ |
 | hook گارد (MCQ، چت‌بات، CC، توکن‌ها، گیت ۳) و hook ثبت ledger | ✅ |
 | skillها: `juniora-mcp-guide`، `juniora-product`، `course-spec`، `comp-multi-choice`، `comp-code-exercise-judge` | ✅ |
 | knowledge: فهرست نقص‌های MCP، کاتالوگ ۲۱ مسیر و ۱۸۶ دوره، ۱۹ resource، کاراکترها، توکن‌های J-Kit | ✅ |
-| فرمان‌های `/jcs:*` و ایجنت‌ها | M2 به بعد |
+| M2: `/jcs:new`، `/jcs:continue`، `/jcs:status`، `/jcs:approve`؛ ایجنت‌های `spec-author` و `course-architect`؛ skillهای `jcs-pipeline`، `course-design`، `retention-playbook`؛ `blueprint lint/render` (BP-001…020) و `status` | ✅ |
+| pilot و تولید درس‌ها (M3)، QA و انتشار (M4)، اصلاح دوره و analytics (M5) | بعدی |
 
 ## نصب (برای هر دو نفر)
 ```text
@@ -28,15 +29,23 @@
 پیش‌نیازها:
 - Python 3.11 یا بالاتر و `pyyaml` (`pip install pyyaml`). در مک `python3` کافیه.
 - سرور MCP جونیورا در Claude Code با اسم دقیق `juniora-content-mcp` (نوع http، آدرس `https://juniora.org/mcp/content`). اسم مهمه، چون hookها روی همین اسم فعال می‌شن.
-- برای CLI، متغیر `JUNIORA_CONTENT_MCP_TOKEN`. خود Claude Code با OAuth وصل می‌شه و توکن لازم نداره. ولی CLI برای snapshot و (در آینده) sync مستقیم به سرور درخواست می‌ده.
+- توکن API لازم نیست. سرور فقط با OAuth خود Claude Code وصل می‌شه؛ هر خوندن و نوشتنی با ابزارهای MCP انجام می‌شه و CLI فقط روی فایل‌های محلی کار می‌کنه.
+
+## شروع یه دوره
+```text
+/jcs:new "استارتر پایتون برای ۹ تا ۱۳ ساله‌ها"
+```
+پایپ‌لاین spec و blueprint رو می‌سازه و در گیت ۱ منتظر می‌مونه. فایل `blueprint.md` رو بخون و `/jcs:approve blueprint` بزن یا تغییرات رو بگو. `/jcs:status` نشون می‌ده کجاییم.
 
 ## استفاده از CLI
 ```bash
 python plugins/jcs/cli/run.py init "../Juniora Courses/my-course" --title "عنوان دوره"
 python plugins/jcs/cli/run.py spec lint "../Juniora Courses/my-course/spec.yaml"
-python plugins/jcs/cli/run.py state show --path "../Juniora Courses/my-course"
-python plugins/jcs/cli/run.py mcp diff        # چه چیزی در سرور MCP عوض شده؟
-python plugins/jcs/cli/run.py catalog refresh # به‌روزرسانی فهرست مسیرها و دوره‌ها
+python plugins/jcs/cli/run.py status --path "../Juniora Courses/my-course"
+python plugins/jcs/cli/run.py blueprint lint "../Juniora Courses/my-course/blueprint.yaml"
+python plugins/jcs/cli/run.py blueprint render "../Juniora Courses/my-course/blueprint.yaml"
+python plugins/jcs/cli/run.py catalog import tracks.json courses-p1.json courses-p2.json
+# (فایل‌ها = جواب خام list-tracks-tool و list-courses-tool که ایجنت ذخیره کرده)
 ```
 
 ## گارد نوشتن روی سایت

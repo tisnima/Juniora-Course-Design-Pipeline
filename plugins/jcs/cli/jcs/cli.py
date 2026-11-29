@@ -48,6 +48,32 @@ def cmd_state(args) -> int:
     return 0
 
 
+def cmd_status(args) -> int:
+    from .workspace import find_or_die, status_text
+    print(status_text(find_or_die(Path(args.path))))
+    return 0
+
+
+def cmd_blueprint(args) -> int:
+    import yaml
+    from . import blueprint
+    from .spec_lint import format_report
+    bp_path = Path(args.blueprint)
+    spec_path = Path(args.spec) if args.spec else bp_path.with_name("spec.yaml")
+    findings = blueprint.lint_file(bp_path, spec_path)
+    if args.action == "render":
+        bp = blueprint.load(bp_path)
+        spec = yaml.safe_load(spec_path.read_text(encoding="utf-8")) if spec_path.exists() else None
+        out = bp_path.with_suffix(".md")
+        out.write_text(blueprint.render_markdown(bp, spec, findings), encoding="utf-8")
+        print(f"wrote {out}")
+    elif args.json:
+        _print([f.as_dict() for f in findings], True)
+    else:
+        print(format_report(findings, bp_path))
+    return 1 if any(f.severity == "error" for f in findings) else 0
+
+
 def cmd_spec_lint(args) -> int:
     from .spec_lint import lint_file, format_report
     findings = lint_file(Path(args.spec))
@@ -71,6 +97,12 @@ def cmd_mcp(args) -> int:
 
 def cmd_catalog(args) -> int:
     from . import snapshots
+    if args.action == "import":
+        if not args.files:
+            print("usage: catalog import TRACKS.json COURSES.json [MORE_COURSE_PAGES.json ...]")
+            return 2
+        _print(snapshots.catalog_import([Path(f) for f in args.files]), True)
+        return 0
     _print(snapshots.catalog_refresh(_client(args)), True)
     return 0
 
@@ -95,6 +127,17 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--path", default=".")
     s.set_defaults(func=cmd_state)
 
+    s = sub.add_parser("status", help="where the course is and who it is waiting on")
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_status)
+
+    s = sub.add_parser("blueprint", help="lint or render blueprint.yaml")
+    s.add_argument("action", choices=["lint", "render"])
+    s.add_argument("blueprint", nargs="?", default="blueprint.yaml")
+    s.add_argument("--spec", help="defaults to spec.yaml next to the blueprint")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_blueprint)
+
     s = sub.add_parser("spec", help="spec tools")
     ssub = s.add_subparsers(dest="spec_cmd", required=True)
     sl = ssub.add_parser("lint", help="validate spec.yaml")
@@ -106,8 +149,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("action", choices=["snapshot", "diff"])
     s.set_defaults(func=cmd_mcp)
 
-    s = sub.add_parser("catalog", help="refresh tracks/courses snapshot")
-    s.add_argument("action", choices=["refresh"])
+    s = sub.add_parser("catalog", help="tracks/courses snapshot: import saved MCP list responses")
+    s.add_argument("action", choices=["import", "refresh"],
+                   help="import = from files saved by the agent (default route); "
+                        "refresh = direct HTTP, needs a token (not used today)")
+    s.add_argument("files", nargs="*")
     s.add_argument("--cache")
     s.set_defaults(func=cmd_catalog)
     return p

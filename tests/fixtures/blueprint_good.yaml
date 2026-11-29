@@ -1,0 +1,266 @@
+# Valid blueprint matching spec_good.yaml (generated once; edit freely).
+blueprint_version: 1
+course:
+  slug: test-python-starter
+  title: استارتر آزمایشی پایتون
+  track_slug: code-up
+fit:
+  position: ورودی مسیر کدآپ، قبل از سطح ۱
+  overlaps:
+  - course_slug: code-up-starter
+    note: همون مخاطب؛ این نسخه کوتاه‌تره
+  prerequisites: []
+  leads_to: code-up-1
+  nudges:
+  - day: 1
+    channel: bale
+    text: ربات‌ت منتظره اسمت رو بپرسه!
+  - day: 2
+    channel: sms
+    text: فقط ۱۲ دقیقه تا داستان ربات‌ت مونده.
+narrative:
+  arc: هر درس یه توانایی به ربات راهنما اضافه می‌کنه
+  learner_role: تو سازنده‌ی ربات راهنمای شهر بازی هستی
+  final_project: ربات ۳ مرحله‌ای
+concepts:
+- id: print
+  fa: دستور print
+- id: string
+  fa: متن (رشته)
+- id: quotes
+  fa: کوتیشن
+- id: input
+  fa: دستور input
+- id: variable
+  fa: متغیر
+- id: multiline
+  fa: چاپ چندخطی
+chapters:
+- id: c01
+  title: ربات راهنمای شهر بازی
+  lessons:
+  - id: l01
+    title: ربات راهنما سلام می‌کنه
+    kind: lesson
+    minutes: 12
+    goal: 'تو این درس می‌سازی: ربات راهنما سلام می‌کنه'
+    sections:
+    - id: s1
+      title: بخش 1
+      opener: action
+      steps:
+      - id: s1-01
+        title: گام 1
+        teaches:
+        - print
+      - id: s1-02
+        title: گام 2
+        component:
+          type: multi_choice
+          slug: t-l01-multichoice-2
+          assesses:
+          - print
+          outcome: O1
+      - id: s1-03
+        title: گام 3
+        teaches:
+        - string
+      - id: s1-04
+        title: گام 4
+        component:
+          type: code_completion
+          slug: t-l01-codecompletion-4
+          assesses:
+          - string
+          outcome: O1
+      - id: s1-05
+        title: گام 5
+        teaches:
+        - quotes
+      - id: s1-06
+        title: گام 6
+        component:
+          type: multi_choice
+          slug: t-l01-multichoice-6
+          assesses:
+          - quotes
+          outcome: O2
+      closer_hook: یه چیز جالب‌تر در بخش بعد
+    - id: s2
+      title: بخش 2
+      opener: question
+      steps:
+      - id: s2-01
+        title: گام 1
+      - id: s2-02
+        title: گام 2
+        component:
+          type: code_completion
+          slug: t-l01-codecompletion-8
+          assesses:
+          - quotes
+          outcome: O2
+      - id: s2-03
+        title: گام 3
+      - id: s2-04
+        title: گام 4
+        component:
+          type: multi_choice
+          slug: t-l01-multichoice-10
+          assesses:
+          - quotes
+          outcome: O2
+      - id: s2-05
+        title: گام 5
+      - id: s2-06
+        title: گام 6
+    tomorrow_hook: فردا ربات اسم بازیکن رو می‌پرسه
+  - id: l02
+    title: ربات اسم می‌پرسه
+    kind: lesson
+    minutes: 12
+    goal: 'تو این درس می‌سازی: ربات اسم می‌پرسه'
+    sections:
+    - id: s1
+      title: بخش 1
+      opener: action
+      steps:
+      - id: s1-01
+        title: گام 1
+        teaches:
+        - input
+      - id: s1-02
+        title: گام 2
+        component:
+          type: multi_choice
+          slug: t-l02-multichoice-2
+          assesses:
+          - input
+          outcome: O3
+      - id: s1-03
+        title: گام 3
+        teaches:
+        - variable
+      - id: s1-04
+        title: گام 4
+        component:
+          type: code_completion
+          slug: t-l02-codecompletion-4
+          assesses:
+          - variable
+          outcome: O3
+      - id: s1-05
+        title: گام 5
+      - id: s1-06
+        title: گام 6
+        component:
+          type: multi_choice
+          slug: t-l02-multichoice-6
+          assesses:
+          - variable
+          outcome: O3
+      closer_hook: یه چیز جالب‌تر در بخش بعد
+    - id: s2
+      title: بخش 2
+      opener: question
+      steps:
+      - id: s2-01
+        title: گام 1
+      - id: s2-02
+        title: گام 2
+        component:
+          type: code_completion
+          slug: t-l02-codecompletion-8
+          assesses:
+          - variable
+          outcome: O3
+      - id: s2-03
+        title: گام 3
+        media:
+          type: video
+          duration_sec: 80
+          brief: ربات اسم رو می‌پرسه
+      - id: s2-04
+        title: گام 4
+        component:
+          type: multi_choice
+          slug: t-l02-multichoice-10
+          assesses:
+          - variable
+          outcome: O3
+      - id: s2-05
+        title: گام 5
+      - id: s2-06
+        title: گام 6
+    tomorrow_hook: فردا ربات یه داستان ۳ مرحله‌ای تعریف می‌کنه
+  - id: l03
+    title: داستان ۳ مرحله‌ای
+    kind: lesson
+    minutes: 12
+    goal: 'تو این درس می‌سازی: داستان ۳ مرحله‌ای'
+    sections:
+    - id: s1
+      title: بخش 1
+      opener: action
+      steps:
+      - id: s1-01
+        title: گام 1
+        teaches:
+        - multiline
+      - id: s1-02
+        title: گام 2
+        component:
+          type: multi_choice
+          slug: t-l03-multichoice-2
+          assesses:
+          - multiline
+          outcome: O1
+      - id: s1-03
+        title: گام 3
+      - id: s1-04
+        title: گام 4
+        component:
+          type: code_completion
+          slug: t-l03-codecompletion-4
+          assesses:
+          - multiline
+          outcome: O1
+      - id: s1-05
+        title: گام 5
+      - id: s1-06
+        title: گام 6
+        component:
+          type: multi_choice
+          slug: t-l03-multichoice-6
+          assesses:
+          - multiline
+          outcome: O1
+      closer_hook: یه چیز جالب‌تر در بخش بعد
+    - id: s2
+      title: بخش 2
+      opener: question
+      steps:
+      - id: s2-01
+        title: گام 1
+      - id: s2-02
+        title: گام 2
+        component:
+          type: code_completion
+          slug: t-l03-codecompletion-8
+          assesses:
+          - multiline
+          outcome: O1
+      - id: s2-03
+        title: گام 3
+      - id: s2-04
+        title: گام 4
+        component:
+          type: multi_choice
+          slug: t-l03-multichoice-10
+          assesses:
+          - multiline
+          outcome: O1
+      - id: s2-05
+        title: گام 5
+      - id: s2-06
+        title: گام 6

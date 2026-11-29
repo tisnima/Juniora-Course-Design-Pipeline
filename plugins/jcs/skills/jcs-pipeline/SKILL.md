@@ -1,0 +1,63 @@
+---
+name: jcs-pipeline
+description: >
+  Orchestrator of Juniora Course Studio: runs a course through its stages
+  (intake → spec → product-fit → blueprint → gate 1 → pilot → gate 2 →
+  production → review → course QA → sync plan → gate 3 → apply/verify →
+  retro), keeps .jcs/state.json in sync, delegates to the jcs subagents,
+  stops at the three human gates with a short decision summary, and resumes
+  from where a course left off. Use for /jcs:new, /jcs:continue, /jcs:status,
+  /jcs:approve, or whenever work happens inside a course workspace (a folder
+  with .jcs/state.json).
+---
+
+# jcs pipeline
+
+`CLI` below = `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py"` (on macOS use `python3`).
+The CLI only touches local files. Every read/write of the Juniora site goes through
+the `mcp__juniora-content-mcp__*` tools (OAuth); skill `juniora-mcp-guide` has the rules.
+
+## Invariants
+1. `.jcs/state.json` is the truth about where a course is. Read it first
+   (`CLI status --path <ws>`); move it only with `CLI state set-stage <stage> --path <ws>`.
+   The CLI refuses to pass an unapproved gate. Do not edit state.json by hand.
+2. **Humans act only at three gates**: `blueprint`, `pilot`, `publish`. Everything
+   else runs without asking. If a decision is blocking and cannot be taken from the
+   spec, catalog, existing courses or defaults, collect all such questions and ask
+   once; otherwise decide and log it in `.jcs/decisions.md` (date, decision, why).
+3. **Never write to the site before gate 3.** The guard hook blocks it anyway.
+4. `knowledge/house-rules.md` and the course's `.jcs/decisions.md` override skill defaults.
+5. Gate feedback becomes rules: when a human approves with notes or asks for changes,
+   write each point as a course rule in `.jcs/decisions.md`; if it applies to all
+   courses, propose a line for `house-rules.md`.
+
+## Stages
+
+| stage | who does it | done when |
+|---|---|---|
+| intake | you | mode decided: new-from-title, new-from-spec, or revise (course id given) |
+| export, audit, change-spec (revise only) | M4 | available from milestone M4 |
+| spec | subagent `spec-author` | `CLI spec lint spec.yaml` exits 0 |
+| product-fit | subagent `course-architect` | `blueprint.yaml` has a complete `fit` block |
+| blueprint | subagent `course-architect` | `CLI blueprint lint` exits 0 and `CLI blueprint render` wrote blueprint.md → **gate 1** |
+| pilot … retro | M3-M5 | not available yet: tell the user which milestone adds it |
+
+Run each stage, verify its "done when" yourself (run the command; do not trust a
+subagent's claim), then `set-stage` to the next one. Spawn `spec-author` and
+`course-architect` with the workspace path and the exact deliverable; they return a
+short report. Re-run them with the lint output if lint still fails (max 3 rounds,
+then show the remaining findings to the human at the gate).
+
+## Presenting a gate
+Keep it short; the human reads only this:
+1. What to review: the file path (`blueprint.md`).
+2. Numbers: steps total vs target, lessons, components per type, lint errors/warnings.
+3. Decisions you took alone (from decisions.md) that the human may want to change.
+4. The 3-5 riskiest points (top of the churn-risk table, open warnings).
+5. How to answer: `/jcs:approve blueprint [note]`, or reply with changes.
+Then stop and wait.
+
+## Resuming
+`/jcs:continue` reads the state and runs the next unfinished stage. If the stage is a
+gate whose deliverable exists and is unapproved, re-present the gate instead of
+redoing work. `CLI status` prints the stage line and who is being waited on.

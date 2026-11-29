@@ -1,0 +1,43 @@
+# Blueprint دوره. فرمت کامل: skills/course-design/references/blueprint-format.md
+# بررسی:  python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" blueprint lint blueprint.yaml
+# رندر برای گیت ۱:  ... blueprint render blueprint.yaml  → blueprint.md
+blueprint_version: 1
+course:
+  slug: TODO
+  title: TODO
+  track_slug: TODO
+fit:
+  position: TODO          # جایگاه در مسیر
+  overlaps: []            # [{course_slug: ..., note: ...}]
+  prerequisites: []
+  leads_to: TODO          # دوره‌ی پولی بعدی (برای استارتر الزامی)
+  nudges:                 # پیشنهاد پیام روز ۱ تا ۳ (R16)
+    - {day: 1, channel: bale, text: TODO}
+narrative:
+  arc: TODO
+  learner_role: TODO
+  final_project: TODO
+concepts:                 # به ترتیب آموزش
+  - {id: concept-1, fa: TODO}
+chapters:
+  - id: c01
+    title: TODO
+    lessons:
+      - id: l01
+        title: TODO
+        kind: lesson
+        minutes: 12
+        goal: "تو این درس می‌سازی: TODO"
+        tomorrow_hook: "فردا TODO"
+        sections:
+          - id: s1
+            title: TODO
+            opener: action
+            closer_hook: TODO
+            steps:
+              - {id: s1-01, title: TODO, teaches: [concept-1]}
+              - {id: s1-02, title: TODO}
+              - {id: s1-03, title: TODO}
+              - id: s1-04
+                title: TODO
+                component: {type: multi_choice, slug: todo-l01-q1, assesses: [concept-1], outcome: O1}

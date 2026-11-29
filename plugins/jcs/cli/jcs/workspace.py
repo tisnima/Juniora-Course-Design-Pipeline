@@ -16,6 +16,9 @@ STAGES_REVISE = ["intake", "export", "audit", "change-spec", "spec", "product-fi
 
 # gate name -> stage where it is decided
 GATES = {"blueprint": "blueprint", "pilot": "pilot", "publish": "sync-plan"}
+# what the human reviews at each gate
+GATE_DELIVERABLE = {"blueprint": "blueprint.md", "pilot": "reports/qa-pilot.md",
+                    "publish": "reports/sync-plan.md"}
 # stage -> gate that must be approved before entering it
 REQUIRES = {"pilot": "blueprint", "production": "pilot", "apply-verify": "publish"}
 
@@ -94,6 +97,41 @@ def approve_gate(ws: Path, gate: str, note: str = "") -> dict:
     with (ws / ".jcs" / "decisions.md").open("a", encoding="utf-8") as f:
         f.write(f"\n## {_now()} gate `{gate}` approved\n\n{note or '(no note)'}\n")
     return state
+
+
+NEXT = {
+    "intake": ("agent", "Decide the mode, then fill spec.yaml (stage spec)."),
+    "export": ("agent", "Export the live course into content/ (jcs export, M4)."),
+    "audit": ("agent", "Run QA + Metabase funnel on the exported course; write reports/audit.md."),
+    "change-spec": ("agent", "Write the revise block of spec.yaml from the audit."),
+    "spec": ("agent", "Complete spec.yaml until `spec lint` has no errors."),
+    "product-fit": ("agent", "Place the course in its track: overlaps, prerequisites, leads_to (blueprint.fit)."),
+    "blueprint": ("human", "Gate 1: review blueprint.md, then /jcs:approve blueprint [note]."),
+    "pilot": ("human", "Gate 2: review lesson 1 and its QA report, then /jcs:approve pilot [note]."),
+    "production": ("agent", "Write every remaining lesson in parallel."),
+    "review": ("agent", "Run critics on every lesson; fix until thresholds pass."),
+    "course-qa": ("agent", "Run jcs lint + jcs test on the whole course."),
+    "sync-plan": ("human", "Gate 3: review reports/sync-plan.md, then /jcs:approve publish."),
+    "apply-verify": ("agent", "Write to the site in order, verify, then list manual panel steps."),
+    "retro": ("agent", "Retro + analytics after launch."),
+}
+
+
+def status_text(ws: Path) -> str:
+    st = load_state(ws)
+    order = stages_for(st["mode"])
+    who, what = NEXT.get(st["stage"], ("agent", ""))
+    gate = next((g for g, s in GATES.items() if s == st["stage"]), None)
+    if gate and st["gates"][gate]["approved"]:
+        who, what = "agent", f"Gate {gate} approved; move to the next stage."
+    elif gate and not (ws / GATE_DELIVERABLE[gate]).exists():
+        who, what = "agent", f"Prepare {GATE_DELIVERABLE[gate]} for gate {gate}."
+    lines = [f"Course: {st.get('title') or ws.name}  ({st['mode']})",
+             f"Folder: {ws}",
+             "Stages: " + " → ".join(f"[{s}]" if s == st["stage"] else s for s in order),
+             "Gates:  " + ", ".join(f"{g} {'✔' if v['approved'] else '…'}" for g, v in st["gates"].items()),
+             f"Waiting on: {who.upper()}: {what}"]
+    return "\n".join(lines)
 
 
 def _render_spec_template(mode: str, title: str, course_id: int | None) -> str:

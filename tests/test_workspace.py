@@ -52,3 +52,14 @@ def test_revise_mode_has_audit_stages(tmp_path):
     set_stage(ws, "audit")
     spec = yaml.safe_load((ws / "spec.yaml").read_text(encoding="utf-8"))
     assert spec["meta"]["mode"] == "revise" and spec["revise"]["course_id"] == 37
+
+
+def test_status_says_who_is_waited_on(ws):
+    from jcs.workspace import status_text
+    assert "AGENT" in status_text(ws)
+    set_stage(ws, "blueprint")
+    assert "AGENT: Prepare blueprint.md" in status_text(ws)
+    (ws / "blueprint.md").write_text("# bp", encoding="utf-8")
+    assert "HUMAN: Gate 1" in status_text(ws)
+    approve_gate(ws, "blueprint")
+    assert "approved" in status_text(ws)
