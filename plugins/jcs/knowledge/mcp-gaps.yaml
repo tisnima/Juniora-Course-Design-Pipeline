@@ -1,0 +1,198 @@
+# Registry of known juniora-content-mcp gaps and bugs.
+#
+# Source of truth for items 1-10: Mattermost › Juniora › Product Feedback,
+# thread bkj8jfbg5jg7zfoh43yr3zgnwc (opened 2026-11-21; priorities set by
+# nima_ghasemi on 2026-11-25 in post ifz3qmmaufdc9gys8iu4wtdj6e).
+# Items with id "x-*" were found while building courses and are not in the thread yet.
+#
+# Consumers:
+#   - skills/juniora-mcp-guide   explains each gap to the agent
+#   - jcs sync plan             turns `manual_step` into reports/manual-steps.md
+#   - hooks/guard_mcp_write.py  enforces every gap that has a `guard`
+#   - /jcs:mcp-changed          after a server change, re-check `verify_fixed_by`
+#
+# When a gap is fixed: set status: fixed, fill fixed_on, and do every item in
+# `when_fixed`. Never delete an entry; history matters.
+
+thread: https://mattermost.juniora.org/juniora-main/pl/bkj8jfbg5jg7zfoh43yr3zgnwc
+updated: 2026-11-29
+
+team_decisions_2026-11-25:
+  - "Revisions will be added for all content models in the Dastandarkaran panel, plus a tool to review and approve all revisions of one change together."
+  - "Items 4, 5, 8 and 10 will be done as a single task."
+  - "Items go into sprints one by one, in the priority order Nima gives."
+  - "Optional: an MCP App may be added."
+  - "Cap the number of stored revisions."
+
+gaps:
+  - id: 1
+    title: Upload problem files (judge_file, initial_files, ML datasets)
+    priority: high
+    status: open
+    problem: >
+      judge_file, initial_files and ML datasets are stored as strings in JSON;
+      the MCP cannot upload them (no URL or base64 upload tool).
+    workaround: >
+      Build the judge ZIP / dataset locally (skills/comp-code-exercise-judge),
+      record it in reports/manual-steps.md, and a human uploads it in the staff panel.
+    manual_step: "Upload {file} for problem {slug} in the staff panel and paste the stored path back into ledger.json."
+    when_fixed:
+      - "Add an upload step to sync-publish (apply order: upload before problem create)."
+      - "Remove the manual-step template for uploads."
+    verify_fixed_by: "a tool whose name contains 'upload' appears in jcs mcp diff"
+
+  - id: 2
+    title: Tools for J-Folder and J-Box
+    priority: medium-high
+    status: open
+    problem: No MCP tools exist for J-Folder / J-Box (file storage used for images, MP4s, assets).
+    workaround: >
+      Images and MP4s are prepared locally under assets/ and listed in manual-steps.md;
+      a human uploads them to J-Box and pastes the URLs. Lessons keep
+      [[IMAGE_PLACEHOLDER:...]] until then; jcs lint blocks publish while placeholders remain.
+    manual_step: "Upload assets/{file} to J-Box folder {folder}; paste the public URL into assets/urls.yaml."
+    when_fixed:
+      - "media skill: upload via MCP and write URLs automatically."
+      - "Drop the J-Box manual-step template."
+    verify_fixed_by: "tools matching 'j-box|jbox|folder' appear in jcs mcp diff"
+
+  - id: 3
+    title: Web Preview tools
+    priority: medium-high
+    status: open
+    problem: >
+      The Web Preview component was added later; it has no MCP tools and is
+      missing from the component catalog. Records can only be created in the admin panel.
+    workaround: >
+      comp-web-preview builds web-previews/<slug>/index.html + zip locally and tests it.
+      The subsection embeds the token, and manual-steps.md tells a human to create the record
+      with exactly that slug before publish.
+    manual_step: "Create Web Preview '{slug}' in the admin panel and upload web-previews/{slug}.zip."
+    guard: "hooks: a subsection may embed %web_preview_<slug>% only if <slug> is in ledger.json (created manually and recorded)."
+    when_fixed:
+      - "Add create/update for web_preview to sync-publish."
+      - "Remove the web-preview manual step."
+    verify_fixed_by: "a tool matching 'web-preview' appears in jcs mcp diff"
+
+  - id: 4
+    title: Multi-choice answers format is documented wrong
+    priority: high
+    status: open
+    problem: >
+      Tool docs and the component catalog describe `answers` as an index array ([2]).
+      The site reads it as a map, so an array marks the FIRST choice correct, silently.
+    workaround: "Always send answers as a map: {\"2\": true}. See skills/comp-multi-choice."
+    guard: "hooks/guard_mcp_write.py blocks any multi-choice create/update whose data.answers is a list."
+    affected_known:
+      - "hackv2_mcq_* ids 6071-6082 (fixed 2026-09-09)"
+      - "Hack-1/juniora-hack-starter/*.components.md and chapter-1 v2 MCQs still contain answers:[N] locally; verify course 201 and hack-1 chapter 1 on the site with jcs export + audit."
+    when_fixed:
+      - "Keep the guard anyway (it costs nothing); update the comp-multi-choice note that docs are wrong."
+    verify_fixed_by: "multi-choice tool description in jcs mcp diff no longer says int[]"
+
+  - id: 5
+    title: How to embed videos is undocumented
+    priority: low
+    status: open
+    problem: >
+      Lessons use several token/HTML forms for Aparat, Arvan, YouTube and MP4-in-J-Box videos,
+      but the catalog does not explain them.
+    workaround: "media skill keeps the known embed forms (collected from existing courses) in references/video-embeds.md."
+    when_fixed:
+      - "Replace references/video-embeds.md with a pointer to the official resource."
+    verify_fixed_by: "component catalog resource mentions video embedding"
+
+  - id: 6
+    title: problem_submissions tools
+    priority: low
+    status: open
+    problem: No way to submit a solution through the MCP and read the judge verdict.
+    workaround: "Judges are tested locally (two-test rule: solution 100%, starter ~0-20%)."
+    when_fixed:
+      - "Add a post-publish judge smoke test to jcs sync verify."
+    verify_fixed_by: "a tool matching 'submission' appears in jcs mcp diff"
+
+  - id: 7
+    title: Revision management
+    priority: medium-low
+    status: open
+    problem: >
+      Every update creates a revision that goes live immediately. Docs contradict themselves
+      (draft revision vs. live update). There is no MCP tool to list, compare or roll back revisions.
+    workaround: >
+      Treat every update as LIVE. ledger.json stores the returned `version` for each write
+      so a human can roll back from the revisions panel (top-level records only:
+      track, course, assignment, assignment_item). Test risky changes on a disabled copy first.
+    when_fixed:
+      - "Add `jcs sync rollback` using the new tools."
+    verify_fixed_by: "a tool matching 'revision' appears in jcs mcp diff"
+
+  - id: 8
+    title: Referenced resources are missing
+    priority: low
+    status: open
+    problem: >
+      Resources mention files such as course-content-guide.md and an image-prompt guide
+      whose content is not available.
+    workaround: "Our own knowledge/ and skills/ replace them (persian-style, media, lesson-writing)."
+    when_fixed:
+      - "Snapshot the new resources (jcs mcp snapshot) and reconcile with our skills."
+    verify_fixed_by: "new URIs in knowledge/mcp-resources/index.json after jcs mcp snapshot"
+
+  - id: 9
+    title: Enable/disable (is_enabled) is not exposed
+    priority: medium-low
+    status: open
+    problem: >
+      Course, Assignment, AssignmentItem (and others) have is_enabled, but update tools do not
+      expose it. Records are created DISABLED and must be enabled in the staff panel.
+    workaround: "manual-steps.md lists every record to enable, in order, after sync verify passes."
+    manual_step: "Enable {model} {id} ({title}) in the staff panel."
+    when_fixed:
+      - "sync apply enables records itself, after verify."
+    verify_fixed_by: "is_enabled appears in update-course-tool params in jcs mcp diff"
+
+  - id: 10
+    title: New microlearning features must ship with MCP tools (DoD)
+    priority: process
+    status: open
+    problem: Components added later (Web Preview, and designed-but-untooled ones) lag behind in the MCP.
+    workaround: "Track untooled components below (x-designed-untooled)."
+
+  - id: x-chatbot-initial-message
+    title: Chatbot initial_message causes an SQL error
+    priority: high
+    status: open
+    problem: Sending `initial_message` in chatbot create/update fails with an SQL error.
+    workaround: "Never send initial_message; put the greeting in the instructions."
+    guard: "hooks/guard_mcp_write.py blocks chatbot writes that contain initial_message."
+
+  - id: x-problem-translations
+    title: get-problem-full returns translations as []
+    priority: medium
+    status: open
+    problem: The full problem read returns an empty translations array, so the Persian title/text cannot be read back.
+    workaround: "Keep problem text locally as the source of truth; sync verify compares other fields only."
+
+  - id: x-no-delete
+    title: No delete tools
+    priority: info
+    status: by-design
+    problem: Deletions are not exposed.
+    workaround: "Never create throwaway records on the live site. To retire content, disable it in the panel or move it under a hidden parent. Test on track 8 (زمین بازی, hidden)."
+
+  - id: x-code-completion-codes
+    title: Code-completion `codes` must be a JSON object string
+    priority: high
+    status: open
+    problem: The `codes` field is a JSON-encoded object; other shapes break the question on the site.
+    guard: "hooks/guard_mcp_write.py blocks code-completion writes whose codes is a string not starting with '{'."
+
+  - id: x-designed-untooled
+    title: Components designed in Figma but missing from MCP
+    priority: info
+    status: open
+    problem: >
+      The Courses Figma file (pefoVgbsgPOQdMDgq2GKxB) has In-Line Question Block and Chart Block;
+      the MCP catalog and tools have neither. Unknown whether they exist on the site.
+    workaround: "Do not plan lessons around them until confirmed by the product team."

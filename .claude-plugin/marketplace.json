@@ -1,0 +1,17 @@
+{
+  "name": "juniora",
+  "owner": {
+    "name": "Juniora content team"
+  },
+  "metadata": {
+    "description": "Internal Claude Code plugins for the Juniora content team."
+  },
+  "plugins": [
+    {
+      "name": "jcs",
+      "source": "./plugins/jcs",
+      "description": "Juniora Course Studio: spec-driven course pipeline for juniora-content-mcp.",
+      "version": "0.1.0"
+    }
+  ]
+}

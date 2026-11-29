@@ -1,0 +1,120 @@
+{
+  "taken_at": "2026-11-29",
+  "note": "Copied from the Hack-1 dump; the live server lists the same 19 URIs (checked 2026-11-29). Refresh with `jcs mcp snapshot` once a valid token works.",
+  "resources": [
+    {
+      "uri": "file://resources/juniora-style-guide",
+      "file": "01-juniora-style-guide.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/microlearning-component-catalog",
+      "file": "02-microlearning-component-catalog.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/course-design-checklist",
+      "file": "03-course-design-checklist.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/track",
+      "file": "04-track-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/course",
+      "file": "05-course-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/assignment",
+      "file": "06-assignment-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/assignment-item",
+      "file": "07-assignment-item-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/assignment-item-section",
+      "file": "08-assignment-item-section-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/assignment-item-subsection",
+      "file": "09-assignment-item-subsection-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/assignment-item-interactive-question",
+      "file": "10-assignment-item-interactive-question-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/assignment-item-completion-question",
+      "file": "11-assignment-item-completion-question-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/assignment-item-code-completion-question",
+      "file": "12-assignment-item-code-completion-question-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/assignment-item-multi-choice-question",
+      "file": "13-assignment-item-multi-choice-question-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/assignment-item-dataset",
+      "file": "14-assignment-item-dataset-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/assignment-item-chatbot",
+      "file": "15-assignment-item-chatbot-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/block-py-editor",
+      "file": "16-block-py-editor-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/block-py-editorable",
+      "file": "17-block-py-editorable-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/problem",
+      "file": "18-problem-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    },
+    {
+      "uri": "file://resources/content-models/form-problem",
+      "file": "19-form-problem-model-reference.md",
+      "source": "Hack-1/juniora-mcp-resources dump",
+      "source_date": "2026-07-29"
+    }
+  ]
+}

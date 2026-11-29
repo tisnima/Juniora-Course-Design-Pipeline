@@ -1,0 +1,15 @@
+# House rules
+
+Dated decisions from people. They override every skill default. Newest first.
+Format: `- YYYY-MM-DD [source] rule (why)`. When a rule can be checked by a
+machine, turn it into a lint/guard rule and note the rule id here.
+
+## Defaults set when the plan was approved (2026-11-29)
+- 2026-11-29 [plan] Emoji: max 1 per teaching paragraph, only at its end; 0 in assessments. (Latest team decision, Git course; overrides the live style guide's 2-3.)
+- 2026-11-29 [plan] `#` heading only in the first subsection of a lesson, `##` after, as in the live style guide.
+- 2026-11-29 [mattermost #4] MCQ `answers` is always a map `{"i": true}`. Enforced: guard G1.
+- 2026-11-29 [plan] Fonts and colours come from J-Kit (DanaFaNum / Nunito, #a0e747). Never Vazirmatn or the old juniora-skill brand.css.
+- 2026-11-29 [plan] Light narrative arc (learner is the maker) is allowed; long stories are not.
+- 2026-11-29 [plan, R2] No separate 3-step «محک» section; spread assessment inside 4-8-step sections unless a human approves the old pattern for a course.
+- 2026-11-29 [user] Track characters: Python = کدآپ, JB = کدپلاس, hooded figure = هک. Narrator = هوشا.
+- 2026-11-29 [plan] Code font for web previews: JetBrains Mono (J-Kit defines none). Open for design to confirm.

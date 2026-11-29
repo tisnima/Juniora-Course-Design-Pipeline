@@ -1,0 +1,77 @@
+# Track -> character. Confirmed by the user on 2026-11-29.
+# Figma: J-Kit (uHlbUN4rei1NwpaOiH2iTK) › Character page (node 1603:13624).
+# Local files live in "Desktop/Juniora assets/char/".
+narrator:
+  id: hoosha
+  name_fa: هوشا
+  figma_node: "13760:50"
+  note: Narrator of web previews and lesson asides. Track characters appear only as guests on their own track.
+
+style:
+  summary: Flat 2D, dark #333333 silhouette with white details, on J-Kit green #a0e747 stepped background. No gradients.
+  girls: Girls wear hijab in every illustration.
+
+characters:
+  - id: codebot
+    figma_name: CodeBot
+    looks: white robot with a screen face
+    track_slug: ai
+    track_id: 9
+    track_fa: کدبات
+    file: char/Codebot/ai-light-p2m3yqrh.svg
+  - id: blocky
+    figma_name: Blocky
+    looks: pixel dinosaur with a cap and skateboard
+    track_slug: block-up
+    track_id: 2
+    track_fa: بلوک‌آپ
+    file: char/block-up-light-pnqbmnab.svg
+  - id: python
+    figma_name: Python
+    looks: two snakes with glasses
+    track_slug: code-up
+    track_id: 1
+    track_fa: کدآپ
+    file: char/code-up-light-14fddtbb.svg
+  - id: jb
+    figma_name: JB
+    looks: fluffy cloud-like creature
+    track_slug: code-plus
+    track_id: 7
+    track_fa: کدپلاس
+    file: char/code-plus-light-jpiwcpiz.svg
+  - id: web
+    figma_name: Web
+    looks: round creature with two eyes
+    track_slug: web
+    track_id: 10
+    track_fa: وب‌آپ
+    file: char/web-light-mcmssgsw.svg
+  - id: pd
+    figma_name: PD
+    looks: one-eyed creature with a paint-splash crest
+    track_slug: product-design
+    track_id: 16
+    track_fa: طراحی محصول
+    file: "char/Character=PD, Theme=Light-pcgdmfuz.svg"
+  - id: finance
+    figma_name: Finance
+    looks: wallet
+    track_slug: Financial-Literacy
+    track_id: 19
+    track_fa: سواد مالی
+    file: char/finance-light.svg
+  - id: hacker
+    figma_name: null        # not in J-Kit yet
+    looks: hooded figure behind a laptop, white eyes
+    track_slug: hack-1
+    track_id: 18
+    track_fa: هک و امنیت
+    file: char/Picture6-qlfpewwy.png
+    todo: Ask design for SVG + dark-theme versions.
+    tone_rule: White-hat. Curious and protective, never scary in text; stories are always defensive and ethical.
+  - id: in-the-making
+    figma_name: In The Making
+    looks: blurred pixel placeholder
+    track_slug: null
+    note: Use for tracks without a character (effective-communication, english, …).

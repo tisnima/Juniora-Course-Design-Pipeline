@@ -1,0 +1,121 @@
+"""jcs: Juniora Course Studio command line.
+
+Usage (from anywhere):
+    python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" <command> [...]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import __version__
+
+
+def _client(args):
+    from .mcp_client import McpClient
+    cache = Path(args.cache) if getattr(args, "cache", None) else None
+    return McpClient(cache_dir=cache)
+
+
+def _print(obj, as_json: bool) -> None:
+    if as_json:
+        print(json.dumps(obj, ensure_ascii=False, indent=2))
+    elif isinstance(obj, str):
+        print(obj)
+    else:
+        print(json.dumps(obj, ensure_ascii=False, indent=2))
+
+
+def cmd_init(args) -> int:
+    from .workspace import init_workspace
+    ws = init_workspace(Path(args.path), mode=args.mode, title=args.title,
+                        course_id=args.course_id, git=not args.no_git)
+    print(f"workspace ready: {ws}")
+    return 0
+
+
+def cmd_state(args) -> int:
+    from .workspace import load_state, set_stage, approve_gate, find_or_die
+    ws = find_or_die(Path(args.path))
+    if args.action == "show":
+        _print(load_state(ws), True)
+    elif args.action == "set-stage":
+        _print(set_stage(ws, args.value), True)
+    elif args.action == "approve":
+        _print(approve_gate(ws, args.value, note=args.note or ""), True)
+    return 0
+
+
+def cmd_spec_lint(args) -> int:
+    from .spec_lint import lint_file, format_report
+    findings = lint_file(Path(args.spec))
+    if args.json:
+        _print([f.as_dict() for f in findings], True)
+    else:
+        print(format_report(findings, Path(args.spec)))
+    return 1 if any(f.severity == "error" for f in findings) else 0
+
+
+def cmd_mcp(args) -> int:
+    from . import snapshots
+    client = _client(args)
+    if args.action == "snapshot":
+        _print(snapshots.mcp_snapshot(client), True)
+        return 0
+    diff = snapshots.mcp_diff(client)
+    _print(diff, True)
+    return 1 if (diff["added"] or diff["removed"] or diff["changed"]) else 0
+
+
+def cmd_catalog(args) -> int:
+    from . import snapshots
+    _print(snapshots.catalog_refresh(_client(args)), True)
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="jcs", description="Juniora Course Studio CLI")
+    p.add_argument("--version", action="version", version=f"jcs {__version__}")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("init", help="create a course workspace")
+    s.add_argument("path")
+    s.add_argument("--mode", choices=["new", "revise"], default="new")
+    s.add_argument("--title", default="")
+    s.add_argument("--course-id", type=int, default=None)
+    s.add_argument("--no-git", action="store_true")
+    s.set_defaults(func=cmd_init)
+
+    s = sub.add_parser("state", help="show/update pipeline state")
+    s.add_argument("action", choices=["show", "set-stage", "approve"])
+    s.add_argument("value", nargs="?")
+    s.add_argument("--note")
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_state)
+
+    s = sub.add_parser("spec", help="spec tools")
+    ssub = s.add_subparsers(dest="spec_cmd", required=True)
+    sl = ssub.add_parser("lint", help="validate spec.yaml")
+    sl.add_argument("spec", nargs="?", default="spec.yaml")
+    sl.add_argument("--json", action="store_true")
+    sl.set_defaults(func=cmd_spec_lint)
+
+    s = sub.add_parser("mcp", help="snapshot or diff the live MCP tool list")
+    s.add_argument("action", choices=["snapshot", "diff"])
+    s.set_defaults(func=cmd_mcp)
+
+    s = sub.add_parser("catalog", help="refresh tracks/courses snapshot")
+    s.add_argument("action", choices=["refresh"])
+    s.add_argument("--cache")
+    s.set_defaults(func=cmd_catalog)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    args = build_parser().parse_args(argv)
+    return args.func(args)

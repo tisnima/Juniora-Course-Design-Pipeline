@@ -1,0 +1,104 @@
+spec_version: 1
+meta:
+  mode: new
+  title: "استارتر آزمایشی پایتون"
+  slug: test-python-starter
+  track_slug: code-up
+  level: 0
+  role: starter
+  languages: [fa]
+  owner: "نیما"
+  deadline: "2026-12-30"
+audience:
+  age_min: 9
+  age_max: 13
+  prior_knowledge: ["تایپ فارسی بلده"]
+  prerequisite_courses: []
+  channel: b2c
+  device: mobile-first
+  motivation: "می‌خواد اولین بازی متنی خودش رو در ۳ جلسه بسازه"
+outcomes:
+  abilities:
+    - id: O1
+      text: "می‌تونه با print یه پیام چندخطی چاپ کنه"
+      evidence: [code_completion]
+    - id: O2
+      text: "می‌تونه خطای جاافتادن کوتیشن رو در یه خط کد تشخیص بده"
+      evidence: [mcq]
+    - id: O3
+      text: "می‌تونه با input اسم کاربر رو بگیره و خوشامد بگه"
+      evidence: [code_completion, mcq]
+  final_project: "یه بازی متنی ۳ مرحله‌ای که اسم بازیکن رو می‌پرسه"
+  out_of_scope: ["حلقه‌ها"]
+structure:
+  chapters: 1
+  lessons_per_chapter: [3]
+  minutes_per_lesson: 12
+  microlearning: true
+  max_subsections_per_section: 8
+  certificate_rule: complete-100
+narrative_engagement:
+  theme: "ساختن ربات راهنمای یه شهر بازی"
+  character: python
+  narrator: hoosha
+  learner_role: "تو سازنده‌ی ربات راهنمای شهر بازی هستی"
+  first_lesson_hook: "در ۲ دقیقه‌ی اول ربات اسم بازیکن رو روی صفحه چاپ می‌کنه"
+  conversion:
+    target_course_slug: code-up-1
+    cta: "ادامه‌ی ساخت ربات در سطح ۱"
+pedagogy:
+  required_concepts: [print, string, input]
+  misconceptions: ["کوتیشن جزو متن چاپ‌شده است"]
+  example_domains: [بازی]
+  allowed_exercise_types: [multi_choice, code_completion]
+  forbidden_exercise_types: [problem]
+  difficulty_curve: gentle
+  assessment_policy:
+    mcq_per_lesson: [1, 3]
+    cc_per_lesson: [1, 3]
+components:
+  max:
+    multi_choice: 9
+    code_completion: 6
+    completion: 0
+    interactive: 1
+    chatbot: 0
+    web_preview: 0
+    dataset: 0
+    blockpy: 0
+    problem: 0
+    form: 0
+  editor_language: python
+  judge: none
+media:
+  image_style: jkit-flat
+  existing_videos: []
+  agent_makes: [svg, diagram]
+  briefs_for: [illustration]
+  brand_constraints: []
+accuracy_safety:
+  sources: ["docs.python.org/3/library/functions.html#print"]
+  sensitive_topic_rules: []
+  age_appropriateness: "بدون خشونت؛ مثال‌ها از بازی و مدرسه"
+revise:
+  course_id: null
+  subtype: fix
+  scope: []
+  frozen: []
+  evidence: []
+  hypothesis: ""
+targets:
+  steps_total: 36
+  minutes_per_session: [10, 15]
+  subsections_per_section: [4, 8]
+  new_concepts_per_lesson_max: 3
+  first_try_target: [0.70, 0.90]
+  problem_avg_attempts_max: 3
+  tolerance: 0.25
+acceptance:
+  cc_first_try_min: 0.60
+  completion_rate_target: 0.45
+  qa:
+    blockers: 0
+    majors: 0
+    rubric_min: 4

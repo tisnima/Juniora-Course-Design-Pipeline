@@ -1,0 +1,64 @@
+---
+name: course-spec
+description: >
+  Write, complete, or check the spec.yaml of a Juniora course (spec-driven
+  development): what every field means, how to turn only a course title into a
+  full unambiguous spec, how to write a change-spec for revising an existing
+  course, and how to run `jcs spec lint` until it is clean. Use at stage 1 of
+  the pipeline, when the user gives a course title or idea, when spec lint
+  fails, or when asked what a spec field means.
+---
+
+# Course spec
+
+The spec is the single source of truth for a course. Everything downstream
+(blueprint, lessons, QA thresholds) is checked against it. A spec is **done** when
+`python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" spec lint spec.yaml` exits 0
+(no errors; warnings must be either fixed or justified in `.jcs/decisions.md`).
+
+- Template: `${CLAUDE_PLUGIN_ROOT}/templates/spec.yaml` (Persian comments).
+  `cli/run.py init <folder> --title "…"` copies it into a new workspace.
+- Field meanings and allowed values: `references/fields.md`.
+- Lint rules SPEC-001…023 and the playbook rule behind each: `references/fields.md#lint-rules`.
+
+## From a title only (new-from-title)
+
+1. **Place it.** Read skill `juniora-product`. Pick `track_slug` and `level` from
+   `knowledge/catalog.snapshot.json`; list courses in the same track and level and
+   note overlaps. A starter (`level: 0`, `role: starter`) needs a conversion target
+   (the paid level 1 of the same track).
+2. **Learner.** Copy the age range from the existing courses of the same track
+   (read one course dump); if the track has none, use 9-13 and record it as an
+   assumption in `.jcs/decisions.md`. Mobile-first. Write `motivation` as one
+   concrete sentence.
+3. **Outcomes (3-8).** Each one is «می‌تونه + observable verb + object», with the
+   evidence type that will measure it. Never «آشنا بشه / بفهمه / بدونه».
+4. **Structure and targets** from the retention playbook defaults already in the
+   template: lessons of 10-15 min, sections of 4-8 steps, starter ≤ 40 steps,
+   first-try 70-90%, no judge or problem in a starter.
+5. **Narrative.** One theme, the learner's role («تو سازنده‌ی … هستی»), a first-lesson
+   hook that produces something visible within 2 minutes, character `auto`.
+6. **Components caps** from the course type (e.g. starter: MCQ + CC, ≤1 interactive,
+   no chatbot unless the topic is AI).
+7. **Ask only blocking questions.** If something cannot be decided from the catalog,
+   existing courses or defaults (e.g. the paid course to convert to does not exist),
+   collect all such questions and ask them **once**, together. Otherwise decide,
+   write the reason in `.jcs/decisions.md`, and move on.
+8. Lint, fix, repeat until clean.
+
+## Revise mode (change-spec)
+
+`meta.mode: revise`, and fill `revise`:
+- `course_id` (from the catalog), `subtype` (fix | restructure | extend | microlearning-ize)
+- `scope`: the exact chapters/lessons that may change (e.g. `c01/l02`)
+- `frozen`: what must not change (slugs, ids, lesson order, …)
+- `evidence`: Metabase card ids, step slugs, user feedback
+- `hypothesis`: «اگه X رو عوض کنیم، Y بهتر می‌شه چون Z», with the metric in `acceptance`
+
+Run the audit first (`/jcs:revise` does export → audit), then write the change-spec
+from what the audit found.
+
+## Never
+- Leave `TODO` in a field (SPEC-014).
+- Use a vague word without a number (SPEC-007): «جذاب، مناسب، چند تا، تا حدی…».
+- Pick a character from another track (SPEC-015) or turn microlearning off (SPEC-022).

@@ -1,0 +1,80 @@
+"""Plugin packaging: manifests, skill frontmatter, and examples inside skills stay valid."""
+import json
+import re
+
+import yaml
+
+from conftest import PLUGIN, ROOT
+import guard_mcp_write as guard
+
+SKILLS = sorted(p for p in (PLUGIN / "skills").iterdir() if p.is_dir())
+
+
+def frontmatter(path):
+    text = path.read_text(encoding="utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    assert m, f"{path} has no YAML frontmatter"
+    return yaml.safe_load(m.group(1)), text[m.end():]
+
+
+def test_manifests():
+    plugin = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+    assert plugin["name"] == "jcs"
+    entry = next(p for p in market["plugins"] if p["name"] == "jcs")
+    assert (ROOT / entry["source"]).resolve() == PLUGIN.resolve()
+    assert entry["version"] == plugin["version"]
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert f'version = "{plugin["version"]}"' in pyproject
+    from jcs import __version__
+    assert __version__ == plugin["version"]
+
+
+def test_skills_have_valid_frontmatter():
+    assert SKILLS
+    for d in SKILLS:
+        meta, body = frontmatter(d / "SKILL.md")
+        assert meta["name"] == d.name
+        assert 80 <= len(meta["description"]) <= 1024, d.name
+        assert body.strip()
+
+
+def test_skill_file_references_exist():
+    """Paths a skill tells the agent to read must exist (relative to the plugin or the skill)."""
+    for d in SKILLS:
+        _, body = frontmatter(d / "SKILL.md")
+        for ref in re.findall(r"`((?:references|knowledge|templates|hooks|cli)/[^`*<>{} ]+)`", body):
+            ref = ref.rstrip(".,")
+            if "#" in ref:
+                ref = ref.split("#")[0]
+            target = d / ref if (d / ref).exists() else PLUGIN / ref
+            assert target.exists(), f"{d.name}: {ref}"
+            if target.is_dir():  # git does not keep empty folders: a referenced dir must have files
+                assert any(target.iterdir()), f"{d.name}: {ref} is empty"
+
+
+def test_design_tokens_semantic_modes_match():
+    tokens = json.loads((PLUGIN / "knowledge" / "design-system" / "tokens.json").read_text(encoding="utf-8"))
+    assert set(tokens["semantic"]["light"]) == set(tokens["semantic"]["dark"])
+    hexes = [v for mode in tokens["semantic"].values() for v in mode.values()]
+    assert all(re.fullmatch(r"#[0-9a-f]{6}([0-9a-f]{2})?", h) for h in hexes)
+    assert tokens["primitive"]["brand-primary"]["400"] == "#a0e747"
+    assert tokens["layout"]["breakpoint"]["mobile"] == [360, 772]
+
+
+def test_mcq_skill_example_passes_guard(tmp_path):
+    _, body = frontmatter(PLUGIN / "skills" / "comp-multi-choice" / "SKILL.md")
+    block = re.search(r"Full create payload:\n```json\n(.*?)\n```", body, re.S).group(1)
+    payload = json.loads(block)
+    event = {"tool_name": "mcp__juniora-content-mcp__create-assignment-item-multi-choice-question-tool",
+             "tool_input": payload, "cwd": str(tmp_path)}
+    assert guard.evaluate(event) == []
+    inner = json.loads(payload["data"]["fa"])
+    assert inner["answers"] == {"1": True}
+
+
+def test_spec_lint_rules_documented():
+    from jcs.spec_lint import RULES
+    doc = (PLUGIN / "skills" / "course-spec" / "references" / "fields.md").read_text(encoding="utf-8")
+    for rule in RULES:
+        assert f"| {rule} |" in doc, rule

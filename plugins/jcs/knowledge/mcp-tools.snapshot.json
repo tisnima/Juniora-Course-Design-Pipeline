@@ -1,0 +1,318 @@
+{
+  "taken_at": "2026-11-29",
+  "schemas_captured": false,
+  "note": "Names only, from Claude's MCP connection (direct HTTP access failed: 401 then SSL EOF). Run `jcs mcp snapshot` with a valid JUNIORA_CONTENT_MCP_TOKEN to capture full input schemas.",
+  "known_schema_facts": {
+    "create-assignment-item-multi-choice-question-tool": "required slug, description{fa}, data{fa}; data.<locale> is a JSON string {is_multi, choices, answers}; docs say answers int[] but the site needs a map (mcp-gaps #4)",
+    "create-assignment-item-code-completion-question-tool": "required slug, type (web|python), codes (JSON object string {file: code with [[blank]]}), codes_hash; optional extra_buttons (string), show_preview, show_console_output, hide_result",
+    "create-assignment-item-chatbot-tool": "required slug, model; has initial_message param that breaks the server (mcp-gaps x-chatbot-initial-message)",
+    "update-*-tool": "description says 'Create a draft revision' but server instructions say updates apply LIVE and return a Rewind version (mcp-gaps #7)",
+    "update-assignment-item-subsection-tool": "required id; description{fa} is the markdown body with %type_slug% embeds"
+  },
+  "tools": {
+    "create-assignment-item-chatbot-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "create-assignment-item-code-completion-question-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "create-assignment-item-completion-question-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "create-assignment-item-dataset-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "create-assignment-item-interactive-question-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "create-assignment-item-multi-choice-question-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "create-assignment-item-section-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "create-assignment-item-subsection-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "create-assignment-item-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "create-assignment-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "create-block-py-editor-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "create-course-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "create-form-problem-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "create-problem-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "create-track-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-chatbot-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-chatbot-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-code-completion-question-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-code-completion-question-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-completion-question-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-completion-question-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-dataset-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-dataset-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-interactive-question-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-interactive-question-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-multi-choice-question-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-multi-choice-question-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-section-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-section-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-subsection-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-item-subsection-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-assignment-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-block-py-editor-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-block-py-editor-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-course-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-course-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-form-problem-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-form-problem-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-problem-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-problem-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-track-full-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "get-track-relations-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-assignment-item-chatbots-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-assignment-item-code-completion-questions-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-assignment-item-completion-questions-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-assignment-item-datasets-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-assignment-item-interactive-questions-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-assignment-item-multi-choice-questions-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-assignment-item-sections-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-assignment-item-subsections-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-assignment-items-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-assignments-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-block-py-editors-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-courses-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-form-problems-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-problems-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "list-tracks-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-assignment-item-chatbot-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-assignment-item-code-completion-question-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-assignment-item-completion-question-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-assignment-item-dataset-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-assignment-item-interactive-question-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-assignment-item-multi-choice-question-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-assignment-item-section-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-assignment-item-subsection-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-assignment-item-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-assignment-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-block-py-editor-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-course-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-form-problem-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-problem-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "update-track-tool": {
+      "description": null,
+      "inputSchema": null
+    },
+    "validate-persian-style-tool": {
+      "description": null,
+      "inputSchema": null
+    }
+  }
+}

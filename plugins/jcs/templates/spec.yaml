@@ -1,0 +1,124 @@
+# ─────────────────────────────────────────────────────────────────────
+# Spec دوره‌ی جونیورا (منبع حقیقت پایپ‌لاین jcs)
+# معنی دقیق هر فیلد: skills/course-spec/references/fields.md
+# اعتبارسنجی:  python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" spec lint spec.yaml
+#
+# قاعده‌ی کلی: هر جا عدد یا معیار می‌خواد، عدد بنویس. کلمه‌هایی مثل
+# «جذاب»، «مناسب»، «چند تا»، «تا حدی» بدون عدد رد می‌شن.
+# مقدار "TODO" یعنی هنوز پر نشده. تا وقتی TODO باقی مونده، lint خطا می‌ده.
+# ─────────────────────────────────────────────────────────────────────
+spec_version: 1
+
+meta:
+  mode: new                 # new | revise
+  title: "TODO"             # عنوان فارسی دوره، همون که روی سایت دیده می‌شه
+  slug: "TODO"              # فقط a-z، 0-9 و خط تیره. مثل: code-up-starter
+  track_slug: "TODO"        # slug مسیر از knowledge/catalog.snapshot.json (مثل code-up, block-up, ai, web)
+  level: 0                  # 0 = استارتر؛ 1 به بعد = سطح
+  role: starter             # starter | main | side
+  languages: [fa]           # fa الزامیه؛ en/ar/es اختیاری
+  owner: "TODO"             # نام نویسنده‌ی مسئول
+  deadline: "TODO"          # YYYY-MM-DD
+
+audience:
+  age_min: 9
+  age_max: 13
+  prior_knowledge: []       # فهرست: «تایپ فارسی بلده»، «با موس کار کرده»
+  prerequisite_courses: []  # slug دوره‌های پیش‌نیاز
+  channel: b2c              # b2c | school | iran-digital
+  device: mobile-first      # mobile-first | desktop-first
+  motivation: "TODO"        # یادگیرنده چرا این دوره رو شروع می‌کنه؟ یک جمله
+
+outcomes:
+  # ۳ تا ۸ توانایی قابل‌سنجش. هر کدوم با «می‌تونه + فعل عملی» (بسازه، بنویسه، تشخیص بده…)
+  # نه «آشنا بشه / بفهمه / بدونه».
+  abilities:
+    - id: O1
+      text: "TODO"          # مثال: «می‌تونه با print یه پیام چندخطی چاپ کنه»
+      evidence: [mcq]       # mcq | code_completion | completion | interactive | problem | project | web_preview | chatbot
+  final_project: "TODO"     # محصول آخر دوره، در یک جمله
+  out_of_scope: []          # چیزهایی که عمداً درس داده نمی‌شن
+
+structure:
+  chapters: 1
+  lessons_per_chapter: [4]  # طول فهرست = chapters
+  minutes_per_lesson: 12    # هر درس = یک جلسه (R15)
+  microlearning: true       # R3: همیشه true، مگر درس مرجع
+  max_subsections_per_section: 8
+  certificate_rule: "complete-100"
+
+narrative_engagement:
+  theme: "TODO"             # تم یا داستان کوتاه دوره
+  character: auto           # auto = کاراکتر پیش‌فرض مسیر (knowledge/characters.yaml)
+  narrator: hoosha
+  learner_role: "TODO"      # «تو سازنده‌ی … هستی»
+  first_lesson_hook: "TODO" # در ۲ دقیقه‌ی اول چه چیزی می‌سازه؟ (R4)
+  conversion:
+    target_course_slug: ""  # دوره‌ی پولی مقصد (برای استارتر الزامی، R21)
+    cta: ""
+
+pedagogy:
+  required_concepts: []     # مفهوم‌هایی که حتماً باید درس داده بشن
+  misconceptions: []        # بدفهمی‌های رایج که باید هدف گرفته بشن
+  example_domains: []       # دامنه‌ی مثال‌ها: بازی، مدرسه، فوتبال…
+  allowed_exercise_types: [multi_choice, code_completion]
+  forbidden_exercise_types: []
+  difficulty_curve: gentle  # gentle | linear | steep
+  assessment_policy:
+    mcq_per_lesson: [1, 3]  # [حداقل، حداکثر]
+    cc_per_lesson: [0, 3]
+
+components:
+  # سقف تعداد هر کامپوننت در کل دوره. 0 = ممنوع.
+  max:
+    multi_choice: 20
+    code_completion: 10
+    completion: 3
+    interactive: 1
+    chatbot: 1
+    web_preview: 2
+    dataset: 0
+    blockpy: 0
+    problem: 0
+    form: 0
+  editor_language: python   # python | cpp | web | blockpy | none
+  judge: none               # none | python_judge | quera
+
+media:
+  image_style: jkit-flat    # jkit-flat (سیلوئت تیره روی سبز J-Kit) | photo | diagram-only
+  existing_videos: []       # [{url: "...", duration_sec: 80, placement: "c01/l02"}]
+  agent_makes: [svg, diagram]
+  briefs_for: [illustration, video]
+  brand_constraints: []
+
+accuracy_safety:
+  sources: []               # منبع ادعاهای علمی/واقعی
+  sensitive_topic_rules: [] # مثلاً برای هک: «فقط دفاعی، برند ساختگی»
+  age_appropriateness: "TODO"
+
+# فقط وقتی meta.mode = revise
+revise:
+  course_id: null
+  subtype: fix              # fix | restructure | extend | microlearning-ize
+  scope: []                 # چه بخش‌هایی عوض می‌شن (c01/l02، …)
+  frozen: []                # چه چیزهایی نباید عوض بشن
+  evidence: []              # شواهد: کارت Metabase، بازخورد، …
+  hypothesis: ""            # «اگه X رو عوض کنیم، Y بهتر می‌شه چون Z»
+
+# اهداف عددی. قبل از نوشتن قفل می‌شن. تحمل: ±tolerance
+targets:
+  steps_total: 36                   # استارتر ≤ ۴۰ (R17)
+  minutes_per_session: [10, 15]     # R15
+  subsections_per_section: [4, 8]   # R2
+  new_concepts_per_lesson_max: 3
+  first_try_target: [0.70, 0.90]    # R7
+  problem_avg_attempts_max: 3       # R12
+  tolerance: 0.25
+
+acceptance:
+  cc_first_try_min: 0.60
+  completion_rate_target: 0.45      # درصد شروع‌کننده‌هایی که دوره رو تموم می‌کنن
+  qa:
+    blockers: 0
+    majors: 0
+    rubric_min: 4
