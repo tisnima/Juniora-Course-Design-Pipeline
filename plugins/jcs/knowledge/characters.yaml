@@ -1,15 +1,26 @@
-# Track -> character. Confirmed by the user on 2026-11-29.
+# Track -> character. Confirmed by the user on 2026-11-29 (Inko = product-design, 2026-12-01).
 # Figma: J-Kit (uHlbUN4rei1NwpaOiH2iTK) › Character page (node 1603:13624).
-# Local files live in "Desktop/Juniora assets/char/".
+# Every `file` is relative to the plugin root and is BUNDLED in plugins/jcs/assets/
+# (originals: Desktop/Juniora assets/). See assets/README.md for the whole asset list.
 narrator:
   id: hoosha
   name_fa: هوشا
   figma_node: "13760:50"
+  file: null              # not exported from Figma yet (see docs/figma-export-list.fa.md)
   note: Narrator of web previews and lesson asides. Track characters appear only as guests on their own track.
 
 style:
   summary: Flat 2D, dark #333333 silhouette with white details, on J-Kit green #a0e747 stepped background. No gradients.
+  card: Track-character SVGs are 194×136 cards (character on the stepped green background); use them whole.
   girls: Girls wear hijab in every illustration.
+
+brand:
+  logo:
+    # Mark = green cloud on a staircase. Use the real files; never redraw the logo.
+    en: {green: assets/brand/logo-en-green.png, dark: assets/brand/logo-en-dark.png, green_on_dark: assets/brand/logo-en-green-on-dark.jpg}
+    fa: {green: assets/brand/logo-fa-green.png, dark: assets/brand/logo-fa-dark.png}
+    fa_en: {green: assets/brand/logo-fa-en-green.png, dark: assets/brand/logo-fa-en-dark.png}
+    rule: Green #a0e747 on dark or white backgrounds; dark #303030 on green or light. Persian lessons use the fa lockup.
 
 characters:
   - id: codebot
@@ -18,60 +29,79 @@ characters:
     track_slug: ai
     track_id: 9
     track_fa: کدبات
-    file: char/Codebot/ai-light-p2m3yqrh.svg
+    file: assets/characters/codebot-light.svg
   - id: blocky
     figma_name: Blocky
     looks: pixel dinosaur with a cap and skateboard
     track_slug: block-up
     track_id: 2
     track_fa: بلوک‌آپ
-    file: char/block-up-light-pnqbmnab.svg
+    file: assets/characters/blocky-light.svg
   - id: python
     figma_name: Python
     looks: two snakes with glasses
     track_slug: code-up
     track_id: 1
     track_fa: کدآپ
-    file: char/code-up-light-14fddtbb.svg
+    file: assets/characters/python-light.svg
   - id: jb
     figma_name: JB
     looks: fluffy cloud-like creature
     track_slug: code-plus
     track_id: 7
     track_fa: کدپلاس
-    file: char/code-plus-light-jpiwcpiz.svg
+    file: assets/characters/jb-light.svg
   - id: web
     figma_name: Web
     looks: round creature with two eyes
     track_slug: web
     track_id: 10
     track_fa: وب‌آپ
-    file: char/web-light-mcmssgsw.svg
-  - id: pd
-    figma_name: PD
-    looks: one-eyed creature with a paint-splash crest
+    file: assets/characters/web-light.svg
+  - id: inko
+    figma_name: PD          # J-Kit still calls the product-design character "PD"; Inko is its new version
+    name_fa: اینکو
+    looks: one-eyed ink-drop creature with a paint-splash crest, two legs
     track_slug: product-design
     track_id: 16
     track_fa: طراحی محصول
-    file: "char/Character=PD, Theme=Light-pcgdmfuz.svg"
+    file: assets/characters/inko/inko-default-light.svg
+    file_dark: assets/characters/inko/inko-default-dark.svg
+    preview: assets/characters/inko/inko-all-poses-preview.png
+    # Free-standing figure (no green card). Pick the pose that matches the moment:
+    poses:
+      happy: assets/characters/inko/inko-happy-light.svg          # default, greeting
+      pleased: assets/characters/inko/inko-pleased-light.svg      # small win, right answer
+      excited: assets/characters/inko/inko-excited-light.svg      # big win, end of section
+      determined: assets/characters/inko/inko-determined-light.svg  # challenge ahead, project
+      thinking: assets/characters/inko/inko-thinking-light.svg    # question, "what do you think?"
+      surprised: assets/characters/inko/inko-surprised-light.svg  # twist, unexpected result
+      sad: assets/characters/inko/inko-sad-light.svg              # bug / wrong answer (gentle)
+      sleepy: assets/characters/inko/inko-sleepy-light.svg        # break, come back later
+      front: assets/characters/inko/inko-front-view-light.svg
+      three_quarter: assets/characters/inko/inko-3-4-view-light.svg
+      back: assets/characters/inko/inko-back-view-light.svg
+    dark_variants: Every pose has a -dark.svg twin in the same folder (white outline, for dark backgrounds).
   - id: finance
     figma_name: Finance
     looks: wallet
     track_slug: Financial-Literacy
     track_id: 19
     track_fa: سواد مالی
-    file: char/finance-light.svg
+    file: assets/characters/finance-light.svg
+    file_dark: assets/characters/finance-dark.svg
   - id: hacker
     figma_name: null        # not in J-Kit yet
     looks: hooded figure behind a laptop, white eyes
     track_slug: hack-1
     track_id: 18
     track_fa: هک و امنیت
-    file: char/Picture6-qlfpewwy.png
+    file: assets/characters/hacker-light.png
     todo: Ask design for SVG + dark-theme versions.
     tone_rule: White-hat. Curious and protective, never scary in text; stories are always defensive and ethical.
   - id: in-the-making
     figma_name: In The Making
     looks: blurred pixel placeholder
     track_slug: null
+    file: null
     note: Use for tracks without a character (effective-communication, english, …).

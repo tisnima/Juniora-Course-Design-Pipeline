@@ -60,6 +60,32 @@ def test_characters_point_to_real_tracks():
     assert visible <= covered, visible - covered
 
 
+def test_character_and_logo_files_are_bundled():
+    """Every asset path in characters.yaml must exist inside the plugin (no Desktop paths)."""
+    chars = yaml.safe_load((K / "characters.yaml").read_text(encoding="utf-8"))
+    found = []
+
+    def walk(v):
+        if isinstance(v, dict):
+            for x in v.values():
+                walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+        elif isinstance(v, str) and v.startswith("assets/"):
+            found.append(v)
+
+    walk(chars)
+    assert len(found) > 20
+    missing = [f for f in found if not (PLUGIN / f).is_file()]
+    assert not missing, missing
+    for name in ("characters", "brand", "illustrations", "lottie"):
+        assert (PLUGIN / "assets" / name).is_dir()
+    for leaf in ("svg", "png", "jpg"):
+        for f in (PLUGIN / "assets").rglob(f"*.{leaf}"):
+            assert f.stat().st_size < 600_000, f
+
+
 def test_mcp_gaps_registry():
     gaps = yaml.safe_load((K / "mcp-gaps.yaml").read_text(encoding="utf-8"))["gaps"]
     ids = [g["id"] for g in gaps]

@@ -54,7 +54,10 @@ the HTML tidy, commented, no minified libraries.
   templates still contain a few fixed colours (code-editor syntax, fake app screens); do
   not add more.
 - Narrator is Hoosha; `narrator.svg` is the bot used so far. When the Hoosha SVG is exported
-  from Figma (node 13760:50) replace that file.
+  from Figma (node 13760:50) replace that file. On a product-design course Inko may appear
+  as the track's guest (`assets/characters/inko/`, pick the mood). Celebrations and waiting
+  states can use the site's own animations in `assets/lottie/`; the Juniora logo only from
+  `assets/brand/`.
 
 ## 4. Publish (manual until mcp-gaps #3 is fixed)
 The component YAML is `{type: web_preview, slug, title, path: web-previews/<slug>/index.html}`.
