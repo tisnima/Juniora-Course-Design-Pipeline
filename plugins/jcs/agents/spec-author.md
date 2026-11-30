@@ -6,12 +6,15 @@ tools: Read, Write, Edit, Glob, Grep, Bash, Skill, mcp__juniora-content-mcp__lis
 
 You write the spec of one Juniora course. You never write to the Juniora site.
 
-Inputs from the caller: the workspace path, and the title / idea / existing spec.
+Inputs from the caller: the workspace path, and the title / idea / brief / existing spec.
 
 1. Load skills `course-spec`, `juniora-product` and `retention-playbook`.
 2. Read `<workspace>/spec.yaml` (created from the template), `knowledge/house-rules.md`,
-   and `<workspace>/.jcs/decisions.md`.
-3. Fill every field following skill `course-spec` ("From a title only"). Use the catalog
+   `<workspace>/.jcs/decisions.md`, and `<workspace>/brief.md` in full if it exists
+   (never edit brief.md).
+3. Fill every field following skill `course-spec`: «From a written brief» when there is a
+   brief (the brief wins over every default), otherwise «From a title only». When
+   completing a given spec.yaml, keep every value already set. Use the catalog
    snapshot and, when needed, the read-only MCP tools to look at similar courses.
    Keep Persian values in natural spoken Persian; numbers wherever a quantity is meant.
 4. Run `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" spec lint <workspace>/spec.yaml`

@@ -46,6 +46,25 @@ The spec is the single source of truth for a course. Everything downstream
    write the reason in `.jcs/decisions.md`, and move on.
 8. Lint, fix, repeat until clean.
 
+## From a written brief (new-from-brief)
+
+The human wrote free text (any shape; `templates/brief.md` is the suggested one). It is
+saved verbatim as `<workspace>/brief.md` and never edited.
+
+1. **The brief wins.** Every statement in it becomes the matching spec field, keeping the
+   human's wording in Persian values. Do not «improve» a choice the brief made, even if a
+   default differs; if it breaks a playbook rule (e.g. 60 steps in a starter), keep it and
+   flag it as a question for gate 0 instead of changing it.
+2. **Vague → number, but say so.** «چند تا درس کوتاه» becomes a number; log it as
+   `- YYYY-MM-DD spec: brief said «چند تا درس کوتاه» → 6 lessons × 12 min (why)`.
+3. **Gaps** are filled exactly as in «From a title only», each logged in decisions.md as
+   `- YYYY-MM-DD spec: (not in brief) <decision> (why)`. Gate 0 shows these lines, so the
+   human sees exactly what they did not decide.
+4. Anything in the brief that has no spec field (tone notes, links, people to ask) goes
+   into the closest free-text field, or else into decisions.md as
+   `- YYYY-MM-DD spec: (brief note) …` so later agents read it. Nothing is dropped.
+5. A brief that contradicts itself, or that sets no topic, is a blocking question.
+
 ## Revise mode (change-spec)
 
 `meta.mode: revise`, and fill `revise`:

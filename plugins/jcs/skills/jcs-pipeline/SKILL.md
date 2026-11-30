@@ -39,7 +39,7 @@ the `mcp__juniora-content-mcp__*` tools (OAuth); skill `juniora-mcp-guide` has t
 
 | stage | who does it | done when |
 |---|---|---|
-| intake | you | mode decided: new-from-title, new-from-spec, or revise (course id given) |
+| intake | you | mode decided: new-from-title, new-from-brief (text file saved verbatim as brief.md), new-from-spec, or revise (course id given) |
 | export, audit, change-spec (revise only) | M4 | available from milestone M4 |
 | spec | subagent `spec-author` | `CLI spec lint spec.yaml` exits 0 and `CLI spec render spec.yaml` wrote spec.md → **gate 0** |
 | product-fit | subagent `course-architect` | `blueprint.yaml` has a complete `fit` block |

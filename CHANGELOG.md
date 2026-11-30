@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2 (2026-11-30), written brief as input
+- `/jcs:new <brief.md|.txt>`: a free-text brief is saved verbatim as `brief.md` in the
+  workspace; spec-author turns it into spec.yaml, the brief wins over every default, and
+  every gap it filled is logged as «(not in brief)» so gate 0 shows it.
+- `templates/brief.md`: fill-in brief in Persian (only «موضوع» is required).
+- A given spec.yaml is completed without changing values already set. Tests: 198.
+
 ## 0.5.1 (2026-11-30), reopen a gate
 - `/jcs:reopen <gate> <reason>` (human only) and `state reopen`: back to that gate's stage,
   revokes it and every later gate (↺ in status), logs the reason in decisions.md, deletes

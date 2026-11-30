@@ -116,3 +116,18 @@ def test_component_examples_in_skills_pass_lint(tmp_path):
             assert not errors, (name, [f.as_dict() for f in errors])
             checked += 1
     assert checked >= 3
+
+
+def test_command_and_agent_file_references_exist():
+    for f in sorted((PLUGIN / "commands").glob("*.md")) + sorted((PLUGIN / "agents").glob("*.md")):
+        _, body = frontmatter(f)
+        for ref in re.findall(r"`((?:knowledge|templates|skills)/[^`*<>{} ]+)`", body):
+            assert (PLUGIN / ref.rstrip(".,")).exists(), f"{f.name}: {ref}"
+
+
+def test_brief_template_covers_the_spec_sections():
+    text = (PLUGIN / "templates" / "brief.md").read_text(encoding="utf-8")
+    heads = re.findall(r"(?m)^## (.+)$", text)
+    assert heads[0].startswith("موضوع") and len(heads) >= 8
+    for word in ("برای کی", "بعد از دوره", "اندازه", "نباید"):
+        assert any(word in h for h in heads), word
