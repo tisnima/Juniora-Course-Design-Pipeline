@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+.inp{width:100%;direction:ltr;font-family:Nunito,"Segoe UI",Arial,sans-serif;font-size:20px;font-weight:700;padding:8px 12px;border:2px solid var(--g200);border-radius:12px;outline:0;margin-bottom:8px}
+.inp:focus{border-color:var(--s400)}
+.row2{display:flex;gap:8px}
+.row2 .btn{flex:1}
+.diff{direction:ltr;font-family:Consolas,monospace;font-size:17px;letter-spacing:1px;margin-top:4px;text-align:left}
+.diff .x{background:var(--r100);color:var(--r700);border-radius:3px}
+.diff .m{color:var(--r500);text-decoration:underline}
+.tip{font-size:12px;color:var(--g500);margin-bottom:6px;display:none}
+.tip.show{display:block}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/*__BASE_JS__*/
+const app = $("#app");
+narrator(app, DATA.intro);
+const bar = progress(app);
+const row = el("div", "bar-row"); app.appendChild(row);
+const tip = el("div", "tip"); app.appendChild(tip);
+const inp = el("input", "inp");
+Object.assign(inp, { autocomplete: "off", spellcheck: false, placeholder: "اینجا تایپ کن…" });
+inp.setAttribute("autocapitalize", "off"); inp.setAttribute("autocorrect", "off");
+app.appendChild(inp);
+const btns = el("div", "row2");
+const hintB = el("button", "btn ghost", "راهنما"), check = el("button", "btn", "بررسی");
+btns.append(hintB, check); app.appendChild(btns);
+const fb = el("div", "feedback"); app.appendChild(fb);
+let w = -1, tries = 0, solved = false;
+
+function diffHtml(got, want) {
+  let out = "";
+  for (let i = 0; i < Math.max(got.length, want.length); i++) {
+    const g = got[i], t = want[i];
+    if (g === t) out += esc(g);
+    else if (g === undefined) out += `<span class="m">_</span>`;
+    else out += `<span class="x">${esc(g === " " ? "␣" : g)}</span>`;
+  }
+  return out;
+}
+function next() {
+  w++;
+  setProgress(bar, w, DATA.words.length);
+  fb.className = "feedback";
+  if (w >= DATA.words.length) return doneScreen(app, DATA.outro);
+  const W = DATA.words[w];
+  row.innerHTML = "";
+  row.appendChild(el("span", "txt", `${w + 1} از ${DATA.words.length}: ${W.task || "گوش کن و تایپ کن"}`));
+  row.appendChild(soundBtn(W.audio, true));
+  tip.className = "tip"; tip.innerHTML = W.hint || "";
+  inp.value = ""; inp.disabled = false; tries = 0; solved = false;
+  check.textContent = "بررسی";
+  play(W.audio);
+}
+hintB.onclick = () => tip.classList.toggle("show");
+inp.onkeydown = e => { if (e.key === "Enter") check.onclick(); };
+check.onclick = () => {
+  if (solved) return next();
+  const W = DATA.words[w];
+  const want = W.answer || W.say;
+  const got = inp.value.trim();
+  if (!got) return;
+  const caseOk = got === want, loose = got.toLowerCase() === want.toLowerCase();
+  tries++;
+  if (caseOk) {
+    solved = true; inp.disabled = true; tone(true);
+    feedback(fb, true, W.ok || "آفرین! دقیق و درست ✅");
+    check.textContent = w === DATA.words.length - 1 ? "تموم!" : "بعدی";
+  } else if (loose && DATA.case_sensitive) {
+    tone(false);
+    feedback(fb, false, `حروفش درسته، فقط بزرگ و کوچیکی حروف رو چک کن! <div class="diff">${diffHtml(got, want)}</div>`);
+  } else {
+    tone(false);
+    feedback(fb, false, tries >= 2
+      ? `جواب درست: <div class="diff">${esc(want)}</div>`
+      : `یه جاش فرق داره 👀 <div class="diff">${diffHtml(got, want)}</div>`);
+  }
+};
+const start = el("button", "btn wide", "شروع کن ▶");
+row.appendChild(start);
+start.onclick = () => next();
+inp.disabled = true;
+</script>
+</body>
+</html>

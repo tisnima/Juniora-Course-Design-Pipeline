@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+.task{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--s50);border:1.5px solid var(--s100);border-radius:12px;padding:6px 10px;margin-bottom:8px;min-height:52px}
+.task .cmd{font-size:16px;font-weight:800;flex:1;text-align:left}
+.task .fa{width:100%;font-size:12px;color:var(--g500);display:none}
+.task .fa.show{display:block}
+.hintbtn{font:inherit;font-size:11px;border:0;background:none;color:var(--s500);cursor:pointer;text-decoration:underline;padding:0}
+.post{direction:ltr;font-family:Nunito,"Segoe UI",Arial,sans-serif;border:2px solid var(--g100);border-radius:14px;overflow:hidden;background:#fff;max-width:340px;margin:0 auto}
+.ph{display:flex;align-items:center;gap:8px;padding:6px 10px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--y100);display:flex;align-items:center;justify-content:center;font-size:17px}
+.un{flex:1;font-weight:800;font-size:13px}
+.pic{height:150px;display:flex;align-items:center;justify-content:center;font-size:70px;background:linear-gradient(160deg,#e2f1fc,#f3fce7)}
+.acts{display:flex;gap:4px;padding:6px 8px}
+.ab{font-family:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--g200);background:#fff;border-radius:999px;padding:3px 9px;cursor:pointer;color:var(--g900);display:inline-flex;align-items:center;gap:3px}
+.ab.on{background:var(--r50);border-color:var(--r100);color:var(--r700)}
+.ab.right{background:var(--p400);border-color:var(--p600)}
+.ab.wrong{background:var(--r100)}
+.fol{font-family:inherit;font-size:12px;font-weight:800;border:0;border-radius:8px;padding:4px 10px;background:var(--s500);color:#fff;cursor:pointer}
+.fol.on{background:var(--g100);color:var(--g900)}
+.cap{font-size:12.5px;padding:0 10px 8px}
+.cmt{display:none;padding:0 10px 8px;font-size:12px;color:var(--g500)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/*__BASE_JS__*/
+const app = $("#app");
+narrator(app, DATA.intro);
+const bar = progress(app);
+const task = el("div", "task"); app.appendChild(task);
+const postBox = el("div"); app.appendChild(postBox);
+const fb = el("div", "feedback"); app.appendChild(fb);
+let t = -1, locked = true;
+const LABELS = { like: "♡ Like", comment: "💬 Comment", share: "↗ Share", save: "🔖 Save" };
+
+function drawPost(p) {
+  postBox.innerHTML = "";
+  const post = el("div", "post");
+  const head = el("div", "ph", `<div class="av">${p.avatar}</div><div class="un">${p.user}</div>`);
+  const fol = el("button", "fol", "Follow"); fol.onclick = () => act("follow", fol);
+  head.appendChild(fol);
+  const acts = el("div", "acts");
+  Object.entries(LABELS).forEach(([id, label]) => {
+    const b = el("button", "ab", label); b.onclick = () => act(id, b); acts.appendChild(b);
+  });
+  const more = el("button", "ab", "⋯ Report"); more.onclick = () => act("report", more); acts.appendChild(more);
+  post.append(head, el("div", "pic", p.pic), acts, el("div", "cap", `<b>${p.user}</b> ${p.caption}`));
+  postBox.appendChild(post);
+}
+function nextTask() {
+  t++;
+  setProgress(bar, t, DATA.tasks.length);
+  fb.className = "feedback";
+  if (t >= DATA.tasks.length) return doneScreen(app, DATA.outro);
+  const k = DATA.tasks[t];
+  task.innerHTML = "";
+  task.appendChild(soundBtn(k.audio, true));
+  task.appendChild(el("span", "cmd en", k.say));
+  const hb = el("button", "hintbtn", "راهنما"), fa = el("div", "fa", k.fa);
+  hb.onclick = () => fa.classList.toggle("show");
+  task.append(hb, fa);
+  drawPost(DATA.posts[k.post || 0]);
+  locked = false;
+  play(k.audio);
+}
+function act(id, b) {
+  if (locked) return;
+  const k = DATA.tasks[t];
+  if (id === k.action) {
+    locked = true; tone(true);
+    if (id === "like") { b.classList.add("on"); b.textContent = "♥ Liked"; }
+    else if (id === "follow") { b.classList.add("on"); b.textContent = "Following"; }
+    else if (id === "save") { b.classList.add("on"); b.textContent = "🔖 Saved"; }
+    else b.classList.add("right");
+    feedback(fb, true, k.ok || "آفرین! ✅", t === DATA.tasks.length - 1 ? "تموم!" : "دستور بعدی", nextTask);
+  } else {
+    tone(false); b.classList.add("wrong"); shake(b); setTimeout(() => b.classList.remove("wrong"), 600);
+    feedback(fb, false, "این دکمه نبود. دستور رو دوباره گوش کن 👂");
+  }
+}
+drawPost(DATA.posts[0]);
+const start = el("button", "btn wide", "شروع کن ▶");
+task.appendChild(start);
+start.onclick = () => nextTask();
+</script>
+</body>
+</html>

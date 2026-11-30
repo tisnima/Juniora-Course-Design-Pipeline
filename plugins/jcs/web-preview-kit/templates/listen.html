@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+.player{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 0}
+.player .txt{font-size:13px;color:var(--g500)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/*__BASE_JS__*/
+const p = el("div", "player");
+p.appendChild(soundBtn(DATA.clip.audio, true, true));
+p.appendChild(el("span", "txt", DATA.intro || "گوش کن، بعد جواب بده 👇"));
+$("#app").appendChild(p);
+</script>
+</body>
+</html>

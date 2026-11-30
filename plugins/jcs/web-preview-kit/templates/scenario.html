@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+.stage{margin-bottom:8px}
+.msg{direction:ltr;font-family:Nunito,"Segoe UI",Arial,sans-serif;background:#fff;border:2px solid var(--g100);border-radius:14px;padding:8px 10px}
+.msg .hd{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.msg .av{width:30px;height:30px;border-radius:50%;background:var(--g100);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.msg .from{font-weight:800;font-size:13px;line-height:1.2}
+.msg .from small{display:block;font-weight:400;color:var(--g500);font-size:11px}
+.msg .sub{font-weight:800;font-size:13.5px}
+.msg .tx{font-size:13.5px;line-height:1.45}
+.msg u{color:#1a6fd6}
+.code{direction:ltr;background:#1e1e2e;color:#e0e0e0;border-radius:12px;padding:8px 12px;font-family:Consolas,"Courier New",monospace;font-size:14px;white-space:pre;line-height:1.55;overflow:auto}
+.code .k{color:#c792ea}.code .s{color:#c3e88d}.code .n{color:#f78c6c}
+.search{direction:ltr;display:flex;align-items:center;gap:8px;border:2px solid var(--g200);border-radius:999px;padding:6px 14px;font-family:Nunito,"Segoe UI",Arial,sans-serif;font-size:15px;font-weight:600;background:#fff}
+.stmt{direction:ltr;text-align:center;font-family:Nunito,"Segoe UI",Arial,sans-serif;font-size:22px;font-weight:800;background:var(--y100);border-radius:14px;padding:12px}
+.q{font-weight:700;font-size:13.5px;margin:0 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{flex:1 1 40%;font:inherit;font-size:13.5px;font-weight:700;min-height:40px;padding:4px 10px;border:2px solid var(--g200);border-bottom-width:3px;border-radius:10px;background:#fff;color:var(--g900);cursor:pointer;line-height:1.35}
+.opt.en{font-family:Nunito,"Segoe UI",Arial,sans-serif;direction:ltr}
+.opt.right{border-color:var(--p600);background:var(--p100)}
+.opt.wrong{border-color:var(--r100);background:var(--r50)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/*__BASE_JS__*/
+const app = $("#app");
+narrator(app, DATA.intro);
+const bar = progress(app);
+const row = el("div", "bar-row"); app.appendChild(row);
+const stage = el("div", "stage"); app.appendChild(stage);
+const q = el("div", "q"); app.appendChild(q);
+const opts = el("div", "opts"); app.appendChild(opts);
+const fb = el("div", "feedback"); app.appendChild(fb);
+let k = -1, locked = true;
+const hl = c => esc(c).replace(/(&quot;.*?&quot;)/g, '<span class="s">$1</span>')
+  .replace(/\b(print|if|else|repeat|times|while|for|in|def|return|True|False)\b/g, '<span class="k">$1</span>')
+  .replace(/\b(\d+)\b/g, '<span class="n">$1</span>');
+
+function drawStage(it) {
+  stage.innerHTML = "";
+  if (it.kind === "message") stage.appendChild(el("div", "msg",
+    `<div class="hd"><div class="av">${it.avatar || "👤"}</div><div class="from">${it.from}<small>${it.via || ""}</small></div></div>` +
+    (it.subject ? `<div class="sub">${it.subject}</div>` : "") + `<div class="tx">${it.text}</div>`));
+  else if (it.kind === "code") stage.appendChild(el("div", "code", hl(it.code)));
+  else if (it.kind === "search") stage.appendChild(el("div", "search", `🔍 <span>${it.query}</span>`));
+  else if (it.kind === "statement") stage.appendChild(el("div", "stmt", it.text));
+  else if (it.html) stage.innerHTML = it.html;
+}
+function nextItem() {
+  k++;
+  setProgress(bar, k, DATA.items.length);
+  fb.className = "feedback";
+  if (k >= DATA.items.length) return doneScreen(app, DATA.outro);
+  const it = DATA.items[k];
+  row.innerHTML = "";
+  row.appendChild(el("span", "txt", `${k + 1} از ${DATA.items.length}`));
+  if (it.audio) row.appendChild(soundBtn(it.audio, true));
+  drawStage(it);
+  q.innerHTML = it.question || "";
+  opts.innerHTML = "";
+  it.options.forEach((o, i) => {
+    const b = el("button", "opt" + (/^[\x00-\x7F]+$/.test(o.replace(/<[^>]+>/g, "")) ? " en" : ""), o);
+    b.onclick = () => choose(i, b);
+    opts.appendChild(b);
+  });
+  locked = false;
+  if (it.audio) play(it.audio);
+}
+function choose(i, b) {
+  if (locked) return;
+  const it = DATA.items[k];
+  if (it.correct.includes(i)) {
+    locked = true; b.classList.add("right"); tone(true);
+    feedback(fb, true, it.ok || "آفرین! ✅", k === DATA.items.length - 1 ? "تموم!" : "بعدی", nextItem);
+  } else {
+    b.classList.add("wrong"); shake(b); tone(false);
+    setTimeout(() => b.classList.remove("wrong"), 800);
+    feedback(fb, false, (it.bad && (Array.isArray(it.bad) ? it.bad[i] : it.bad)) || "نه! یه بار دیگه فکر کن 🤔");
+  }
+}
+const start = el("button", "btn wide", "شروع کن ▶");
+row.appendChild(start);
+start.onclick = () => nextItem();
+</script>
+</body>
+</html>

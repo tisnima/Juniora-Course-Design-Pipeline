@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+.ed{direction:ltr;background:#1e1e2e;border-radius:12px;overflow:hidden;font-family:Consolas,"Courier New",monospace}
+.ed .tb{display:flex;align-items:center;justify-content:space-between;background:#2a2a3d;padding:4px 8px;color:#aaa;font-size:11px}
+.run{font-family:Nunito,"Segoe UI",Arial,sans-serif;font-weight:800;font-size:13px;border:0;border-radius:7px;padding:3px 12px;background:var(--p400);color:var(--g1000);cursor:pointer}
+.ln{display:flex;gap:10px;color:#e0e0e0;font-size:15px;padding:1px 10px;line-height:1.7}
+.ln .no{color:#666;width:14px;text-align:right;flex:none}
+.k{color:#c792ea}.s{color:#c3e88d}
+.slot{display:inline-block;min-width:60px;border-bottom:2px dashed #f5dc56;color:#f5dc56;text-align:center}
+.slot.fill{border-bottom-style:solid}
+.con{direction:ltr;background:#000;color:#a0e747;font-family:Consolas,monospace;font-size:14px;padding:6px 10px;min-height:32px;border-top:1px solid #333}
+.con .err{color:#ff6b6b}
+.chips{direction:ltr;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 0}
+.chip{font-family:Consolas,monospace;font-size:14px;font-weight:700;padding:4px 11px;height:36px;border:2px solid var(--g200);border-bottom-width:3px;border-radius:10px;background:#fff;color:var(--g900);cursor:pointer}
+.chip.sel{border-color:var(--s400);background:var(--s50)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/*__BASE_JS__*/
+const app = $("#app");
+const bubble = narrator(app, DATA.intro);
+const bar = progress(app);
+const row = el("div", "bar-row"); app.appendChild(row);
+const ed = el("div", "ed"); app.appendChild(ed);
+const chips = el("div", "chips"); app.appendChild(chips);
+const fb = el("div", "feedback"); app.appendChild(fb);
+let k = -1, choice = null, solved = false;
+
+function codeHtml(line, fill) {
+  let h = esc(line).replace(/(&quot;.*?&quot;)/g, '<span class="s">$1</span>')
+    .replace(/\b(print|repeat|times|if|else|stop|run)\b/g, '<span class="k">$1</span>');
+  return h.replace("___", `<span class="slot${fill != null ? " fill" : ""}">${fill != null ? esc(fill) : "?"}</span>`);
+}
+function draw() {
+  const it = DATA.items[k];
+  ed.innerHTML = "";
+  const tb = el("div", "tb", "<span>main.py</span>");
+  const run = el("button", "run", "▶ Run"); run.onclick = runCode; tb.appendChild(run);
+  ed.appendChild(tb);
+  it.code.forEach((l, i) => ed.appendChild(el("div", "ln", `<span class="no">${i + 1}</span><span>${codeHtml(l, choice != null ? it.choices[choice].t : null)}</span>`)));
+  ed.appendChild(el("div", "con", "&gt;"));
+}
+function next() {
+  k++; choice = null; solved = false;
+  setProgress(bar, k, DATA.items.length);
+  fb.className = "feedback";
+  if (k >= DATA.items.length) return doneScreen(app, DATA.outro);
+  const it = DATA.items[k];
+  row.innerHTML = "";
+  row.appendChild(el("span", "txt", `${k + 1} از ${DATA.items.length}: ${it.task}`));
+  if (it.audio) row.appendChild(soundBtn(it.audio, true));
+  bubble.innerHTML = it.bubble || DATA.intro;
+  draw();
+  chips.innerHTML = "";
+  it.choices.forEach((c, i) => {
+    const b = el("button", "chip"); b.textContent = c.t;
+    b.onclick = () => { if (solved) return; choice = i; [...chips.children].forEach(x => x.classList.remove("sel")); b.classList.add("sel"); draw(); };
+    chips.appendChild(b);
+  });
+  if (it.audio) play(it.audio);
+}
+function runCode() {
+  const it = DATA.items[k];
+  const con = ed.querySelector(".con");
+  if (solved) return play(it.voice_out && it.voice_out.audio);
+  if (choice == null) { feedback(fb, false, "اول یکی از تکه‌های پایین رو انتخاب کن تا جای ؟ بشینه 👇"); return; }
+  const c = it.choices[choice];
+  if (c.err) con.innerHTML = `<span class="err">${esc(c.err)}</span>`;
+  else con.textContent = "> " + c.out;
+  if (choice === it.answer) {
+    solved = true; tone(true);
+    bubble.innerHTML = `<b class="en">${esc(c.out)}</b> 🤖`;
+    play(it.voice_out && it.voice_out.audio);
+    feedback(fb, true, it.ok || "کدت درست کار کرد! ✅", k === DATA.items.length - 1 ? "تموم!" : "بعدی", next);
+  } else {
+    tone(false);
+    feedback(fb, false, c.why || "خروجی اون چیزی نشد که می‌خواستیم. یه تکه‌ی دیگه رو امتحان کن.");
+  }
+}
+const start = el("button", "btn wide", "شروع کن ▶");
+row.appendChild(start);
+start.onclick = () => next();
+</script>
+</body>
+</html>

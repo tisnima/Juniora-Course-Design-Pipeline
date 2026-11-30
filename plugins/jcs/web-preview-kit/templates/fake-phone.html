@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+.screen{padding-bottom:6px}
+.screen h3{margin:2px 14px 6px;font-size:18px;font-weight:800}
+.group{background:#fff;margin:0 8px 8px;border-radius:11px;overflow:hidden}
+.row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--g100);font-size:13px;font-weight:600;min-height:38px}
+.row:last-child{border-bottom:0}
+.row .ic{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--g100)}
+.row .lb{flex:1}
+.row .val{color:var(--g500);font-weight:400;font-size:12px}
+.sw{width:42px;height:25px;border-radius:999px;background:var(--g300);position:relative;cursor:pointer;border:0;transition:background .2s;flex:none}
+.sw:after{content:"";position:absolute;top:2.5px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:left .2s}
+.sw.on{background:var(--p600)}
+.sw.on:after{left:19px}
+.row.hl{background:var(--p50)}
+.task{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--s50);border:1.5px solid var(--s100);border-radius:12px;padding:6px 10px;margin-bottom:8px;min-height:52px}
+.task .cmd{font-size:17px;font-weight:800;flex:1;text-align:left}
+.task .fa{width:100%;font-size:12px;color:var(--g500);display:none}
+.task .fa.show{display:block}
+.hintbtn{font:inherit;font-size:11px;border:0;background:none;color:var(--s500);cursor:pointer;text-decoration:underline;padding:0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/*__BASE_JS__*/
+const app = $("#app");
+narrator(app, DATA.intro);
+const bar = progress(app);
+const task = el("div", "task"); app.appendChild(task);
+const phone = el("div", "phone");
+const screen = el("div", "screen", `<div class="statusbar"><span>9:41</span><span>📶 🔋</span></div><h3>${DATA.screen_title || "Settings"}</h3>`);
+phone.appendChild(screen); app.appendChild(phone);
+const fb = el("div", "feedback"); app.appendChild(fb);
+const state = {};
+let t = -1, locked = true;
+
+DATA.groups.forEach(g => {
+  const box = el("div", "group");
+  g.forEach(row => {
+    const r = el("div", "row");
+    r.innerHTML = `<span class="ic">${row.icon}</span><span class="lb">${row.label}</span>`;
+    if (row.type === "toggle") {
+      state[row.id] = !!row.on;
+      const sw = el("button", "sw" + (row.on ? " on" : ""));
+      sw.setAttribute("aria-label", row.label);
+      sw.onclick = () => toggle(row.id, sw, r);
+      r.appendChild(sw);
+    } else {
+      r.appendChild(el("span", "val", (row.value || "") + " ›"));
+    }
+    box.appendChild(r);
+  });
+  screen.appendChild(box);
+});
+
+const start = el("button", "btn wide", "شروع کن ▶");
+task.appendChild(start);
+start.onclick = () => nextTask();
+
+function nextTask() {
+  t++;
+  setProgress(bar, t, DATA.tasks.length);
+  if (t >= DATA.tasks.length) return doneScreen(app, DATA.outro);
+  const k = DATA.tasks[t];
+  task.innerHTML = "";
+  task.appendChild(soundBtn(k.audio, true));
+  task.appendChild(el("span", "cmd en", k.say));
+  const hb = el("button", "hintbtn", "راهنما");
+  const fa = el("div", "fa", k.fa);
+  hb.onclick = () => fa.classList.toggle("show");
+  task.append(hb, fa);
+  fb.className = "feedback";
+  locked = false;
+  play(k.audio);
+}
+function toggle(id, sw, row) {
+  if (locked) return;
+  const k = DATA.tasks[t];
+  const newOn = !state[id];
+  if (id === k.target && newOn === k.on) {
+    state[id] = newOn; sw.classList.toggle("on", newOn);
+    locked = true; tone(true);
+    row.classList.add("hl"); setTimeout(() => row.classList.remove("hl"), 1200);
+    feedback(fb, true, k.ok || "آفرین! ✅", t === DATA.tasks.length - 1 ? "تموم!" : "دستور بعدی", nextTask);
+  } else {
+    tone(false); shake(row);
+    feedback(fb, false, id === k.target ? "کلید درسته، ولی جهتش نه! On یعنی روشن، Off یعنی خاموش." : "این کلید نبود. دوباره گوش کن 👂");
+  }
+}
+</script>
+</body>
+</html>

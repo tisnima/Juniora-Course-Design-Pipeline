@@ -1,12 +1,13 @@
 [project]
 name = "juniora-course-studio"
-version = "0.4.0"
+version = "0.5.0"
 description = "Juniora Course Studio (jcs): Claude Code plugin + CLI for spec-driven Juniora courses"
 requires-python = ">=3.11"
 dependencies = ["pyyaml>=6"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+media = ["playwright>=1.40", "edge-tts>=6"]   # optional: wp measure, web-preview audio
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

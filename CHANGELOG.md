@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 (2026-11-30), M3b media and design
+- `design css`: tokens.css generated from tokens.json (semantic light/dark, type scale, J-Kit buttons).
+- Web-preview kit (17 templates, base.js, narrator.svg) ported from english in technology:
+  no external fonts, J-Kit tokens, optional audio. `wp build` (HTML + zip) and `wp measure`
+  (Playwright, optional: heights at 580/330/360 px, overflow, suggested iframe height).
+- Skills: comp-web-preview, comp-chatbot, media (+ cross-platform compress_images.py),
+  juniora-design-system. Agent: media-designer. Pilot and production use it. Tests: 189.
+
 ## 0.4.0 (2026-11-30), M3a lesson production
 - Lesson format: lesson.yaml, one Markdown file per step (front matter), components/<slug>.yaml.
 - `scaffold <c01/l01>`: lesson skeleton from the blueprint (never overwrites).

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+.screen{background:var(--bg,linear-gradient(160deg,#cbe7f9,#e0f7c3));height:250px}
+.phone.wide{width:340px}
+.homegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px 14px;opacity:.55}
+.homegrid i{display:block;aspect-ratio:1;border-radius:10px;background:#fff8}
+.dim{position:absolute;inset:0;background:#0004;display:flex;align-items:center;justify-content:center;padding:12px}
+.alert{background:#fffffff2;border-radius:14px;width:100%;text-align:center;overflow:hidden}
+.alert .body{padding:10px 12px 8px}
+.alert .ic{font-size:24px;line-height:1.2}
+.alert b{display:block;font-size:14px;margin:2px 0;line-height:1.3}
+.alert p{margin:0;font-size:12px;color:var(--g800);line-height:1.4}
+.alert .btns{display:flex;flex-direction:column;border-top:1px solid var(--g200)}
+.alert .btns.two{flex-direction:row}
+.alert .btns button{flex:1;font:inherit;font-weight:700;font-size:13.5px;color:var(--s500);background:none;border:0;padding:8px;cursor:pointer;border-top:1px solid var(--g200)}
+.alert .btns.two button{border-top:0}
+.alert .btns.two button+button{border-left:1px solid var(--g200)}
+.alert .btns button:first-child{border-top:0}
+.alert .btns button.danger{color:var(--r500)}
+.alert .btns button.right{background:var(--p100)}
+.alert .btns button.wrong{background:var(--r100)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/*__BASE_JS__*/
+const app = $("#app");
+narrator(app, DATA.intro);
+const bar = progress(app);
+const q = el("div", "bar-row"); app.appendChild(q);
+const phone = el("div", "phone" + (DATA.wide ? " wide" : ""));
+const screen = el("div", "screen", '<div class="statusbar"><span>9:41</span><span>📶 🔋</span></div><div class="homegrid">' + "<i></i>".repeat(12) + "</div>");
+if (DATA.bg) screen.style.setProperty("--bg", DATA.bg);
+const dim = el("div", "dim"); screen.appendChild(dim);
+phone.appendChild(screen); app.appendChild(phone);
+const fb = el("div", "feedback"); app.appendChild(fb);
+let k = -1, locked = true;
+
+dim.style.display = "none";
+const start = el("button", "btn wide", "شروع کن ▶");
+q.appendChild(start);
+start.onclick = () => nextItem();
+
+function nextItem() {
+  k++;
+  setProgress(bar, k, DATA.items.length);
+  fb.className = "feedback";
+  if (k >= DATA.items.length) return doneScreen(app, DATA.outro);
+  const it = DATA.items[k];
+  q.innerHTML = "";
+  q.appendChild(el("span", "txt", it.question));
+  if (it.audio) q.appendChild(soundBtn(it.audio, true));
+  dim.style.display = "flex"; dim.innerHTML = "";
+  const a = el("div", "alert pop");
+  a.innerHTML = `<div class="body"><div class="ic">${it.icon || ""}</div><b>${it.title}</b>${it.text ? `<p>${it.text}</p>` : ""}</div>`;
+  const btns = el("div", "btns" + (it.buttons.length === 2 ? " two" : ""));
+  it.buttons.forEach((label, i) => {
+    const b = el("button", (it.danger || []).includes(i) ? "danger" : "", label);
+    b.onclick = () => choose(i, b);
+    btns.appendChild(b);
+  });
+  a.appendChild(btns); dim.appendChild(a);
+  locked = false;
+  if (it.audio) play(it.audio);
+}
+function choose(i, b) {
+  if (locked) return;
+  const it = DATA.items[k];
+  if (it.correct.includes(i)) {
+    locked = true; b.classList.add("right"); tone(true);
+    feedback(fb, true, it.ok, k === DATA.items.length - 1 ? "تموم!" : "بعدی", nextItem);
+  } else {
+    b.classList.add("wrong"); shake(b); tone(false);
+    setTimeout(() => b.classList.remove("wrong"), 800);
+    feedback(fb, false, it.bad || "این دکمه نه! دوباره پیام رو بخون 👀");
+  }
+}
+</script>
+</body>
+</html>

@@ -44,7 +44,7 @@ the `mcp__juniora-content-mcp__*` tools (OAuth); skill `juniora-mcp-guide` has t
 | spec | subagent `spec-author` | `CLI spec lint spec.yaml` exits 0 and `CLI spec render spec.yaml` wrote spec.md → **gate 0** |
 | product-fit | subagent `course-architect` | `blueprint.yaml` has a complete `fit` block |
 | blueprint | subagent `course-architect` | `CLI blueprint lint` exits 0 and `CLI blueprint render` wrote blueprint.md → **gate 1** |
-| pilot | subagents `lesson-writer` then `component-builder` for the FIRST lesson only | `CLI lint --lesson c01/l01` and `CLI test --lesson c01/l01` have no errors and `CLI report pilot c01/l01` wrote reports/qa-pilot.md → **gate 2** |
+| pilot | subagents `lesson-writer`, then `component-builder` and `media-designer` (parallel) for the FIRST lesson only | `CLI lint --lesson c01/l01` and `CLI test --lesson c01/l01` have no errors and `CLI report pilot c01/l01` wrote reports/qa-pilot.md → **gate 2** |
 | production | one `lesson-writer` + one `component-builder` per remaining lesson, in parallel (background) | every lesson lint/test clean |
 | review … retro | M4-M5 | not available yet: tell the user which milestone adds it |
 
@@ -69,11 +69,11 @@ Then stop and wait.
 
 ## Pilot and production
 - Pilot: `CLI scaffold c01/l01`, then `lesson-writer` (text), then `component-builder`
-  (components), then lint/test yourself, then `CLI report pilot c01/l01`. At gate 2, the
+  (components) and `media-designer` (SVGs, briefs, web previews), then lint/test yourself, then `CLI report pilot c01/l01`. At gate 2, the
   human's notes on voice, length or question style become course rules in decisions.md;
   every later writer reads them.
 - Production: after gate 2, `CLI scaffold` each remaining lesson, then spawn writers in
-  parallel (one per lesson, background), then component-builders. Lessons are separate
+  parallel (one per lesson, background), then component-builders and media-designers. Lessons are separate
   folders, so parallel writers never touch the same file. Verify each lesson with lint and
   test before marking production done.
 

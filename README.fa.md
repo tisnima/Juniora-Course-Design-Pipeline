@@ -10,7 +10,7 @@
 پلن کامل در فایل `docs/plan.md` است.
 پیشرفت کار و کارهای باز: `docs/CHECKLIST.fa.md`.
 
-## وضعیت (نسخه‌ی 0.4.0، M3a)
+## وضعیت (نسخه‌ی 0.5.0، M3 کامل)
 | بخش | وضعیت |
 |---|---|
 | اسکلت پلاگین و marketplace | ✅ |
@@ -20,7 +20,8 @@
 | knowledge: فهرست نقص‌های MCP، کاتالوگ ۲۱ مسیر و ۱۸۶ دوره، ۱۹ resource، کاراکترها، توکن‌های J-Kit | ✅ |
 | M2: `/jcs:new`، `/jcs:continue`، `/jcs:status`، `/jcs:approve`؛ ایجنت‌های `spec-author` و `course-architect`؛ skillهای `jcs-pipeline`، `course-design`، `retention-playbook`؛ `blueprint lint/render` (BP-001…020) و `status` | ✅ |
 | M3a: `scaffold`، `lint`، `test`، `report pilot`؛ skillهای نوشتن درس، نگارش فارسی، درستی علمی، CC و کامپوننت‌های دیگه؛ ایجنت‌های `lesson-writer` و `component-builder`؛ گیت ۲ | ✅ |
-| M3b (وب‌پریوی، چت‌بات، رسانه، دیزاین‌سیستم)، QA و انتشار (M4)، اصلاح دوره و analytics (M5) | بعدی |
+| M3b: `design css`، `wp build/measure`، کیت وب‌پریوی (۱۷ قالب)؛ skillهای وب‌پریوی، چت‌بات، رسانه، دیزاین‌سیستم؛ ایجنت `media-designer` | ✅ |
+| QA و انتشار (M4)، اصلاح دوره و analytics (M5) | بعدی |
 
 ## نصب (برای هر دو نفر)
 ```text

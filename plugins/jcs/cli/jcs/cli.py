@@ -117,6 +117,37 @@ def cmd_report(args) -> int:
     return 0
 
 
+def cmd_design(args) -> int:
+    from .design import write_css
+    print(f"wrote {write_css()}")
+    return 0
+
+
+def cmd_wp(args) -> int:
+    from . import wp
+    ws = _ws(args)
+    if args.action == "build":
+        for spec in args.specs:
+            out, notes = wp.build(Path(spec), ws)
+            print(f"built {out}")
+            for n in notes:
+                print(f"  warning: {n}")
+        return 0
+    files = [Path(f) for f in args.specs] or sorted((ws / "web-previews").glob("*/index.html"))
+    rows = wp.measure(files)
+    if rows is None:
+        print("Playwright is not installed: pip install playwright (uses Edge if present, "
+              "else run `playwright install chromium`). Skipped.")
+        return 0
+    bad = 0
+    for r in rows:
+        flags = [n for n in wp.VIEWPORTS if r[n]["overflow_x"]]
+        bad += bool(flags)
+        print(f"{r['file']}: " + " · ".join(f"{n} {r[n]['height']}px" for n in wp.VIEWPORTS)
+              + f" → iframe {r['suggested_iframe_height']}px" + (f"  OVERFLOW-X in {flags}" if flags else ""))
+    return 1 if bad else 0
+
+
 def cmd_spec_render(args) -> int:
     from .spec_lint import render_file
     print(f"wrote {render_file(Path(args.spec))}")
@@ -211,6 +242,16 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("lesson", help="c01/l01")
     s.add_argument("--path", default=".")
     s.set_defaults(func=cmd_report)
+
+    s = sub.add_parser("design", help="regenerate knowledge/design-system/tokens.css from tokens.json")
+    s.add_argument("action", choices=["css"])
+    s.set_defaults(func=cmd_design)
+
+    s = sub.add_parser("wp", help="web previews: build from JSON specs, measure with Playwright")
+    s.add_argument("action", choices=["build", "measure"])
+    s.add_argument("specs", nargs="*", help="build: spec .json files; measure: index.html files (default all)")
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_wp)
 
     s = sub.add_parser("spec", help="spec tools")
     ssub = s.add_subparsers(dest="spec_cmd", required=True)

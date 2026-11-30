@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+.goal{background:var(--y100);border-radius:12px;padding:6px 10px;font-weight:700;font-size:13.5px;margin-bottom:8px}
+.slots{direction:ltr;display:flex;flex-direction:column;gap:5px}
+.sl{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.sl .no{font-size:10px;color:var(--g400);width:12px}
+.ch{font-family:Nunito,"Segoe UI",Arial,sans-serif;font-size:13.5px;font-weight:700;padding:3px 10px;height:32px;border:2px solid var(--g200);border-radius:999px;background:#fff;color:var(--g900);cursor:pointer}
+.ch.sel{border-color:var(--s500);background:var(--s500);color:#fff}
+.box{direction:ltr;display:flex;align-items:center;gap:6px;border:2px solid var(--g200);border-radius:14px;padding:5px 6px 5px 12px;margin-top:8px;font-family:Nunito,"Segoe UI",Arial,sans-serif;font-size:14.5px;font-weight:600;min-height:44px}
+.box .p{flex:1}
+.box .p:empty:before{content:"Your prompt…";color:var(--g400);font-weight:400}
+.send{border:0;border-radius:10px;background:var(--g1000);color:#fff;font-size:16px;width:36px;height:32px;cursor:pointer}
+.ai{direction:ltr;display:none;margin-top:8px;background:var(--g50);border:1.5px solid var(--g100);border-radius:14px;padding:8px 12px;font-family:Nunito,"Segoe UI",Arial,sans-serif}
+.ai.show{display:block}
+.ai .who{font-size:11px;font-weight:800;color:var(--g500)}
+.ai .art{font-size:44px;text-align:center;line-height:1.25;letter-spacing:4px}
+.ai .tx{font-size:13.5px;line-height:1.45;white-space:pre-line}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/*__BASE_JS__*/
+const app = $("#app");
+narrator(app, DATA.intro);
+const bar = progress(app);
+const goal = el("div", "goal"); app.appendChild(goal);
+const slots = el("div", "slots"); app.appendChild(slots);
+const box = el("div", "box"); const ptxt = el("span", "p"); const send = el("button", "send", "➤");
+box.append(ptxt, send); app.appendChild(box);
+const ai = el("div", "ai"); app.appendChild(ai);
+const fb = el("div", "feedback"); app.appendChild(fb);
+let t = -1, pick = [], solved = false;
+
+function load() {
+  t++;
+  setProgress(bar, t, DATA.tasks.length);
+  fb.className = "feedback"; ai.className = "ai";
+  if (t >= DATA.tasks.length) return doneScreen(app, DATA.outro);
+  const T = DATA.tasks[t];
+  goal.innerHTML = `🎯 ${t + 1} از ${DATA.tasks.length}: ${T.goal}`;
+  pick = T.slots.map(() => null); solved = false;
+  slots.innerHTML = "";
+  T.slots.forEach((opts, si) => {
+    const s = el("div", "sl", `<span class="no">${si + 1}</span>`);
+    shuffle(opts.map((o, i) => [o, i])).forEach(([o, i]) => {
+      const b = el("button", "ch"); b.textContent = o;
+      b.onclick = () => { if (solved) return; pick[si] = i; [...s.querySelectorAll(".ch")].forEach(x => x.classList.remove("sel")); b.classList.add("sel"); text(); };
+      s.appendChild(b);
+    });
+    slots.appendChild(s);
+  });
+  text();
+}
+function text() {
+  const T = DATA.tasks[t];
+  ptxt.textContent = pick.map((p, i) => p == null ? "" : T.slots[i][p]).filter(Boolean).join(" ").replace(/ ([.,!?])/g, "$1");
+}
+send.onclick = () => {
+  if (solved) return;
+  const T = DATA.tasks[t];
+  if (pick.some(p => p == null)) return feedback(fb, false, "از هر ردیف یه تکه انتخاب کن تا پرامپتت کامل بشه 🧩");
+  const wrong = pick.findIndex((p, i) => p !== T.answer[i]);
+  ai.className = "ai show";
+  if (wrong === -1) {
+    solved = true; tone(true);
+    ai.innerHTML = `<div class="who">🤖 AI</div>${T.result.art ? `<div class="art">${T.result.art}</div>` : ""}<div class="tx">${T.result.text || ""}</div>`;
+    feedback(fb, true, T.ok || "پرامپتت عالی بود! AI دقیقاً همون رو ساخت ✅", t === DATA.tasks.length - 1 ? "تموم!" : "بعدی", load);
+  } else {
+    tone(false);
+    ai.innerHTML = `<div class="who">🤖 AI</div><div class="tx">${(T.wrong && T.wrong[wrong]) || "Hmm… I made something, but is it what you wanted? 🤔"}</div>`;
+    feedback(fb, false, (T.hints && T.hints[wrong]) || `ردیف ${wrong + 1} رو یه بار دیگه چک کن.`);
+  }
+};
+load();
+</script>
+</body>
+</html>

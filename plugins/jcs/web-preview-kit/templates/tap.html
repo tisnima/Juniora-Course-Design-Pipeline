@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+.answer,.bank{direction:ltr;display:flex;flex-wrap:wrap;gap:6px}
+.answer{min-height:88px;padding:4px 0;align-content:flex-start;
+  background:repeating-linear-gradient(to bottom,transparent 0 40px,var(--g100) 40px 42px)}
+.bank{justify-content:center;margin:10px 0}
+.chip{font-family:Nunito,"Segoe UI",Arial,sans-serif;font-size:15px;font-weight:600;padding:4px 11px;height:36px;border:2px solid var(--g200);border-bottom-width:3px;border-radius:10px;background:#fff;color:var(--g900);cursor:pointer}
+.chip:active{transform:translateY(2px)}
+.chip.used{background:var(--g100);color:transparent;border-color:var(--g100);pointer-events:none}
+.locked .chip{pointer-events:none}
+.sol{display:block;direction:ltr;text-align:left;font-weight:400;margin-top:2px}
+.fa-line{font-weight:400}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/*__BASE_JS__*/
+const app = $("#app");
+narrator(app, DATA.intro || "جمله رو گوش کن و کلمه‌ها رو به ترتیب بچین 👂");
+const bar = progress(app);
+const listen = el("div", "bar-row"); app.appendChild(listen);
+const answer = el("div", "answer"); app.appendChild(answer);
+const bank = el("div", "bank"); app.appendChild(bank);
+const check = el("button", "btn wide", "بررسی"); app.appendChild(check);
+const fb = el("div", "feedback"); app.appendChild(fb);
+let s = -1, tokens = [], picked = [], done = false;
+const norm = x => x.toLowerCase().replace(/[^a-z0-9\-' ]/g, "").replace(/\s+/g, " ").trim();
+
+function load() {
+  s++;
+  setProgress(bar, s, DATA.sentences.length);
+  if (s >= DATA.sentences.length) return doneScreen(app, DATA.outro);
+  const S = DATA.sentences[s];
+  listen.innerHTML = "";
+  listen.appendChild(el("span", "txt", `${s + 1} از ${DATA.sentences.length}: ${S.hint || "گوش کن و بچین"}`));
+  listen.appendChild(soundBtn(S.audio, true));
+  // chips are words only: tapping them never plays sound
+  tokens = shuffle(S.say.split(" ").map(w => w.replace(/[.,!?]$/, "")).concat(S.extra || []));
+  picked = []; done = false;
+  document.body.classList.remove("locked");
+  bank.innerHTML = "";
+  tokens.forEach((w, j) => {
+    const b = el("button", "chip en"); b.textContent = w;
+    b.onclick = () => { if (done) return; picked.push(j); render(); };
+    bank.appendChild(b);
+  });
+  fb.className = "feedback"; check.textContent = "بررسی";
+  render();
+  play(S.audio);
+}
+function render() {
+  answer.innerHTML = "";
+  picked.forEach(j => {
+    const b = el("button", "chip en"); b.textContent = tokens[j];
+    b.onclick = () => { if (done) return; picked = picked.filter(x => x !== j); render(); };
+    answer.appendChild(b);
+  });
+  [...bank.children].forEach((b, j) => b.classList.toggle("used", picked.includes(j)));
+  const need = DATA.sentences[s].say.split(" ").length;
+  check.disabled = picked.length !== need;
+}
+check.onclick = () => {
+  if (done) return load();
+  const S = DATA.sentences[s];
+  done = true; document.body.classList.add("locked");
+  if (norm(picked.map(j => tokens[j]).join(" ")) === norm(S.say)) {
+    tone(true);
+    feedback(fb, true, "آفرین! درست بود 🎉" + (S.fa ? `<br><span class="fa-line">${S.fa}</span>` : ""));
+    check.textContent = s === DATA.sentences.length - 1 ? "تموم!" : "جمله‌ی بعدی";
+  } else {
+    tone(false);
+    feedback(fb, false, 'جواب درست:<span class="sol"></span>');
+    fb.querySelector(".sol").textContent = S.say;
+    check.textContent = "دوباره امتحان کن";
+    s--; // retry the same sentence
+  }
+};
+load();
+</script>
+</body>
+</html>

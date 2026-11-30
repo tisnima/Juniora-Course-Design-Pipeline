@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+.screen{background:linear-gradient(180deg,#0d5f97,#124468);color:#fff;text-align:center;padding-bottom:10px}
+.screen .statusbar{color:#fff}
+.screen h3{margin:0 0 6px;font-size:14px;font-weight:800}
+.dots{display:flex;justify-content:center;gap:12px;height:12px;margin-bottom:10px}
+.dots i{width:11px;height:11px;border-radius:50%;border:2px solid #fff;display:block}
+.dots i.f{background:#fff}
+.keys{display:grid;grid-template-columns:repeat(3,50px);gap:7px 16px;justify-content:center}
+.key{width:50px;height:50px;border-radius:50%;border:0;background:#ffffff2e;color:#fff;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:0}
+.key:active{background:#ffffff66}
+.key b{font-size:20px;font-weight:600}
+.key small{font-size:7px;letter-spacing:1.5px;font-weight:800;margin-top:1px;min-height:8px}
+.key.blank{background:none;cursor:default}
+.del{background:none;font-size:11px;font-weight:700}
+.unlocked{position:absolute;inset:0;background:linear-gradient(160deg,#e2f1fc,#f3fce7);color:var(--g900);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.unlocked .big{font-size:40px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/*__BASE_JS__*/
+const app = $("#app");
+narrator(app, DATA.intro);
+const bar = progress(app);
+const q = el("div", "bar-row"); app.appendChild(q);
+const phone = el("div", "phone");
+const screen = el("div", "screen");
+phone.appendChild(screen); app.appendChild(phone);
+const fb = el("div", "feedback"); app.appendChild(fb);
+const LETTERS = ["", "", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ"];
+let r = -1, typed = "", locked = true;
+
+function drawLock() {
+  const pin = DATA.rounds[Math.max(r, 0)].pin;
+  screen.innerHTML = '<div class="statusbar"><span>9:41</span><span>📶 🔋</span></div><h3>🔒 Enter Passcode</h3>';
+  screen.appendChild(el("div", "dots", "<i></i>".repeat(pin.length)));
+  const keys = el("div", "keys");
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, null, 0, "del"].forEach(n => {
+    if (n === null) return keys.appendChild(el("span", "key blank"));
+    if (n === "del") {
+      const d = el("button", "key del", "Delete");
+      d.onclick = () => { typed = typed.slice(0, -1); fill(); };
+      return keys.appendChild(d);
+    }
+    const b = el("button", "key", `<b>${n}</b><small>${LETTERS[n]}</small>`);
+    b.onclick = () => press(String(n));
+    keys.appendChild(b);
+  });
+  screen.appendChild(keys);
+}
+function fill() {
+  screen.querySelectorAll(".dots i").forEach((d, i) => d.classList.toggle("f", i < typed.length));
+}
+function press(n) {
+  if (locked) return;
+  const pin = DATA.rounds[r].pin;
+  typed += n; fill();
+  if (typed.length < pin.length) return;
+  if (typed === pin) {
+    locked = true; tone(true);
+    screen.appendChild(el("div", "unlocked pop", `<div class="big">🔓</div><b style="font-size:18px">Unlocked!</b>`));
+    feedback(fb, true, DATA.rounds[r].ok || `آفرین! رمز <b class="en">${pin}</b> بود ✅`, r === DATA.rounds.length - 1 ? "تموم!" : "قفل بعدی", nextRound);
+  } else {
+    tone(false); shake(screen.querySelector(".dots"));
+    feedback(fb, false, '<span class="en">Wrong Passcode</span> یعنی رمز اشتباهه. دوباره روی 🔊 بزن و گوش کن.');
+    setTimeout(() => { typed = ""; fill(); }, 400);
+  }
+}
+function nextRound() {
+  r++; typed = "";
+  setProgress(bar, r, DATA.rounds.length);
+  fb.className = "feedback";
+  if (r >= DATA.rounds.length) return doneScreen(app, DATA.outro);
+  drawLock();
+  q.innerHTML = "";
+  q.appendChild(el("span", "txt", `قفل ${r + 1} از ${DATA.rounds.length}: رمز رو گوش کن و وارد کن`));
+  q.appendChild(soundBtn(DATA.rounds[r].audio, true));
+  locked = false;
+  play(DATA.rounds[r].audio);
+}
+drawLock();
+const start = el("button", "btn wide", "شروع کن ▶");
+q.appendChild(start);
+start.onclick = () => nextRound();
+</script>
+</body>
+</html>

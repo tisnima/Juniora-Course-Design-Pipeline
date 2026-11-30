@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+.board{border-radius:16px;background:linear-gradient(160deg,#e2f1fc,#f3fce7);padding:10px 8px;direction:ltr}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:10px 6px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border:0;background:none;font:inherit;padding:0;font-family:Nunito,"Segoe UI",Arial,sans-serif}
+.tile .ic{width:var(--ic,48px);height:var(--ic,48px);border-radius:13px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:calc(var(--ic,48px) * .52);box-shadow:0 2px 5px #0001;transition:transform .1s}
+.tile:active .ic{transform:scale(.92)}
+.tile .nm{font-size:11px;font-weight:700;color:var(--g800);line-height:1.3}
+.tile.right .ic{background:var(--p400);box-shadow:0 0 0 3px var(--p200)}
+.tile.wrong .ic{background:var(--r100)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/*__BASE_JS__*/
+const app = $("#app");
+narrator(app, DATA.intro);
+const bar = progress(app);
+const row = el("div", "bar-row"); app.appendChild(row);
+const board = el("div", "board");
+board.style.setProperty("--cols", DATA.cols || 4);
+if (DATA.icon_size) board.style.setProperty("--ic", DATA.icon_size + "px");
+const grid = el("div", "grid"); board.appendChild(grid); app.appendChild(board);
+const fb = el("div", "feedback"); app.appendChild(fb);
+let r = -1, mistakes = 0, locked = true;
+
+DATA.tiles.forEach(t => {
+  const b = el("button", "tile", `<span class="ic">${t.icon}</span><span class="nm">${DATA.show_labels === false ? "&nbsp;" : t.label}</span>`);
+  b.dataset.id = t.id;
+  b.onclick = () => pick(b);
+  grid.appendChild(b);
+});
+
+const start = el("button", "btn wide", "شروع کن ▶");
+row.appendChild(start);
+start.onclick = () => nextRound();
+
+function nextRound() {
+  r++;
+  setProgress(bar, r, DATA.rounds.length);
+  grid.querySelectorAll(".tile").forEach(a => a.classList.remove("right", "wrong"));
+  if (r >= DATA.rounds.length) return finish();
+  const round = DATA.rounds[r];
+  row.innerHTML = "";
+  row.appendChild(el("span", "txt", `${r + 1} از ${DATA.rounds.length}: گوش کن و بزن 👆`));
+  row.appendChild(soundBtn(round.audio, true));
+  fb.className = "feedback";
+  locked = false;
+  play(round.audio);
+}
+function pick(b) {
+  if (locked) return;
+  const round = DATA.rounds[r];
+  if (b.dataset.id === round.answer) {
+    locked = true;
+    b.classList.add("right"); tone(true);
+    feedback(fb, true, round.ok || "آفرین! درست بود ✅");
+    setTimeout(nextRound, 1500);
+  } else {
+    mistakes++;
+    b.classList.add("wrong"); shake(b); tone(false);
+    feedback(fb, false, "نه، این نبود. دوباره روی 🔊 بزن و گوش کن.");
+    setTimeout(() => b.classList.remove("wrong"), 700);
+  }
+}
+function finish() {
+  doneScreen(app, (DATA.outro || "تموم شد!") + (mistakes === 0 ? "<br>بدون حتی یه اشتباه! 🏆" : ""));
+}
+</script>
+</body>
+</html>

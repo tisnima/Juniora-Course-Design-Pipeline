@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+.task{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--s50);border:1.5px solid var(--s100);border-radius:12px;padding:6px 10px;margin-bottom:8px;min-height:52px}
+.task .cmd{font-size:16px;font-weight:800;flex:1;text-align:left}
+.task .fa{width:100%;font-size:12px;color:var(--g500);display:none}
+.task .fa.show{display:block}
+.hintbtn{font:inherit;font-size:11px;border:0;background:none;color:var(--s500);cursor:pointer;text-decoration:underline;padding:0}
+.win{direction:ltr;font-family:Nunito,"Segoe UI",Arial,sans-serif;border:2px solid var(--g200);border-radius:12px;overflow:hidden;background:#fff}
+.tbar{display:flex;align-items:center;gap:6px;background:var(--g100);padding:4px 8px;font-size:12px;font-weight:800}
+.tbar i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.tbar .path{margin-left:6px;color:var(--g800)}
+.tools{display:flex;flex-wrap:wrap;gap:4px;padding:5px 6px;border-bottom:1px solid var(--g100)}
+.tool{font-family:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--g200);background:var(--g50);border-radius:7px;padding:3px 8px;cursor:pointer;color:var(--g900)}
+.tool.right{background:var(--p400);border-color:var(--p600)}
+.tool.wrong{background:var(--r100)}
+.files{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;min-height:150px;align-content:start}
+.f{display:flex;flex-direction:column;align-items:center;gap:1px;border:2px solid transparent;border-radius:9px;background:none;padding:3px 1px;cursor:pointer;font-family:inherit}
+.f .ic{font-size:28px;line-height:1.1}
+.f .nm{font-size:10.5px;font-weight:700;color:var(--g800);word-break:break-all;line-height:1.2}
+.f.sel{border-color:var(--s400);background:var(--s50)}
+.status{font-size:11px;color:var(--g500);padding:3px 8px;border-top:1px solid var(--g100);min-height:22px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/*__BASE_JS__*/
+const app = $("#app");
+narrator(app, DATA.intro);
+const bar = progress(app);
+const task = el("div", "task"); app.appendChild(task);
+const win = el("div", "win");
+win.innerHTML = `<div class="tbar"><i style="background:#e95961"></i><i style="background:#f5dc56"></i><i style="background:#2dab6f"></i><span class="path">${DATA.window_title || "My Files"}</span></div>`;
+const tools = el("div", "tools"), files = el("div", "files"), status = el("div", "status", "Ready");
+win.append(tools, files, status); app.appendChild(win);
+const fb = el("div", "feedback"); app.appendChild(fb);
+let items = DATA.items.slice(), sel = null, t = -1, locked = true, clip = null;
+
+function drawFiles() {
+  files.innerHTML = "";
+  items.forEach(it => {
+    const b = el("button", "f" + (sel === it.id ? " sel" : ""), `<span class="ic">${it.icon}</span><span class="nm">${it.name}</span>`);
+    b.onclick = () => { if (locked) return; sel = it.id; drawFiles(); };
+    files.appendChild(b);
+  });
+}
+DATA.actions.forEach(a => {
+  const b = el("button", "tool", a);
+  b.onclick = () => act(a, b);
+  tools.appendChild(b);
+});
+drawFiles();
+
+function nextTask() {
+  t++;
+  setProgress(bar, t, DATA.tasks.length);
+  fb.className = "feedback";
+  if (t >= DATA.tasks.length) return doneScreen(app, DATA.outro);
+  const k = DATA.tasks[t];
+  task.innerHTML = "";
+  task.appendChild(soundBtn(k.audio, true));
+  task.appendChild(el("span", "cmd en", k.say));
+  const hb = el("button", "hintbtn", "راهنما"), fa = el("div", "fa", k.fa);
+  hb.onclick = () => fa.classList.toggle("show");
+  task.append(hb, fa);
+  sel = null; drawFiles(); locked = false;
+  play(k.audio);
+}
+function nameOf(id) { const it = items.find(x => x.id === id); return it ? it.name : ""; }
+function act(a, b) {
+  if (locked) return;
+  const k = DATA.tasks[t];
+  const needItem = k.item != null;
+  if (a === k.action && (!needItem || sel === k.item)) {
+    locked = true; tone(true); b.classList.add("right"); setTimeout(() => b.classList.remove("right"), 700);
+    if (a === "Delete") items = items.filter(x => x.id !== sel);
+    if (a === "New Folder") items.push({ id: "new" + t, icon: "📁", name: "New Folder" });
+    if (a === "Copy") clip = nameOf(sel);
+    status.textContent = {
+      Open: `📂 Opened: ${nameOf(sel)}`, Copy: `📋 Copied: ${clip}`, Paste: `📥 Pasted ${clip || "file"} in ${nameOf(sel)}`,
+      Delete: "🗑️ Deleted", "New Folder": "📁 New folder created", Save: "💾 Saved", Close: "✖ Closed"
+    }[a] || a;
+    sel = null; drawFiles();
+    feedback(fb, true, k.ok || "آفرین! ✅", t === DATA.tasks.length - 1 ? "تموم!" : "دستور بعدی", nextTask);
+  } else {
+    tone(false); b.classList.add("wrong"); shake(b); setTimeout(() => b.classList.remove("wrong"), 600);
+    if (needItem && !sel) feedback(fb, false, "اول روی فایل یا پوشه‌ی درست بزن، بعد دکمه رو بزن 👆");
+    else if (needItem && sel !== k.item) feedback(fb, false, "این فایل یا پوشه نبود. اسمش رو دوباره گوش کن 👂");
+    else feedback(fb, false, `دکمه‌ی <b class="en">${a}</b> این کار رو نمی‌کنه. دستور رو دوباره گوش کن.`);
+  }
+}
+const start = el("button", "btn wide", "شروع کن ▶");
+task.appendChild(start);
+start.onclick = () => nextTask();
+</script>
+</body>
+</html>

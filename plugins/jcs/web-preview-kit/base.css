@@ -1,0 +1,73 @@
+/* Juniora web-preview base styles, built on J-Kit tokens (tokens.css is injected before this file).
+   Ported from english-in-technology/tools/wp/base.css (2026-11-30): no external fonts,
+   DanaFaNum/Nunito stacks, semantic colours with a dark mode. */
+
+/* legacy short names used by the templates → J-Kit primitives */
+:root{
+  --g0:var(--jk-color-gray-0);--g50:var(--jk-color-gray-50);--g100:var(--jk-color-gray-100);--g200:var(--jk-color-gray-200);
+  --g300:var(--jk-color-gray-300);--g400:var(--jk-color-gray-400);--g500:var(--jk-color-gray-500);--g800:var(--jk-color-gray-800);
+  --g900:var(--jk-color-gray-900);--g1000:var(--jk-color-gray-1000);
+  --p50:var(--jk-color-brand-primary-50);--p100:var(--jk-color-brand-primary-100);--p200:var(--jk-color-brand-primary-200);
+  --p400:var(--jk-color-brand-primary-400);--p600:var(--jk-color-brand-primary-600);--p800:var(--jk-color-brand-primary-800);
+  --s50:var(--jk-color-brand-secondary-50);--s100:var(--jk-color-brand-secondary-100);--s400:var(--jk-color-brand-secondary-400);
+  --s500:var(--jk-color-brand-secondary-500);--s700:var(--jk-color-brand-secondary-700);
+  --r50:var(--jk-color-red-50);--r100:var(--jk-color-red-100);--r500:var(--jk-color-red-500);--r700:var(--jk-color-red-700);
+  --y100:var(--jk-color-yellow-100);--y300:var(--jk-color-yellow-300);
+  --ok50:var(--jk-color-green-50);--ok500:var(--jk-color-green-500);--ok700:var(--jk-color-green-700);
+  --radius:var(--jk-radius-sm);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:var(--jk-font-fa);color:var(--jk-fg-default);background:var(--jk-bg-variant);padding:8px 10px;line-height:1.6;font-size:14px}
+.en{font-family:var(--jk-font-en);direction:ltr;unicode-bidi:isolate}
+code,pre,.code{font-family:var(--jk-font-code);direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:560px;margin:0 auto}
+
+/* narrator: Hoosha + speech bubble */
+.narrator{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.narrator .bot{width:46px;flex:none}
+.narrator .bot svg{width:46px;height:auto;display:block}
+.bubble{position:relative;background:var(--jk-bg-main);border:1.5px solid var(--jk-divider-soft);border-radius:12px;padding:6px 10px;font-size:13px;line-height:1.55;flex:1;min-width:0}
+.bubble:after{content:"";position:absolute;top:50%;margin-top:-6px;right:-7px;border:6px solid transparent;border-left-color:var(--jk-divider-soft)}
+
+/* buttons: J-Kit primary = green with dark text and a darker bottom border */
+.btn{font:inherit;font-weight:500;font-size:14px;border:0;border-bottom:2px solid var(--jk-btn-primary-border);border-radius:var(--jk-radius-rounded);padding:6px 18px;min-height:var(--jk-h-sm);cursor:pointer;background:var(--jk-btn-primary-bg);color:var(--jk-btn-primary-fg);transition:transform .08s,filter .15s}
+.btn:hover{background:var(--jk-btn-primary-bg-hover)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--jk-btn-neutral-bg);color:var(--jk-btn-neutral-fg);border:1px solid var(--jk-btn-neutral-border)}
+.btn.blue{background:var(--jk-color-brand-secondary-500);color:#fff;border-bottom-color:var(--jk-color-brand-secondary-700)}
+.btn:disabled{background:var(--jk-btn-disabled-bg);color:var(--jk-btn-disabled-fg);border-bottom-color:transparent;cursor:default}
+.btn.wide{width:100%;padding:8px}
+/* speaker + turtle: audio only from these buttons (R23) */
+.sbox{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;flex:none}
+.sound{display:inline-flex;align-items:center;justify-content:center;height:38px;min-width:46px;padding:0 10px;border:2px solid var(--s100);background:var(--s50);border-radius:10px;cursor:pointer;font:inherit;font-size:19px;line-height:1;margin:0}
+.sound svg{width:22px;height:22px;fill:var(--s500);display:block}
+.sound .tt{display:block;line-height:1;transform:translateY(1px)}
+.sound:active{transform:scale(.95)}
+.sound.playing{background:var(--s100)}
+.sbox.big .sound{height:48px;min-width:64px;font-size:24px}
+.sbox.big .sound svg{width:28px;height:28px}
+
+/* labels & feedback: success/destructive semantics only */
+.label{display:inline-block;border-radius:var(--jk-radius-rounded);padding:1px 10px;font-size:12px;font-weight:600;background:var(--jk-bg-tertiary)}
+.feedback{display:none;margin-top:8px;padding:8px 10px;border-radius:12px;font-weight:600;font-size:13px}
+.feedback.ok{display:block;background:var(--jk-bg-success);color:var(--jk-color-green-700);border:1.5px solid var(--jk-color-green-200)}
+.feedback.bad{display:block;background:var(--jk-bg-destructive);color:var(--jk-color-red-700);border:1.5px solid var(--jk-color-red-100)}
+.feedback .btn{display:block;margin-top:6px;padding:4px 14px}
+.progress{height:6px;background:var(--jk-bg-tertiary);border-radius:999px;overflow:hidden;margin-bottom:8px}
+.progress>i{display:block;height:100%;width:0;background:var(--jk-color-brand-primary-400);border-radius:999px;transition:width .3s}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-height:38px}
+.bar-row .txt{flex:1;font-weight:600;font-size:13px}
+
+/* phone frame (compact) */
+.phone{width:260px;max-width:100%;margin:0 auto;background:var(--g1000);border-radius:28px;padding:8px;box-shadow:0 6px 18px #0002}
+.screen{position:relative;background:var(--g50);border-radius:21px;overflow:hidden;direction:ltr;font-family:var(--jk-font-en)}
+.statusbar{display:flex;justify-content:space-between;padding:6px 16px 2px;font-size:10px;font-weight:800;color:var(--g900)}
+
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pop .3s}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.done-box{text-align:center;padding:14px 8px}
+.done-box .big{font-size:38px;line-height:1.2}
+.done-box h3{font-size:16px;margin:6px 0 10px}
