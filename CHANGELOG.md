@@ -9,7 +9,7 @@
 - `report pilot <lesson>`: gate-2 page with QA, risky steps and the rendered lesson.
 - Skills: lesson-writing, persian-style (+ references from juniora-skill), scientific-accuracy,
   comp-code-completion, comp-other. Agents: lesson-writer, component-builder.
-- Pipeline: pilot (gate 2) and parallel production stages. Tests: .
+- Pipeline: pilot (gate 2) and parallel production stages. Tests: 165.
 
 ## 0.3.0 (2026-11-30), gate 0
 - New human gate 0 `spec` (user decision): the pipeline stops after the spec and waits for
