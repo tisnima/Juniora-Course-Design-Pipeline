@@ -44,11 +44,9 @@ pill (`--jk-radius-xsm…xlg`, `-rounded`); control heights 24/32/40/48/56. Mobi
 desktop 1440×1024; modals full width on mobile.
 
 ## Characters
-`knowledge/characters.yaml`: one character per track (CodeBot, Blocky, Python, JB, Web, Inko
-for product design, Finance, the hack hooded figure), narrator Hoosha, and the logo lockups.
-Style: flat dark `#333333` silhouette with white details on a stepped J-Kit green background.
-The files are bundled in `${CLAUDE_PLUGIN_ROOT}/assets/` (brand, characters, illustrations,
-lottie; see its README.md). Hoosha is not exported yet.
+`knowledge/characters.yaml`: one character per track (CodeBot, Blocky, Python, JB, Web, PD,
+Finance, the hack hooded figure), narrator Hoosha. Style: flat dark `#333333` silhouette with
+white details on a stepped J-Kit green background.
 
 ## When J-Kit changes
 The Figma MCP quota on our View seat is tiny. Re-read only the changed nodes (ids in
