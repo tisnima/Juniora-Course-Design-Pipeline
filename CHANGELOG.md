@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- README.md (install from GitHub, usage, troubleshooting) and CONTRIBUTING.md
+  (dev setup, PR workflow, versioning) replace README.fa.md / CONTRIBUTING.fa.md so
+  GitHub shows them.
+
 ## 0.10.0 (2026-11-30), M5 revise, analytics, maintenance
 - `/jcs:revise <id|slug> "<request>"`: export → audit → change-spec → gate 0; skill
   course-revision (subtypes, scope/frozen, smallest change, keys keep site ids).

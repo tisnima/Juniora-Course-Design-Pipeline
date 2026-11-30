@@ -36,7 +36,7 @@ Pipeline/                                ← ریپوی git → GitHub (خصوص
 ├─ tests/  (pytest + fixtures خوب/بد برای هر قاعده)
 ├─ evals/  (eval اسکیل‌ها با claude plugin eval)
 ├─ .github/workflows/ci.yml              ← pytest + اعتبارسنجی پلاگین
-├─ README.fa.md, CONTRIBUTING.fa.md, CHANGELOG.md
+├─ README.md, CONTRIBUTING.md, CHANGELOG.md
 ```
 
 - **workspace هر دوره جدا از افزونه‌ست**: پوشه‌ی هم‌سطح، مثل `Juniora Courses/<course>/`. فرمان `/jcs:new` آن را می‌سازه و `git init` می‌کنه تا diff و rollback داشته باشیم.

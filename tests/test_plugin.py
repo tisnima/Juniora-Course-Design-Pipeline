@@ -151,7 +151,7 @@ def test_eval_cases_are_well_formed():
             assert gm["type"] == "llm" and gb.strip(), g
 
 
-def test_every_command_mentioned_in_contributing_exists():
-    text = (ROOT / "CONTRIBUTING.fa.md").read_text(encoding="utf-8")
+def test_every_command_mentioned_in_the_guides_exists():
+    text = "".join((ROOT / f).read_text(encoding="utf-8") for f in ("README.md", "CONTRIBUTING.md"))
     for name in re.findall(r"`/jcs:([a-z-]+)", text):
         assert (PLUGIN / "commands" / f"{name}.md").exists(), name
