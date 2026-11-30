@@ -60,7 +60,7 @@ title: "کدوم درسته؟"
 - Last step of the lesson: what the learner built today + the `next_hook` (never «فردا») from
   lesson.yaml, as a concrete promise (R15). Never «در درس بعد X رو یاد می‌گیریم» in other steps.
 - Never start a lesson with goals, a syllabus or «در این درس یاد می‌گیریم که…» (R6).
-  Start with doing: «دکمه‌ی اجرا رو بزن و ببین چی می‌شه.»
+  Start with doing: «دکمهٔ اجرا رو بزن و ببین چی می‌شه.»
 - Errors are introduced only after a win, as detective work on something the learner has
   already seen (R14). No broken code in a starter (R18).
 

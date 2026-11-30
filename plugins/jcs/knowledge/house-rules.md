@@ -22,3 +22,8 @@ machine, turn it into a lint/guard rule and note the rule id here.
 - 2026-11-30 [user] Show a course as its track + title (`وب‌آپ · سطح ۱ (web-1)`), not a bare slug.
 - 2026-11-30 [user] By default a course recommends **no next course**: spec `conversion` and
   blueprint `leads_to` stay empty unless the human asks for one (then it must be a real course).
+- 2026-11-30 [user] Persian orthography follows the Academy's «دستور خطّ فارسی»
+  (skills/persian-style/references/academy/). The ezafe after a silent «ه» is written «هٔ»
+  («دورهٔ بعدی»), not «ه‌ی», although the live Juniora style guide shows «ه‌ی» (LL-014).
+- 2026-11-30 [user] Tashdid only where a word would be misread, not on every word (the
+  Academy's «required in beginner teaching texts» rule is not adopted).

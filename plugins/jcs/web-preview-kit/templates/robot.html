@@ -139,7 +139,7 @@ async function run() {
   running = false;
   if (pos[0] === L.goal[0] && pos[1] === L.goal[1]) {
     solved = true; tone(true); draw();
-    feedback(fb, true, L.ok || "ربات به ستاره رسید! ⭐", lv === DATA.levels.length - 1 ? "تموم!" : "مرحله‌ی بعد", load);
+    feedback(fb, true, L.ok || "ربات به ستاره رسید! ⭐", lv === DATA.levels.length - 1 ? "تموم!" : "مرحلهٔ بعد", load);
   } else {
     tone(false);
     feedback(fb, false, "ربات به ستاره نرسید. ببین کجا راهش رو گم کرد 🤔");

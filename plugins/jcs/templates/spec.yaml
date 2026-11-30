@@ -1,9 +1,9 @@
 # ─────────────────────────────────────────────────────────────────────
-# Spec دوره‌ی جونیورا (منبع حقیقت پایپ‌لاین jcs)
+# Spec دورهٔ جونیورا (منبع حقیقت پایپ‌لاین jcs)
 # معنی دقیق هر فیلد: skills/course-spec/references/fields.md
 # اعتبارسنجی:  python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" spec lint spec.yaml
 #
-# قاعده‌ی کلی: هر جا عدد یا معیار می‌خواد، عدد بنویس. کلمه‌هایی مثل
+# قاعدهٔ کلی: هر جا عدد یا معیار می‌خواد، عدد بنویس. کلمه‌هایی مثل
 # «جذاب»، «مناسب»، «چند تا»، «تا حدی» بدون عدد رد می‌شن.
 # مقدار "TODO" یعنی هنوز پر نشده. تا وقتی TODO باقی مونده، lint خطا می‌ده.
 # ─────────────────────────────────────────────────────────────────────
@@ -17,7 +17,7 @@ meta:
   level: 0                  # 0 = استارتر؛ 1 به بعد = سطح
   role: starter             # starter | main | side
   languages: [fa]           # fa الزامیه؛ en/ar/es اختیاری
-  owner: "TODO"             # نام نویسنده‌ی مسئول
+  owner: "TODO"             # نام نویسندهٔ مسئول
   deadline: "TODO"          # YYYY-MM-DD
 
 audience:
@@ -47,22 +47,22 @@ structure:
   max_subsections_per_section: 8
   certificate_rule: "complete-100"
   pilot: []                 # درس(هایی) که اول ساخته می‌شن و در گیت ۲ بررسی‌شون می‌کنی.
-                            # مثل: ["درس اول", "درس پروژه‌ی فصل ۲"] یا ["c01/l03"]. خالی = ایجنت انتخاب می‌کنه
+                            # مثل: ["درس اول", "درس پروژهٔ فصل ۲"] یا ["c01/l03"]. خالی = ایجنت انتخاب می‌کنه
 
 narrative_engagement:
   theme: "TODO"             # تم یا داستان کوتاه دوره
   character: auto           # auto = کاراکتر پیش‌فرض مسیر (knowledge/characters.yaml)
   narrator: hoosha
-  learner_role: "TODO"      # «تو سازنده‌ی … هستی»
-  first_lesson_hook: "TODO" # در ۲ دقیقه‌ی اول چه چیزی می‌سازه؟ (R4)
+  learner_role: "TODO"      # «تو سازندهٔ … هستی»
+  first_lesson_hook: "TODO" # در ۲ دقیقهٔ اول چه چیزی می‌سازه؟ (R4)
   conversion:
-    target_course_slug: ""  # اختیاری: فقط اگه بخوای آخر دوره یه دوره‌ی دیگه پیشنهاد بشه. خالی = هیچ
+    target_course_slug: ""  # اختیاری: فقط اگه بخوای آخر دوره یه دورهٔ دیگه پیشنهاد بشه. خالی = هیچ
     cta: ""
 
 pedagogy:
   required_concepts: []     # مفهوم‌هایی که حتماً باید درس داده بشن
   misconceptions: []        # بدفهمی‌های رایج که باید هدف گرفته بشن
-  example_domains: []       # دامنه‌ی مثال‌ها: بازی، مدرسه، فوتبال…
+  example_domains: []       # دامنهٔ مثال‌ها: بازی، مدرسه، فوتبال…
   allowed_exercise_types: [multi_choice, code_completion]
   forbidden_exercise_types: []
   difficulty_curve: gentle  # gentle | linear | steep
@@ -92,10 +92,10 @@ media:
   briefs_for: [illustration, video]
   brand_constraints: []
 
-# هر فایلی که در پوشه‌ی inputs/ دوره گذاشتی (راهنما: inputs/README.md).
+# هر فایلی که در پوشهٔ inputs/ دوره گذاشتی (راهنما: inputs/README.md).
 # ایجنت این فهرست رو پر می‌کنه. تو در گیت ۰ بررسیش می‌کنی.
 inputs: []
-#  - file: inputs/intro.mp4   # مسیر نسبت به پوشه‌ی دوره
+#  - file: inputs/intro.mp4   # مسیر نسبت به پوشهٔ دوره
 #    kind: video              # image | video | audio | document | text | spec | data | code | archive | other
 #    use: embed               # embed = در خود دوره میاد · reference = فقط منبع نوشتن · ignore
 #    about: "معرفی ابزار با صدای نویسنده"   # یک جمله: چیه و به چه درد می‌خوره

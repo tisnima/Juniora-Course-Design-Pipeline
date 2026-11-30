@@ -83,7 +83,7 @@ Half-space joins parts of one logical word while keeping them visually separate.
 | نکره «ای» | خونه‌ای، پروژه‌ای | خونه ای |
 | «تر»/«ترین» | سنگین‌ترین | سنگینترین، سنگین ترین (استثنا: بیشتر، کمتر، بهتر) |
 | صفت مفعولی | شنیده‌شده، مصرف‌شده، ترجمه‌شده | — |
-| «ی» اضافه (صفت/موصوف، مضاف/مضاف‌الیه) | گذشته‌ی تلخ، فاصله‌ی زمانی، آینده‌ی روشن | گذشته تلخ، گذشته ی تلخ |
+| اضافه بعد از «ه» بی‌صدا (فرهنگستان؛ house rule 2026-11-30) | گذشتهٔ تلخ، فاصلهٔ زمانی، آیندهٔ روشن | گذشتهٔ تلخ، گذشته ی تلخ، گذشته تلخ |
 
 The character is U+200C (Shift+Space on the Persian keyboard).
 
@@ -184,7 +184,7 @@ These read as ad copy, not teaching. Avoid: قلب تپنده، مغز متفک�
 - [ ] Sentences ≤ ~۱۵ words; paragraphs ۳–۵ lines; no «و»-chained long sentences.
 - [ ] No حشو / تیکه‌کلام.
 - [ ] No `ي`/`ك` (Arabic). No ASCII quotes (use «...»). **No em-dash anywhere.**
-- [ ] Half-space in every `می`-verb, plural «ها», نکره «ای», «تر/ترین», مفعولی, «ی» اضافه, compounds.
+- [ ] Half-space in every `می`-verb, plural «ها», نکره «ای», «تر/ترین», مفعولی, «هٔ» for ezafe after silent «ه», compounds.
 - [ ] **No «، و»** (comma before «و»).
 - [ ] Persian digits in prose; ASCII digits only in code/math/URLs.
 - [ ] English terms italicized; mixed En+Fa words fully italic (`*UIهای*`); English load kept low for kids.

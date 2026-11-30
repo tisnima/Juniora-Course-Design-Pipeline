@@ -17,7 +17,7 @@ description: >
 A Persian-language learning platform for ages ~9-16. Content is **microlearning**:
 short pages (sections) made of steps (subsections) with embedded questions; the
 learner must answer a question correctly to move on. Mobile-first (design
-breakpoint 360×772). Narration is friendly spoken Persian (محاوره‌ی مؤدبانه).
+breakpoint 360×772). Narration is friendly spoken Persian (محاورهٔ مؤدبانه).
 
 Audiences / roles: `student` (B2C, main audience), `teacher`, `school`, `parent`.
 Channels: B2C, schools, and the «ایران دیجیتال» government programme (track 14 for

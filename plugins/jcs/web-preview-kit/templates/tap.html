@@ -73,7 +73,7 @@ check.onclick = () => {
   if (norm(picked.map(j => tokens[j]).join(" ")) === norm(S.say)) {
     tone(true);
     feedback(fb, true, "آفرین! درست بود 🎉" + (S.fa ? `<br><span class="fa-line">${S.fa}</span>` : ""));
-    check.textContent = s === DATA.sentences.length - 1 ? "تموم!" : "جمله‌ی بعدی";
+    check.textContent = s === DATA.sentences.length - 1 ? "تموم!" : "جملهٔ بعدی";
   } else {
     tone(false);
     feedback(fb, false, 'جواب درست:<span class="sol"></span>');

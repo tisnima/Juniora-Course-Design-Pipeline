@@ -3,7 +3,7 @@ slug: t-q1
 outcome: O1
 assesses:
 - print
-title: کدوم خط کلمه‌ی سلام رو چاپ می‌کنه؟
+title: کدوم خط کلمهٔ سلام رو چاپ می‌کنه؟
 choices:
 - print(سلام)
 - print("سلام")

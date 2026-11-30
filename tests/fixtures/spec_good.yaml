@@ -41,11 +41,11 @@ narrative_engagement:
   theme: "ساختن ربات راهنمای یه شهر بازی"
   character: python
   narrator: hoosha
-  learner_role: "تو سازنده‌ی ربات راهنمای شهر بازی هستی"
-  first_lesson_hook: "در ۲ دقیقه‌ی اول ربات اسم بازیکن رو روی صفحه چاپ می‌کنه"
+  learner_role: "تو سازندهٔ ربات راهنمای شهر بازی هستی"
+  first_lesson_hook: "در ۲ دقیقهٔ اول ربات اسم بازیکن رو روی صفحه چاپ می‌کنه"
   conversion:
     target_course_slug: code-up-1
-    cta: "ادامه‌ی ساخت ربات در سطح ۱"
+    cta: "ادامهٔ ساخت ربات در سطح ۱"
 pedagogy:
   required_concepts: [print, string, input]
   misconceptions: ["کوتیشن جزو متن چاپ‌شده است"]

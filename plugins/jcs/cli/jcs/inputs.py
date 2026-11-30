@@ -26,18 +26,19 @@ USES = ("embed", "reference", "ignore")
 # kinds the agent cannot look at itself: the human's one-line `about` is all it knows
 OPAQUE = {"video", "audio", "archive"}
 GUIDE = "README.md"            # the guide inside inputs/, not an input itself
+GUIDE_MARK = "<!-- jcs:inputs-guide"   # first line of the guide (survives template edits)
 SKIP = {"thumbs.db", "desktop.ini", ".ds_store"}
 HEAVY = sorted(KINDS["video"] | KINDS["audio"] | {".zip", ".rar", ".7z", ".psd"})
 TEMPLATE_DIR = paths.TEMPLATES / "course-inputs"
 
 
 def is_guide(path: Path) -> bool:
-    """The unchanged guide copied from the template (a README the human wrote is an input)."""
+    """The guide copied from the template, recognised by its marker line (a README the human wrote is an input)."""
     if path.name.lower() != GUIDE.lower():
         return False
     try:
-        # line-ending-insensitive comparison
-        return path.read_bytes().splitlines() == (TEMPLATE_DIR / GUIDE).read_bytes().splitlines()
+        with path.open(encoding="utf-8", errors="replace") as f:
+            return f.readline().startswith(GUIDE_MARK)
     except OSError:
         return False
 

@@ -49,7 +49,7 @@ RULES = {
 }
 
 VAGUE_FA = ["جذاب", "مناسب", "چند تا", "چندتا", "تا حدی", "کمی", "خیلی", "زیاد", "به اندازه کافی",
-            "به‌اندازه‌ی کافی", "خوب", "بهتر", "عالی", "سرگرم‌کننده", "حرفه‌ای", "متوسط", "معقول"]
+            "به‌اندازهٔ کافی", "خوب", "بهتر", "عالی", "سرگرم‌کننده", "حرفه‌ای", "متوسط", "معقول"]
 VAGUE_EN = ["engaging", "appropriate", "some", "a few", "several", "nice", "good", "fun", "reasonable"]
 NON_MEASURABLE = ["آشنا", "بفهمد", "بفهمه", "بداند", "بدونه", "درک کند", "درک کنه", "یاد بگیرد",
                   "یاد بگیره", "understand", "know", "learn about", "be familiar"]
@@ -438,7 +438,7 @@ def render_markdown(spec: dict, findings: list[Finding], decisions: str = "") ->
     for o in g("outcomes", "abilities") or []:
         if isinstance(o, dict):
             lines.append(f"| {o.get('id')} | {o.get('text')} | {_join(o.get('evidence'))} |")
-    lines += ["", f"- پروژه‌ی نهایی: {g('outcomes', 'final_project')}",
+    lines += ["", f"- پروژهٔ نهایی: {g('outcomes', 'final_project')}",
               f"- خارج از دامنه: {_join(g('outcomes', 'out_of_scope'))}", "",
               "## ساختار و اهداف عددی", "",
               f"- {g('structure', 'chapters')} فصل، درس در هر فصل: {_join(g('structure', 'lessons_per_chapter'))}، "
@@ -454,7 +454,7 @@ def render_markdown(spec: dict, findings: list[Finding], decisions: str = "") ->
               f"- نقش یادگیرنده: {g('narrative_engagement', 'learner_role')}",
               f"- قلاب درس اول: {g('narrative_engagement', 'first_lesson_hook')}",
               f"- کاراکتر: {g('narrative_engagement', 'character')} · راوی: {g('narrative_engagement', 'narrator')}",
-              "- دوره‌ی بعدی: " + (
+              "- دورهٔ بعدی: " + (
                   f"{_course_label(g('narrative_engagement', 'conversion', 'target_course_slug'))} · "
                   f"CTA: {g('narrative_engagement', 'conversion', 'cta') or '-'}"
                   if g('narrative_engagement', 'conversion', 'target_course_slug')
@@ -462,7 +462,7 @@ def render_markdown(spec: dict, findings: list[Finding], decisions: str = "") ->
               "## آموزش", "",
               f"- مفهوم‌های اجباری: {_join(g('pedagogy', 'required_concepts'))}",
               f"- بدفهمی‌ها: {_join(g('pedagogy', 'misconceptions'))}",
-              f"- دامنه‌ی مثال‌ها: {_join(g('pedagogy', 'example_domains'))}",
+              f"- دامنهٔ مثال‌ها: {_join(g('pedagogy', 'example_domains'))}",
               f"- شیب دشواری: {g('pedagogy', 'difficulty_curve')}", "",
               "## کامپوننت‌ها (سقف در کل دوره)", "", "| نوع | سقف |", "|---|---|"]
     for k, v in (g("components", "max") or {}).items():

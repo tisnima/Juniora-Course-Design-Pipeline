@@ -39,7 +39,7 @@ For ice-breakers and «تو بودی چی کار می‌کردی؟». Max one pe
 type: interactive
 slug: vc-c01-what-to-build
 title: "دوست داری اول چی بسازی؟"
-choices: ["بازی", "کارت تبریک", "صفحه‌ی معرفی خودم"]
+choices: ["بازی", "کارت تبریک", "صفحهٔ معرفی خودم"]
 contents: ["عالیه! …", "…", "…"]     # one tailored reply per choice (2-4 choices)
 ```
 Every reply is positive and points forward; none judges the choice.

@@ -36,7 +36,7 @@ The spec is the single source of truth for a course. Everything downstream
 4. **Structure and targets** from the retention playbook defaults already in the
    template: lessons of 10-15 min, sections of 4-8 steps, starter ≤ 40 steps,
    first-try 70-90%, no judge or problem in a starter.
-5. **Narrative.** One theme, the learner's role («تو سازنده‌ی … هستی»), a first-lesson
+5. **Narrative.** One theme, the learner's role («تو سازندهٔ … هستی»), a first-lesson
    hook that produces something visible within 2 minutes, character `auto`.
 6. **Components caps** from the course type (e.g. starter: MCQ + CC, ≤1 interactive,
    no chatbot unless the topic is AI).
@@ -89,7 +89,7 @@ kind, size and (with ffprobe) duration. Spec `inputs` must list **every** file (
 ## Pilot lessons
 
 `structure.pilot` records the lessons the human wants built first and reviewed at gate 2,
-in their words («درس اول»، «درس پروژه‌ی فصل ۲») or as keys (`c01/l03`). Fill it only from
+in their words («درس اول»، «درس پروژهٔ فصل ۲») or as keys (`c01/l03`). Fill it only from
 the brief or the human; otherwise leave `[]` and the course-architect chooses.
 
 ## Revise mode (change-spec)

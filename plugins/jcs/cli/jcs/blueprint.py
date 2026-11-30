@@ -512,11 +512,11 @@ def render_markdown(bp: dict, spec: dict | None, findings: list[Finding]) -> str
     lines = [f"# Blueprint: {course.get('title', '')}", "",
              f"- مسیر: `{course.get('track_slug', '')}` · slug: `{course.get('slug', '')}`",
              f"- جایگاه: {fit.get('position', '')}",
-             "- دوره‌ی بعدی: " + (_course_label(fit.get("leads_to")) if fit.get("leads_to")
+             "- دورهٔ بعدی: " + (_course_label(fit.get("leads_to")) if fit.get("leads_to")
                                    else "پیشنهاد نمی‌شه (پیش‌فرض)"),
              f"- نقش یادگیرنده: {nar.get('learner_role', '')}",
              f"- قوس روایی: {nar.get('arc', '')}",
-             f"- پروژه‌ی نهایی: {nar.get('final_project', '')}",
+             f"- پروژهٔ نهایی: {nar.get('final_project', '')}",
              f"- تعداد زیربخش‌ها: **{len(steps)}**",
              f"- درس‌های pilot (اول ساخته می‌شن، گیت ۲): **{'، '.join(pilot_lessons(bp)) or '-'}**"
              + ("" if bp.get("pilot") else " (پیش‌فرض: درس اول)"),

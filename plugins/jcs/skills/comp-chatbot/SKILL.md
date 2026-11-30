@@ -26,7 +26,7 @@ show_instructions: false
 instructions: |
   # هویت و نقش
   …
-  # زمینه‌ی درس (فقط بر اساس همین پاسخ بده)
+  # زمینهٔ درس (فقط بر اساس همین پاسخ بده)
   …
   # ایمنی
   …
@@ -40,7 +40,7 @@ the greeting in the instructions: «در اولین پاسخ، خودت رو د�
 Source: juniora-skill `ai-assistant/preprompts.md`.
 1. **هویت و نقش:** who the bot is (default «جویا»; a task bot may have its own name), for
    which course and level, spoken warm Persian, address the learner as «تو», short answers.
-2. **زمینه‌ی درس:** the lesson text the bot may use, verbatim, with a text summary for each
+2. **زمینهٔ درس:** the lesson text the bot may use, verbatim, with a text summary for each
    video and image (the model cannot see them). «فقط و فقط بر اساس این متن؛ اگه نیست، بگو
    توی این درس بهش نپرداختیم.» Safe general questions are allowed.
 3. **ایمنی** (fixed block, keep the heading word «ایمنی»; lint checks it):

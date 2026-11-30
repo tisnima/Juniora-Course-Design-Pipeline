@@ -11,7 +11,7 @@ Juniora's audience is ۸ تا ۱۶ سال. Emojis make the text livelier and les
 - **Ideal is ۲ تا ۳ emojis together.** A small cluster reads as intentional and warm.
 - **Put emojis at the END of a sentence that ends a paragraph or a bullet point.** If text continues after a sentence, **don't** put an emoji there. Emojis mark a stopping point, not a mid-thought.
 - **Use ChatGPT to place emojis well.** A prompt that works:
-  > متن زیر یک محتوای علمی برای دوره آموزشی دانش‌آموزان است؛ در پایان آخرین جمله‌ی هر پاراگراف دقیقاً دو ایموجی مرتبط با محتوای همان پاراگراف اضافه کن، بدون آن‌که تغییری در متن یا ساختار پاراگراف‌ها ایجاد شود. ایموجی‌ها باید متناسب با موضوع علمی هر پاراگراف انتخاب شوند. بین متن و ایموجی‌ها فاصله بذار.
+  > متن زیر یک محتوای علمی برای دوره آموزشی دانش‌آموزان است؛ در پایان آخرین جملهٔ هر پاراگراف دقیقاً دو ایموجی مرتبط با محتوای همان پاراگراف اضافه کن، بدون آن‌که تغییری در متن یا ساختار پاراگراف‌ها ایجاد شود. ایموجی‌ها باید متناسب با موضوع علمی هر پاراگراف انتخاب شوند. بین متن و ایموجی‌ها فاصله بذار.
   > «متن شما»
 - **Use EmojiPedia (`https://emojipedia.org`)** to find on-topic emojis: search the subject, browse related emojis, copy them in.
 - **The last (wrap-up / جمع‌بندی) paragraph of a درسنامه should carry emojis.**

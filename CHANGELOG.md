@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0 (2026-11-30), Academy orthography
+- The user's «دستور خطّ فارسی» material (فرهنگستان زبان و ادب فارسی) joins skill
+  persian-style: verbatim rules in `references/academy/01…07`, the preferred-spelling list
+  in `knowledge/persian/variants.tsv`, the original checker in `scripts/check_persian.py`.
+- New lint rules (cli/jcs/persian.py): LL-012 hamza misspellings (error), LL-013 Academy
+  preferred spelling (warning), LL-014 ezafe after silent «ه» is «هٔ» (warning), LL-015
+  half-space after silent «ه» (warning), LL-016 stray/doubled half-space (error); LL-001
+  also catches «ى» and Arabic-Indic digits.
+- User decisions (house rules): ezafe «هٔ» over the live style guide's «ه‌ی»; tashdid
+  only where ambiguous. The plugin's own Persian text, templates and fixtures now use «هٔ».
+- Inputs guide is recognised by a marker line, so template edits do not turn old guides
+  into inputs. Tests: 229.
+
 ## 0.6.1 (2026-11-30), no next course by default
 - User decision: a course recommends no next course unless the spec asks for one.
   Spec `conversion` and blueprint `leads_to` are optional; SPEC-020 / BP-018 now only check

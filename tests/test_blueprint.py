@@ -254,4 +254,4 @@ def test_no_next_course_is_fine_and_rendered_as_none():
     del bp["fit"]["leads_to"]
     spec["narrative_engagement"]["conversion"]["target_course_slug"] = ""
     assert "BP-018" not in {r for r, _ in rules(bp, spec)}
-    assert "دوره‌ی بعدی: پیشنهاد نمی‌شه" in render_markdown(bp, spec, [])
+    assert "دورهٔ بعدی: پیشنهاد نمی‌شه" in render_markdown(bp, spec, [])

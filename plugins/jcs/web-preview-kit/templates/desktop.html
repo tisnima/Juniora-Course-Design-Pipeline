@@ -90,9 +90,9 @@ function act(a, b) {
     feedback(fb, true, k.ok || "آفرین! ✅", t === DATA.tasks.length - 1 ? "تموم!" : "دستور بعدی", nextTask);
   } else {
     tone(false); b.classList.add("wrong"); shake(b); setTimeout(() => b.classList.remove("wrong"), 600);
-    if (needItem && !sel) feedback(fb, false, "اول روی فایل یا پوشه‌ی درست بزن، بعد دکمه رو بزن 👆");
+    if (needItem && !sel) feedback(fb, false, "اول روی فایل یا پوشهٔ درست بزن، بعد دکمه رو بزن 👆");
     else if (needItem && sel !== k.item) feedback(fb, false, "این فایل یا پوشه نبود. اسمش رو دوباره گوش کن 👂");
-    else feedback(fb, false, `دکمه‌ی <b class="en">${a}</b> این کار رو نمی‌کنه. دستور رو دوباره گوش کن.`);
+    else feedback(fb, false, `دکمهٔ <b class="en">${a}</b> این کار رو نمی‌کنه. دستور رو دوباره گوش کن.`);
   }
 }
 const start = el("button", "btn wide", "شروع کن ▶");

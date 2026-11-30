@@ -37,7 +37,7 @@ Full create payload:
 ```json
 {
   "slug": "cu-s1-print-quotes",
-  "title": {"fa": "کدوم خط، کلمه‌ی سلام رو چاپ می‌کنه؟"},
+  "title": {"fa": "کدوم خط، کلمهٔ سلام رو چاپ می‌کنه؟"},
   "data": {"fa": "{\"is_multi\":false,\"choices\":[\"print(سلام)\",\"print(\\\"سلام\\\")\",\"\\\"سلام\\\"print\"],\"answers\":{\"1\":true}}"},
   "description": {"fa": "متن باید داخل کوتیشن باشه تا پایتون بفهمه متنه، نه اسم یه متغیر."},
   "correct_answer_text": {"fa": "آفرین! کوتیشن یعنی «این متنه»."},
@@ -53,7 +53,7 @@ Full create payload:
 | M1 | Exactly one correct answer, unambiguous under any reasonable reading. | R20; mcq-breaker hunts second readings |
 | M2 | 2-4 choices; distractors are real misconceptions from the spec, not jokes. | first-try 70-90% (R7) |
 | M3 | Ask only what was taught in this lesson or before (traceability, R22). The theory text must not repeat the exact example of the question. | R22 |
-| M4 | No «همه‌ی موارد», «هیچ‌کدام», negative stems («کدوم درست نیست»), or trick edge cases. | R10, R20 |
+| M4 | No «همهٔ موارد», «هیچ‌کدام», negative stems («کدوم درست نیست»), or trick edge cases. | R10, R20 |
 | M5 | Stem short enough to read fully on a 360 px screen with its choices. | R10 |
 | M6 | Correct position balanced across the course (each index used ±1 of the mean); no «the longest choice is right». | mcq-breaker |
 | M7 | `description` explains WHY in 1-2 sentences; leave it empty if there is nothing useful (a one-line flip card looks broken). | catalog |
@@ -70,7 +70,7 @@ Difficulty ramp inside a lesson: recall → distinguish → mini-case → «ای
 ```yaml
 type: multi_choice
 slug: cu-s1-print-quotes
-title: "کدوم خط، کلمه‌ی سلام رو چاپ می‌کنه؟"
+title: "کدوم خط، کلمهٔ سلام رو چاپ می‌کنه؟"
 choices: ['print(سلام)', 'print("سلام")', '"سلام"print']
 correct: [1]            # 0-based; converted to {"1": true} at sync
 is_multi: false

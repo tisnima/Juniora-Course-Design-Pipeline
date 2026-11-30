@@ -146,4 +146,4 @@ def test_no_next_course_is_clean_even_for_a_starter():
     assert spec["meta"]["role"] == "starter"
     spec["narrative_engagement"]["conversion"] = {"target_course_slug": "", "cta": ""}
     assert check(spec, CATALOG, CHARACTERS) == []
-    assert "دوره‌ی بعدی: پیشنهاد نمی‌شه" in spec_lint.render_markdown(spec, [])
+    assert "دورهٔ بعدی: پیشنهاد نمی‌شه" in spec_lint.render_markdown(spec, [])

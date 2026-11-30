@@ -12,6 +12,7 @@ from pathlib import Path
 import yaml
 
 from . import blueprint as bpmod
+from . import persian
 from .content import (QUESTION_TYPES, TOKEN_LINE_RE, Lesson, body_lines_outside_code, load_lessons,
                       split_token, token_for)
 from .spec_lint import Finding
@@ -40,6 +41,11 @@ RULES = {
     "LL-009": "sentence or paragraph too long",
     "LL-010": "Latin digits in Persian prose",
     "LL-011": "bare URL",
+    "LL-012": "hamza misspelling (رییس → رئیس, مساله → مسئله)",
+    "LL-013": "not the Academy's preferred spelling (اطاق → اتاق, بلیط → بلیت)",
+    "LL-014": "ezafe after silent «ه» must be «هٔ», not «ه‌ی»",
+    "LL-015": "half-space after silent «ه» (خانه‌ای، خانه‌ها)",
+    "LL-016": "stray or doubled half-space",
     "LC-001": "component file missing required fields",
     "LC-002": "multi-choice rules (2-4 choices, one answer, no «همه‌ی موارد», index range)",
     "LC-003": "correct-answer positions unbalanced across the course",
@@ -68,7 +74,7 @@ FORMAL = ["می‌باشد", "می‌باشند", "نمی‌باشد", "می‌�
 CLICHES = ["قلب تپنده", "منحصربه‌فرد", "منحصر به فرد", "بی‌نظیر", "فوق‌العاده جذاب", "دنیای شگفت‌انگیز",
            "سفر هیجان‌انگیز", "همان‌طور که می‌دانید", "لازم به ذکر است", "قابل توجه است", "در این راستا"]
 EMOJI_RE = re.compile("[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001F2FF]")
-BANNED_CHOICES = ["همه‌ی موارد", "همه موارد", "هیچ‌کدام", "هیچکدام", "همه‌ی گزینه‌ها", "موارد ۱ و ۲"]
+BANNED_CHOICES = ["همهٔ موارد", "همه‌ی موارد", "همه موارد", "هیچ‌کدام", "هیچکدام", "همهٔ گزینه‌ها", "همه‌ی گزینه‌ها", "موارد ۱ و ۲"]
 CODEY_RE = re.compile(r"[(){}\[\]=<>;]|^\s*[a-z_]+\s*$|print|def |import ")
 
 
@@ -113,6 +119,8 @@ def check_language(ctx: _Ctx, where: str, text: str, assessment: bool = False) -
         loc = f"{where}:{no}"
         if "ي" in line or "ك" in line:
             ctx.add("LL-001", "error", loc, "use Persian ی/ک, not Arabic ي/ك")
+        for rule, sev, msg in persian.check(line):
+            ctx.add(rule, sev, loc, msg)
         for m in MI_RE.finditer(line):
             word = m.group(0)
             if not word.startswith(MI_NOUNS) and len(m.group(2)) > 1:

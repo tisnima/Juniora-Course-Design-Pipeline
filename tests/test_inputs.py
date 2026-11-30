@@ -25,9 +25,9 @@ def test_init_dir_has_guide_and_brief_and_never_overwrites(tmp_path):
     d = tmp_path / "my-inputs"
     made = inputs.init_dir(d)
     assert {p.name for p in made} == {"README.md", "brief.md"}
-    (d / "brief.md").write_text("موضوع: دوره‌ی من", encoding="utf-8")
+    (d / "brief.md").write_text("موضوع: دورهٔ من", encoding="utf-8")
     assert inputs.init_dir(d) == []
-    assert (d / "brief.md").read_text(encoding="utf-8") == "موضوع: دوره‌ی من"
+    assert (d / "brief.md").read_text(encoding="utf-8") == "موضوع: دورهٔ من"
 
 
 def test_workspace_has_inputs_guide_and_ignores_heavy_files(tmp_path):
@@ -44,7 +44,7 @@ def test_import_copies_folder_verbatim_and_scan_lists_it(tmp_path):
     inputs.init_dir(src)                                     # guide + brief template
     (src / "brief.md").write_text("# بریف", encoding="utf-8")
     (src / "media" / "intro.mp4").write_bytes(b"\0" * 2048)
-    (src / "media" / "README.md").write_text("یادداشت من درباره‌ی ویدیوها", encoding="utf-8")
+    (src / "media" / "README.md").write_text("یادداشت من دربارهٔ ویدیوها", encoding="utf-8")
     (src / ".hidden").write_text("x", encoding="utf-8")
     ws = init_workspace(tmp_path / "c", title="t", git=False)
     copied = inputs.import_into(src, ws)
