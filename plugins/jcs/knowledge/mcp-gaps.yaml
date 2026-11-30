@@ -196,3 +196,16 @@ gaps:
       The Courses Figma file (pefoVgbsgPOQdMDgq2GKxB) has In-Line Question Block and Chart Block;
       the MCP catalog and tools have neither. Unknown whether they exist on the site.
     workaround: "Do not plan lessons around them until confirmed by the product team."
+
+  - id: x-audio-embed
+    title: No documented way to put audio inside a lesson step
+    priority: low
+    status: open
+    problem: >
+      Neither the style guide nor the component catalog shows an audio token or HTML form for
+      subsections; audio is only seen inside web previews (narration from a button). Unknown
+      whether the lesson renderer accepts an <audio> tag or a J-Box MP3 link.
+    workaround: >
+      Use provided audio as narration inside a web preview (comp-web-preview), or ask the
+      product team. Blueprint lint BP-023 warns on media.type audio.
+    check: "Look for <audio or .mp3 in a live subsection (get-assignment-item-subsection-full-tool) of a recent course."

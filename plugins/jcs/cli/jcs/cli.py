@@ -80,6 +80,35 @@ def cmd_blueprint(args) -> int:
     return 1 if any(f.severity == "error" for f in findings) else 0
 
 
+def cmd_inputs(args) -> int:
+    from . import inputs
+    if args.action == "init":
+        if not args.target:
+            raise SystemExit("inputs init <folder>")
+        made = inputs.init_dir(Path(args.target))
+        print(f"inputs folder ready: {Path(args.target).resolve()}"
+              + (f" (added {', '.join(p.name for p in made)})" if made else ""))
+        return 0
+    ws = _ws(args)
+    if args.action == "add":
+        if not args.target:
+            raise SystemExit("inputs add <file-or-folder>")
+        src = Path(args.target)
+        if not src.exists():
+            raise SystemExit(f"not found: {src}")
+        copied = inputs.import_into(src, ws)
+        print(f"copied {len(copied)} file(s) into inputs/")
+        for c in copied:
+            print(f"  {c}")
+        return 0
+    items = inputs.scan(ws / "inputs", rel_to=ws)
+    if args.json:
+        _print(items, True)
+    else:
+        print(inputs.format_table(items))
+    return 0
+
+
 def _ws(args):
     from .workspace import find_or_die
     return find_or_die(Path(args.path))
@@ -119,7 +148,7 @@ def cmd_test(args) -> int:
 
 def cmd_report(args) -> int:
     from .report import pilot_report
-    print(f"wrote {pilot_report(_ws(args), args.lesson)}")
+    print(f"wrote {pilot_report(_ws(args), args.lessons or None)}")
     return 0
 
 
@@ -224,6 +253,15 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_blueprint)
 
+    s = sub.add_parser("inputs", help="the course inputs/ folder (anything the human hands over)")
+    s.add_argument("action", choices=["init", "add", "scan"],
+                   help="init <folder>: new inputs folder with guide + brief; add <src>: copy a file "
+                        "or folder into <ws>/inputs/; scan: list inputs with kind/size/duration")
+    s.add_argument("target", nargs="?")
+    s.add_argument("--json", action="store_true")
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_inputs)
+
     s = sub.add_parser("scaffold", help="create lesson files from the blueprint (stubs with TODO)")
     s.add_argument("lesson", help="c01/l01")
     s.add_argument("--overwrite", action="store_true")
@@ -245,7 +283,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("report", help="gate reports")
     s.add_argument("kind", choices=["pilot"])
-    s.add_argument("lesson", help="c01/l01")
+    s.add_argument("lessons", nargs="*", help="c01/l01 … (default: blueprint `pilot`, else the first lesson)")
     s.add_argument("--path", default=".")
     s.set_defaults(func=cmd_report)
 

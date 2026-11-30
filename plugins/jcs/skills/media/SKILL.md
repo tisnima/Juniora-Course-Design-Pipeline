@@ -20,6 +20,19 @@ description: >
 | character scene, art illustration, cover | a human with an image model | brief + prompt in `media.md` |
 | video | a human | brief + shot list + script in `media.md` |
 
+## Files the human gave (`inputs/`)
+Spec `inputs` entries with `use: embed` are course media; the blueprint step that uses one
+has `media.source: inputs/<file>`.
+- Image: never edit the original; compress a copy into `assets/` (script below) and give
+  it Persian alt text. A photo that clashes with J-Kit is still used as given.
+- Video: keep the file; R5 limits apply (lint BP-010). The step gets the
+  `[[IMAGE_PLACEHOLDER: video inputs/<file>]]` line until the uploaded URL / Aparat id
+  is known, then the embed form (see «Video» below).
+- Audio: no lesson embed is documented (mcp-gaps x-audio-embed, BP-023); use it as the
+  narration of a web preview (`comp-web-preview`) unless the product team confirms a form.
+- Every embedded file goes into `manual-steps.md` for J-Box upload (below).
+- `reference` files are reading material only; never put them in a lesson.
+
 ## SVG the agent draws
 - Colours from J-Kit tokens only (`knowledge/design-system/tokens.json`): green `#a0e747`,
   dark `#333333`, greys, blue `#27a0e4`; success/destructive colours only for right/wrong.

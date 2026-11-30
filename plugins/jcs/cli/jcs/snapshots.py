@@ -135,6 +135,20 @@ def catalog_import(files: list[Path], out: Path = paths.CATALOG_SNAPSHOT) -> dic
     return {"tracks": len(tracks), "courses": len(courses)}
 
 
+def course_label(slug: str | None, catalog: dict | None = None) -> str:
+    """«وب‌آپ · سطح ۱ (`web-1`)» for a course slug; the bare slug if it is not in the catalog."""
+    if not slug:
+        return "-"
+    catalog = catalog if catalog is not None else load_catalog()
+    tracks = {t.get("id"): t.get("title_fa") for t in catalog.get("tracks", [])}
+    for c in catalog.get("courses", []):
+        if c.get("slug") == slug:
+            track = tracks.get(c.get("track_id"))
+            name = f"{track} · {c.get('title_fa')}" if track else c.get("title_fa")
+            return f"{name} (`{slug}`)"
+    return f"`{slug}` (در کاتالوگ نیست)"
+
+
 def load_catalog(path: Path = paths.CATALOG_SNAPSHOT) -> dict:
     """Return {"tracks": [dict], "courses": [dict]} from the compact snapshot."""
     if not path.exists():

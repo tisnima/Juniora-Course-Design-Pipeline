@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.6.0 (2026-11-30), inputs folder, pilot choice, platform wording
+- **Inputs folder.** Every course has `inputs/` for anything the human hands over (brief,
+  spec, images, video, audio, documents, code, data), with a Persian guide
+  (`templates/course-inputs/README.md`). `/jcs:new <folder>` copies it verbatim. CLI
+  `inputs init|add|scan` (kind, size, duration via ffprobe). Heavy media is git-ignored.
+- Spec `inputs:` lists every file (kind, use embed|reference|ignore, about, duration,
+  placement, url). Lint SPEC-024…028; spec.md shows the files table. `existing_videos` retired.
+- Blueprint `media.source` places an embedded input; BP-021 (embed input not placed),
+  BP-022 (unknown source), BP-023 (audio in a lesson: embed form unconfirmed, new
+  mcp-gaps `x-audio-embed`). Media types `image` and `audio`.
+- **Pilot choice.** Spec `structure.pilot` (the human's words or keys), blueprint `pilot`
+  (1-3 lesson keys, BP-024; default the first lesson), approval note `pilot: …` at gate 1.
+  `report pilot` takes several lessons and defaults to the blueprint list.
+- **Wording (user feedback).** Human-facing Persian says بخش/زیربخش, not گام. The lesson
+  closer is `next_hook` («قلاب درس بعد»; courses are self-paced, «فردا» is flagged by
+  BP-011; `tomorrow_hook` is still read). The next course shows as «وب‌آپ · سطح ۱ (web-1)».
+  Recorded in house-rules.md. Tests: 221.
+
 ## 0.5.2 (2026-11-30), written brief as input
 - `/jcs:new <brief.md|.txt>`: a free-text brief is saved verbatim as `brief.md` in the
   workspace; spec-author turns it into spec.yaml, the brief wins over every default, and

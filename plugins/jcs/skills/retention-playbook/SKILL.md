@@ -54,7 +54,7 @@ clear link to completion.
 
 | id | rule | evidence | check |
 |---|---|---|---|
-| R15 | Design in **session units**: one lesson = one 10-15 min session with one finished result, ending with a «tomorrow hook» («فردا ربات‌ت رو حرف‌زن می‌کنی»). | main: 1 study day → 1.9% finish, 2 → 13%, 4-7 → 43%; starter: 1 → 48%, 2 → 78%; ~60% study only one day | BP-005, BP-011 |
+| R15 | Design in **session units**: one lesson = one 10-15 min session with one finished result, ending with a **next-lesson hook** («درس بعد ربات‌ت حرف می‌زنه»). Courses are self-paced: the hook must pull the learner on right away AND bring them back another day; never write «فردا». | main: 1 study day → 1.9% finish, 2 → 13%, 4-7 → 43%; starter: 1 → 48%, 2 → 78%; ~60% study only one day | BP-005, BP-011 |
 | R16 | Blueprint proposes nudge copy for days 1-3 (Bale, SMS, push) for the product team. | comeback after 1 idle day 41%, after 7 days 20% | BP-018 |
 | R17 | Step budget: starter ≤ 40 steps; main level 120-200; more → split the level. | starters with 19-40 steps 42-66% finish; code-up-starter (64) 38%; mains > 150 usually < 25% | SPEC-008, BP-004 |
 

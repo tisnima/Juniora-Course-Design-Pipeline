@@ -1,6 +1,6 @@
 [project]
 name = "juniora-course-studio"
-version = "0.5.2"
+version = "0.6.0"
 description = "Juniora Course Studio (jcs): Claude Code plugin + CLI for spec-driven Juniora courses"
 requires-python = ">=3.11"
 dependencies = ["pyyaml>=6"]

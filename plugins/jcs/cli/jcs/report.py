@@ -50,7 +50,8 @@ def render_component(c: dict) -> str:
     return f"> **{t}** `{c.get('slug')}`"
 
 
-def pilot_report(ws: Path, lesson_key: str) -> Path:
+def _lesson_page(ws: Path, bp: dict, lesson_key: str, level: int) -> tuple[list[str], int, int]:
+    h = "#" * level
     lessons = load_lessons(ws, lesson_key)
     if not lessons:
         raise ValueError(f"{lesson_key}: no such lesson folder")
@@ -60,8 +61,6 @@ def pilot_report(ws: Path, lesson_key: str) -> Path:
     findings = lint + tests
     errors = [f for f in findings if f.severity == "error"]
     warns = [f for f in findings if f.severity == "warning"]
-    bp_path = ws / "blueprint.yaml"
-    bp = yaml.safe_load(bp_path.read_text(encoding="utf-8")) if bp_path.exists() else {}
     plan = [s for s in bpmod.walk(bp) if f"{s.chapter}/{s.lesson}" == lesson_key]
     risk = [r for r in bpmod.churn_risk(bp) if r[1].startswith(lesson_key + "/")][:5]
     comps = lesson.components.values()
@@ -69,27 +68,27 @@ def pilot_report(ws: Path, lesson_key: str) -> Path:
     for c in comps:
         by_type[c.get("type")] = by_type.get(c.get("type"), 0) + 1
 
-    out = [f"# درس pilot: {lesson.meta.get('title', lesson_key)}", "",
+    out = [f"{h} درس pilot: {lesson.meta.get('title', lesson_key)}", "",
            f"- درس: `{lesson_key}` · هدف: {lesson.meta.get('goal', '-')}",
-           f"- گام‌ها: {len(lesson.steps)} (blueprint: {len(plan)}) · کامپوننت‌ها: "
+           f"- زیربخش‌ها: {len(lesson.steps)} (blueprint: {len(plan)}) · کامپوننت‌ها: "
            + (", ".join(f"{k}×{v}" for k, v in sorted(by_type.items())) or "-"),
-           f"- قلاب فردا: {lesson.meta.get('tomorrow_hook') or '-'}", "",
-           f"## QA: {len(errors)} خطا، {len(warns)} هشدار", ""]
+           f"- قلاب درس بعد: {bpmod.next_hook(lesson.meta) or '-'}", "",
+           f"{h}# QA: {len(errors)} خطا، {len(warns)} هشدار", ""]
     out += [f"- `{f.rule}` {f.severity} `{f.path}`: {f.message}" for f in errors + warns] or ["- همه سبز ✅"]
-    out += ["", "## گام‌های پرریسک این درس (playbook)", ""]
+    out += ["", f"{h}# زیربخش‌های پرریسک این درس (playbook)", ""]
     out += [f"- {score} `{path}`: {why}" for score, path, why in risk] or ["- -"]
-    out += ["", "---", "", "## متن کامل درس", ""]
+    out += ["", f"{h}# متن کامل درس", ""]
     sections = {s.get("id"): s.get("title") for s in lesson.meta.get("sections", [])}
     current = None
     for st in plan or []:
         sid = st.data.get("id")
         if st.section != current:
             current = st.section
-            out += [f"### بخش {current}: {sections.get(current, '')}", ""]
+            out += [f"{h}## بخش {current}: {sections.get(current, '')}", ""]
         sf = lesson.steps.get(sid)
-        out += [f"#### گام `{sid}`: {st.data.get('title')}", ""]
+        out += [f"{h}### زیربخش `{sid}`: {st.data.get('title')}", ""]
         if sf is None:
-            out += ["**(فایل این گام نوشته نشده)**", ""]
+            out += ["**(فایل این زیربخش نوشته نشده)**", ""]
             continue
         for line in sf.body.splitlines():
             m = TOKEN_LINE_RE.match(line.strip())
@@ -97,8 +96,28 @@ def pilot_report(ws: Path, lesson_key: str) -> Path:
             if parts and parts[1] in lesson.components:
                 out.append(render_component(lesson.components[parts[1]]))
             else:
-                out.append(re.sub(r"^(#{1,2}) ", "##### ", line))
+                out.append(re.sub(r"^(#{1,2}) ", h + "#### ", line))
         out.append("")
+    return out, len(errors), len(warns)
+
+
+def pilot_report(ws: Path, lesson_keys: str | list[str] | None = None) -> Path:
+    """Gate-2 page for one or more pilot lessons (default: the blueprint's pilot list)."""
+    bp_path = ws / "blueprint.yaml"
+    bp = yaml.safe_load(bp_path.read_text(encoding="utf-8")) if bp_path.exists() else {}
+    if isinstance(lesson_keys, str):
+        lesson_keys = [lesson_keys]
+    keys = list(lesson_keys or bpmod.pilot_lessons(bp))
+    if not keys:
+        raise ValueError("no pilot lesson: give one, or set `pilot:` in blueprint.yaml")
+    if len(keys) == 1:
+        out, _, _ = _lesson_page(ws, bp, keys[0], 1)
+    else:
+        pages = [(k, *_lesson_page(ws, bp, k, 2)) for k in keys]
+        out = [f"# pilot: {len(keys)} درس", "", "| درس | خطا | هشدار |", "|---|---|---|"]
+        out += [f"| `{k}` | {e} | {w} |" for k, _, e, w in pages]
+        for _, page, _, _ in pages:
+            out += ["", "---", ""] + page
     report = ws / "reports" / "qa-pilot.md"
     report.parent.mkdir(exist_ok=True)
     report.write_text("\n".join(out) + "\n", encoding="utf-8")

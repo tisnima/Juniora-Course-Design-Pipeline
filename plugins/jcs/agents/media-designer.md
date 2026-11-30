@@ -10,7 +10,8 @@ Inputs from the caller: workspace path and lesson key (e.g. `c01/l02`).
 
 1. Load skills `media`, `juniora-design-system`, and `comp-web-preview` if the lesson has a
    web preview.
-2. Read the blueprint steps of the lesson that have `media` or a `web_preview` component,
+2. Read the blueprint steps of the lesson that have `media` (a `media.source` points at a
+   file the human gave in `inputs/`: use it, never redraw it) or a `web_preview` component,
    the step texts around them, `knowledge/characters.yaml`, `.jcs/decisions.md`.
 3. For each media item: draw it as SVG in `assets/` if it is a diagram or simple scene;
    otherwise write a brief + prompt in the lesson's `media.md`. Keep the

@@ -52,7 +52,7 @@ white-hat: curious and protective, never scary in the text.
 ## Content model (read the resource before writing)
 ```
 Track (مسیر) → Course (دوره / سطح) → Assignment (فصل) → AssignmentItem (درس یا تمرین)
-   → AssignmentItemSection (صفحه / بخش) → AssignmentItemSubsection (گام)
+   → AssignmentItemSection (صفحه / بخش) → AssignmentItemSubsection (زیربخش)
 ```
 - An AssignmentItem is an **exercise** when `itemable_type = problem` (judged), else a
   **lesson**. `icon`: `b-book` lesson, `b-command` exercise, `b-project` project,

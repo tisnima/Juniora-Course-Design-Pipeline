@@ -32,7 +32,9 @@ uses. ≤ `targets.new_concepts_per_lesson_max` new concepts per lesson (cogniti
 ## 3. Lessons = sessions
 - One lesson = one 10-15 minute session with one finished, visible result. Its `goal`
   says what the learner builds («تو این درس می‌سازی…»), never what they will «learn».
-- End every lesson but the last with a `tomorrow_hook` naming tomorrow's result.
+- End every lesson but the last with a `next_hook` that teases the next lesson's result
+  («درس بعد ربات‌ت حرف می‌زنه»). Courses are self-paced: the learner may continue right
+  away or come back days later, so the hook works for both and never says «فردا».
 - Lesson 1 starts with action and produces something within 2 minutes (R4). No
   syllabus, goals list or course intro anywhere at a start (R6).
 - Order inside a lesson: hook → worked example → guided practice (CC with few blanks)

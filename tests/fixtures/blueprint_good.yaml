@@ -50,11 +50,11 @@ chapters:
       opener: action
       steps:
       - id: s1-01
-        title: گام 1
+        title: زیربخش 1
         teaches:
         - print
       - id: s1-02
-        title: گام 2
+        title: زیربخش 2
         component:
           type: multi_choice
           slug: t-l01-multichoice-2
@@ -62,11 +62,11 @@ chapters:
           - print
           outcome: O1
       - id: s1-03
-        title: گام 3
+        title: زیربخش 3
         teaches:
         - string
       - id: s1-04
-        title: گام 4
+        title: زیربخش 4
         component:
           type: code_completion
           slug: t-l01-codecompletion-4
@@ -74,11 +74,11 @@ chapters:
           - string
           outcome: O1
       - id: s1-05
-        title: گام 5
+        title: زیربخش 5
         teaches:
         - quotes
       - id: s1-06
-        title: گام 6
+        title: زیربخش 6
         component:
           type: multi_choice
           slug: t-l01-multichoice-6
@@ -91,9 +91,9 @@ chapters:
       opener: question
       steps:
       - id: s2-01
-        title: گام 1
+        title: زیربخش 1
       - id: s2-02
-        title: گام 2
+        title: زیربخش 2
         component:
           type: code_completion
           slug: t-l01-codecompletion-8
@@ -101,9 +101,9 @@ chapters:
           - quotes
           outcome: O2
       - id: s2-03
-        title: گام 3
+        title: زیربخش 3
       - id: s2-04
-        title: گام 4
+        title: زیربخش 4
         component:
           type: multi_choice
           slug: t-l01-multichoice-10
@@ -111,10 +111,10 @@ chapters:
           - quotes
           outcome: O2
       - id: s2-05
-        title: گام 5
+        title: زیربخش 5
       - id: s2-06
-        title: گام 6
-    tomorrow_hook: فردا ربات اسم بازیکن رو می‌پرسه
+        title: زیربخش 6
+    next_hook: درس بعد ربات اسم بازیکن رو می‌پرسه
   - id: l02
     title: ربات اسم می‌پرسه
     kind: lesson
@@ -126,11 +126,11 @@ chapters:
       opener: action
       steps:
       - id: s1-01
-        title: گام 1
+        title: زیربخش 1
         teaches:
         - input
       - id: s1-02
-        title: گام 2
+        title: زیربخش 2
         component:
           type: multi_choice
           slug: t-l02-multichoice-2
@@ -138,11 +138,11 @@ chapters:
           - input
           outcome: O3
       - id: s1-03
-        title: گام 3
+        title: زیربخش 3
         teaches:
         - variable
       - id: s1-04
-        title: گام 4
+        title: زیربخش 4
         component:
           type: code_completion
           slug: t-l02-codecompletion-4
@@ -150,9 +150,9 @@ chapters:
           - variable
           outcome: O3
       - id: s1-05
-        title: گام 5
+        title: زیربخش 5
       - id: s1-06
-        title: گام 6
+        title: زیربخش 6
         component:
           type: multi_choice
           slug: t-l02-multichoice-6
@@ -165,9 +165,9 @@ chapters:
       opener: question
       steps:
       - id: s2-01
-        title: گام 1
+        title: زیربخش 1
       - id: s2-02
-        title: گام 2
+        title: زیربخش 2
         component:
           type: code_completion
           slug: t-l02-codecompletion-8
@@ -175,13 +175,13 @@ chapters:
           - variable
           outcome: O3
       - id: s2-03
-        title: گام 3
+        title: زیربخش 3
         media:
           type: video
           duration_sec: 80
           brief: ربات اسم رو می‌پرسه
       - id: s2-04
-        title: گام 4
+        title: زیربخش 4
         component:
           type: multi_choice
           slug: t-l02-multichoice-10
@@ -189,10 +189,10 @@ chapters:
           - variable
           outcome: O3
       - id: s2-05
-        title: گام 5
+        title: زیربخش 5
       - id: s2-06
-        title: گام 6
-    tomorrow_hook: فردا ربات یه داستان ۳ مرحله‌ای تعریف می‌کنه
+        title: زیربخش 6
+    next_hook: درس بعد ربات یه داستان ۳ مرحله‌ای تعریف می‌کنه
   - id: l03
     title: داستان ۳ مرحله‌ای
     kind: lesson
@@ -204,11 +204,11 @@ chapters:
       opener: action
       steps:
       - id: s1-01
-        title: گام 1
+        title: زیربخش 1
         teaches:
         - multiline
       - id: s1-02
-        title: گام 2
+        title: زیربخش 2
         component:
           type: multi_choice
           slug: t-l03-multichoice-2
@@ -216,9 +216,9 @@ chapters:
           - multiline
           outcome: O1
       - id: s1-03
-        title: گام 3
+        title: زیربخش 3
       - id: s1-04
-        title: گام 4
+        title: زیربخش 4
         component:
           type: code_completion
           slug: t-l03-codecompletion-4
@@ -226,9 +226,9 @@ chapters:
           - multiline
           outcome: O1
       - id: s1-05
-        title: گام 5
+        title: زیربخش 5
       - id: s1-06
-        title: گام 6
+        title: زیربخش 6
         component:
           type: multi_choice
           slug: t-l03-multichoice-6
@@ -241,9 +241,9 @@ chapters:
       opener: question
       steps:
       - id: s2-01
-        title: گام 1
+        title: زیربخش 1
       - id: s2-02
-        title: گام 2
+        title: زیربخش 2
         component:
           type: code_completion
           slug: t-l03-codecompletion-8
@@ -251,9 +251,9 @@ chapters:
           - multiline
           outcome: O1
       - id: s2-03
-        title: گام 3
+        title: زیربخش 3
       - id: s2-04
-        title: گام 4
+        title: زیربخش 4
         component:
           type: multi_choice
           slug: t-l03-multichoice-10
@@ -261,6 +261,6 @@ chapters:
           - multiline
           outcome: O1
       - id: s2-05
-        title: گام 5
+        title: زیربخش 5
       - id: s2-06
-        title: گام 6
+        title: زیربخش 6

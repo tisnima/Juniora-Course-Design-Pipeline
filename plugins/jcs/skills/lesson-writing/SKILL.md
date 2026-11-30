@@ -5,7 +5,7 @@ description: >
   file format of a lesson (lesson.yaml, one Markdown file per step with front
   matter, components/<slug>.yaml), how a step is built (one idea, intuition
   before definition, example, then the component as the last element),
-  section openers and hooks, the tomorrow hook, code blocks the learner runs,
+  section openers and hooks, the next-lesson hook, code blocks the learner runs,
   narrative voice and Hoosha, and the lint/test loop until the lesson is
   clean. Use when writing, rewriting or reviewing lesson text, or when asked
   how a Juniora lesson or step should look.
@@ -19,7 +19,7 @@ course workspace. Also load `persian-style` (voice and spelling) and `retention-
 ## 0. Start from the scaffold
 `CLI scaffold c01/l01 --path <ws>` creates, from `blueprint.yaml`:
 ```
-content/c01/l01/lesson.yaml            id, title, kind, icon, has_editor, goal, tomorrow_hook, sections
+content/c01/l01/lesson.yaml            id, title, kind, icon, has_editor, goal, next_hook, sections
 content/c01/l01/s1-01.md … s2-06.md    one file per step (= subsection on the site)
 content/c01/l01/components/<slug>.yaml one stub per planned component
 content/c01/l01/media.md               media briefs from the blueprint
@@ -57,7 +57,7 @@ title: "کدوم درسته؟"
 - First step of a section = action, image or a question, as the blueprint `opener` says (R1).
 - Last step of a section (not the lesson's last): one line that makes the next section
   wanted («ولی ربات هنوز اسم تو رو نمی‌دونه…») (R1).
-- Last step of the lesson: what the learner built today + the `tomorrow_hook` from
+- Last step of the lesson: what the learner built today + the `next_hook` (never «فردا») from
   lesson.yaml, as a concrete promise (R15). Never «در درس بعد X رو یاد می‌گیریم» in other steps.
 - Never start a lesson with goals, a syllabus or «در این درس یاد می‌گیریم که…» (R6).
   Start with doing: «دکمه‌ی اجرا رو بزن و ببین چی می‌شه.»

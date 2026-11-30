@@ -87,7 +87,7 @@ def m010(bp, spec):
 
 
 def m011(bp, spec):
-    del lesson(bp, "l01")["tomorrow_hook"]
+    del lesson(bp, "l01")["next_hook"]
 
 
 def m012(bp, spec):
@@ -132,6 +132,22 @@ def m020(bp, spec):
     spec["structure"]["lessons_per_chapter"] = [4]
 
 
+def m021(bp, spec):
+    spec["inputs"] = [{"file": "inputs/logo.png", "kind": "image", "use": "embed", "about": "لوگو"}]
+
+
+def m022(bp, spec):
+    step(bp, "l03", "s2", "s2-06")["media"] = {"type": "image", "source": "inputs/nope.png"}
+
+
+def m023(bp, spec):
+    step(bp, "l03", "s2", "s2-06")["media"] = {"type": "audio"}
+
+
+def m024(bp, spec):
+    bp["pilot"] = ["c09/l09"]
+
+
 CASES = [
     ("BP-001", "error", m001), ("BP-002", "error", m002), ("BP-003", "warning", m003),
     ("BP-004", "error", m004), ("BP-005", "warning", m005), ("BP-006", "error", m006),
@@ -139,7 +155,8 @@ CASES = [
     ("BP-010", "error", m010), ("BP-011", "warning", m011), ("BP-012", "warning", m012),
     ("BP-013", "error", m013), ("BP-014", "error", m014), ("BP-015", "warning", m015),
     ("BP-016", "warning", m016), ("BP-017", "warning", m017), ("BP-018", "error", m018),
-    ("BP-019", "error", m019), ("BP-020", "warning", m020),
+    ("BP-019", "error", m019), ("BP-020", "warning", m020), ("BP-021", "warning", m021),
+    ("BP-022", "error", m022), ("BP-023", "warning", m023), ("BP-024", "error", m024),
 ]
 
 
@@ -188,3 +205,44 @@ def test_lint_ignore():
     lesson(bp, "l01")["minutes"] = 25
     bp["lint_ignore"] = ["BP-005"]
     assert not any(r == "BP-005" for r, _ in rules(bp))
+
+
+def test_placed_embedded_input_is_clean():
+    bp, spec = copy.deepcopy(BP), copy.deepcopy(SPEC)
+    spec["inputs"] = [{"file": "inputs/logo.png", "kind": "image", "use": "embed", "about": "لوگو"}]
+    step(bp, "l03", "s2", "s2-06")["media"] = {"type": "image", "source": "inputs/logo.png"}
+    assert not {r for r, _ in rules(bp, spec)} & {"BP-021", "BP-022"}
+
+
+def test_pilot_default_is_first_lesson_and_choice_is_kept():
+    from jcs.blueprint import pilot_lessons, render_markdown
+    bp, spec = copy.deepcopy(BP), copy.deepcopy(SPEC)
+    first = f"{bp['chapters'][0]['id']}/{bp['chapters'][0]['lessons'][0]['id']}"
+    assert pilot_lessons(bp) == [first]
+    assert "(پیش‌فرض: درس اول)" in render_markdown(bp, spec, [])
+    last = f"{bp['chapters'][-1]['id']}/{bp['chapters'][-1]['lessons'][-1]['id']}"
+    bp["pilot"] = [first, last]
+    assert pilot_lessons(bp) == [first, last]
+    assert "BP-024" not in {r for r, _ in rules(bp, spec)}
+    assert f"**{first}، {last}**" in render_markdown(bp, spec, [])
+    bp["pilot"] = [first] * 4
+    assert ("BP-024", "warning") in rules(bp, spec)
+
+
+def test_hook_saying_tomorrow_is_flagged_and_old_key_still_read():
+    bp, spec = copy.deepcopy(BP), copy.deepcopy(SPEC)
+    le = lesson(bp, "l01")
+    le["tomorrow_hook"] = le.pop("next_hook")               # old workspaces
+    assert ("BP-011", "warning") not in rules(bp, spec)
+    le["tomorrow_hook"] = "فردا ربات حرف می‌زنه"
+    assert ("BP-011", "warning") in rules(bp, spec)
+
+
+def test_render_uses_platform_words_and_course_label():
+    from jcs.blueprint import render_markdown
+    bp, spec = copy.deepcopy(BP), copy.deepcopy(SPEC)
+    bp["fit"]["leads_to"] = "web-1"
+    md = render_markdown(bp, spec, [])
+    assert "گام" not in md and "فردا" not in md
+    assert "زیربخش" in md and "قلاب درس بعد" in md
+    assert "وب‌آپ · سطح ۱ (`web-1`)" in md

@@ -13,5 +13,8 @@ The first word is the gate; the rest is the note.
    in `.jcs/decisions.md` (`- YYYY-MM-DD gate <gate>: <rule>`). If a point applies to
    every course, propose a line for `knowledge/house-rules.md` in the plugin and ask
    before adding it.
+   At gate `blueprint`, a note containing `pilot: <keys or description>` sets the pilot
+   lessons: map it to lesson keys, write them to blueprint `pilot`, run `blueprint lint`
+   and `blueprint render`, and log `- YYYY-MM-DD gate blueprint: pilot = …` in decisions.md.
 3. Commit the workspace (`git add -A && git commit -m "jcs: gate <gate> approved"`).
 4. Continue the pipeline as `/jcs:continue` would.

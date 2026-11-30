@@ -39,12 +39,12 @@ the `mcp__juniora-content-mcp__*` tools (OAuth); skill `juniora-mcp-guide` has t
 
 | stage | who does it | done when |
 |---|---|---|
-| intake | you | mode decided: new-from-title, new-from-brief (text file saved verbatim as brief.md), new-from-spec, or revise (course id given) |
+| intake | you | mode decided (new-from-title, new-from-brief, new-from-spec, revise) and everything the human handed over copied verbatim into `inputs/` (`CLI inputs add`) |
 | export, audit, change-spec (revise only) | M4 | available from milestone M4 |
 | spec | subagent `spec-author` | `CLI spec lint spec.yaml` exits 0 and `CLI spec render spec.yaml` wrote spec.md → **gate 0** |
 | product-fit | subagent `course-architect` | `blueprint.yaml` has a complete `fit` block |
 | blueprint | subagent `course-architect` | `CLI blueprint lint` exits 0 and `CLI blueprint render` wrote blueprint.md → **gate 1** |
-| pilot | subagents `lesson-writer`, then `component-builder` and `media-designer` (parallel) for the FIRST lesson only | `CLI lint --lesson c01/l01` and `CLI test --lesson c01/l01` have no errors and `CLI report pilot c01/l01` wrote reports/qa-pilot.md → **gate 2** |
+| pilot | subagents `lesson-writer`, then `component-builder` and `media-designer` (parallel) for the PILOT lessons only (blueprint `pilot`, default the first lesson) | `CLI lint --lesson <key>` and `CLI test --lesson <key>` have no errors for every pilot lesson and `CLI report pilot` wrote reports/qa-pilot.md → **gate 2** |
 | production | one `lesson-writer` + one `component-builder` per remaining lesson, in parallel (background) | every lesson lint/test clean |
 | review … retro | M4-M5 | not available yet: tell the user which milestone adds it |
 
@@ -59,7 +59,9 @@ Keep it short; the human reads only this:
 1. What to review: the file path (`spec.md` at gate 0, `blueprint.md` at gate 1,
    `reports/qa-pilot.md` at gate 2: it contains the whole pilot lesson, rendered).
 2. Numbers: gate 0: outcomes, chapters × lessons, steps target, component caps;
-   gate 1: steps total vs target, lessons, components per type. Plus lint errors/warnings.
+   gate 1: steps total vs target, lessons, components per type, **the pilot lessons and
+   why** (the human's choice from spec `structure.pilot`, or yours). Plus lint errors/warnings.
+   Gate 0 also lists the files in `inputs/` and how each is used.
 3. Decisions you took alone (from decisions.md) that the human may want to change.
 4. The 3-5 riskiest points (top of the churn-risk table, open warnings).
 5. How to answer: `/jcs:approve <gate> [note]`, or reply with changes. If the human
@@ -68,11 +70,20 @@ Keep it short; the human reads only this:
 Then stop and wait.
 
 ## Pilot and production
-- Pilot: `CLI scaffold c01/l01`, then `lesson-writer` (text), then `component-builder`
-  (components) and `media-designer` (SVGs, briefs, web previews), then lint/test yourself, then `CLI report pilot c01/l01`. At gate 2, the
+- **Which lessons are the pilot.** The human decides if they want to: spec
+  `structure.pilot` (text like «درس اول و درس پروژه» or keys), or the gate-1 approval note
+  (`pilot: c01/l03, c02/l01`). The course-architect maps the choice to lesson keys in
+  blueprint `pilot`; with no choice it picks (default: the first lesson; add one risky
+  lesson, e.g. the first code-heavy one, only if it teaches the style something the first
+  cannot). If the approval note names a pilot, edit blueprint `pilot`, re-run
+  `blueprint lint` and `render`, log it in decisions.md, then start the pilot. 1-3 lessons.
+- Pilot: for each pilot lesson (in parallel): `CLI scaffold <key>`, then `lesson-writer`
+  (text), then `component-builder` (components) and `media-designer` (SVGs, briefs, web
+  previews); then lint/test every pilot lesson yourself, then `CLI report pilot` (it reads
+  blueprint `pilot`; one page for all of them). At gate 2, the
   human's notes on voice, length or question style become course rules in decisions.md;
   every later writer reads them.
-- Production: after gate 2, `CLI scaffold` each remaining lesson, then spawn writers in
+- Production: after gate 2, `CLI scaffold` each remaining (non-pilot) lesson, then spawn writers in
   parallel (one per lesson, background), then component-builders and media-designers. Lessons are separate
   folders, so parallel writers never touch the same file. Verify each lesson with lint and
   test before marking production done.

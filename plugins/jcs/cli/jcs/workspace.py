@@ -220,8 +220,12 @@ def init_workspace(path: Path, mode: str = "new", title: str = "",
     ws = path.resolve()
     if (ws / ".jcs" / "state.json").exists():
         raise StateError(f"{ws} is already a course workspace")
-    for d in (".jcs", "content", "web-previews", "judges", "assets", "reports"):
+    from . import inputs
+    for d in (".jcs", "inputs", "content", "web-previews", "judges", "assets", "reports"):
         (ws / d).mkdir(parents=True, exist_ok=True)
+    guide = ws / "inputs" / inputs.GUIDE
+    if not guide.exists():
+        guide.write_bytes((inputs.TEMPLATE_DIR / inputs.GUIDE).read_bytes())
     save_state(ws, new_state(mode, title, course_id))
     (ws / ".jcs" / "ledger.json").write_text('{\n  "records": []\n}\n', encoding="utf-8")
     (ws / ".jcs" / "decisions.md").write_text(
@@ -230,7 +234,10 @@ def init_workspace(path: Path, mode: str = "new", title: str = "",
     spec = ws / "spec.yaml"
     if not spec.exists():
         spec.write_text(_render_spec_template(mode, title, course_id), encoding="utf-8")
-    (ws / ".gitignore").write_text(".jcs/cache/\n__pycache__/\n*.zip\n", encoding="utf-8")
+    (ws / ".gitignore").write_text(
+        ".jcs/cache/\n__pycache__/\n*.zip\n"
+        "# heavy files the human handed over stay on disk, not in git\n"
+        + "\n".join(inputs.gitignore_lines()) + "\n", encoding="utf-8")
     if git and not (ws / ".git").exists():
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=ws, check=False)
     return ws

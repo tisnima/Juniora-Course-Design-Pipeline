@@ -15,3 +15,8 @@ machine, turn it into a lint/guard rule and note the rule id here.
 - 2026-11-29 [plan, R2] No separate 3-step «محک» section; spread assessment inside 4-8-step sections unless a human approves the old pattern for a course.
 - 2026-11-29 [user] Track characters: Python = کدآپ, JB = کدپلاس, hooded figure = هک. Narrator = هوشا.
 - 2026-11-29 [plan] Code font for web previews: JetBrains Mono (J-Kit defines none). Open for design to confirm.
+- 2026-11-30 [user] Human-facing Persian uses the platform's words: **بخش** (section) and
+  **زیربخش** (subsection), never «گام». (`steps` stays as the YAML key; one step = one زیربخش.)
+- 2026-11-30 [user] Courses are self-paced (the learner can open the next lesson right away):
+  the lesson-closing hook is a **next-lesson hook** (`next_hook`, «قلاب درس بعد»), never «فردا».
+- 2026-11-30 [user] Show a course as its track + title (`وب‌آپ · سطح ۱ (web-1)`), not a bare slug.

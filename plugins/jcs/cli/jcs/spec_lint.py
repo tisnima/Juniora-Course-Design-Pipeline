@@ -41,6 +41,11 @@ RULES = {
     "SPEC-021": "structure lists do not match chapter count",
     "SPEC-022": "microlearning must be on (R3)",
     "SPEC-023": "range must be [min, max] with min <= max",
+    "SPEC-024": "inputs entry malformed",
+    "SPEC-025": "inputs file not found",
+    "SPEC-026": "file in inputs/ not listed in spec inputs",
+    "SPEC-027": "media.existing_videos is replaced by inputs",
+    "SPEC-028": "embedded video longer than 180 s (R5)",
 }
 
 VAGUE_FA = ["جذاب", "مناسب", "چند تا", "چندتا", "تا حدی", "کمی", "خیلی", "زیاد", "به اندازه کافی",
@@ -144,7 +149,50 @@ def _track_slugs(catalog: dict) -> set[str]:
     return {t.get("slug") for t in catalog.get("tracks", []) if t.get("slug")}
 
 
-def check(spec: dict, catalog: dict | None = None, characters: dict | None = None) -> list[Finding]:
+def _check_inputs(ctx: _Ctx, ws: Path | None) -> None:
+    from . import inputs as inp
+    entries = ctx.get("inputs", default=[])
+    if entries in (None, ""):
+        entries = []
+    if not isinstance(entries, list):
+        ctx.add("SPEC-024", "error", "inputs", "must be a list")
+        return
+    listed = set()
+    for i, e in enumerate(entries):
+        p = f"inputs[{i}]"
+        if not isinstance(e, dict):
+            ctx.add("SPEC-024", "error", p, "each entry needs file, kind, use, about")
+            continue
+        f = e.get("file")
+        for key in ("file", "kind", "use", "about"):
+            if not e.get(key) or _is_placeholder(e.get(key)):
+                ctx.add("SPEC-024", "error", f"{p}.{key}", "missing")
+        kinds = set(inp.KINDS) | {"other"}
+        if e.get("kind") and e["kind"] not in kinds:
+            ctx.add("SPEC-024", "error", f"{p}.kind", f"{e['kind']!r} not in {sorted(kinds)}")
+        if e.get("use") and e["use"] not in inp.USES:
+            ctx.add("SPEC-024", "error", f"{p}.use", f"{e['use']!r} not in {list(inp.USES)}")
+        if e.get("use") == "embed" and e.get("kind") in inp.TIMED:
+            dur = e.get("duration_sec")
+            if not isinstance(dur, int) or isinstance(dur, bool):
+                ctx.add("SPEC-024", "error", f"{p}.duration_sec", "embedded video/audio needs duration_sec")
+            elif e["kind"] == "video" and dur > 180:
+                ctx.add("SPEC-028", "warning", p, f"{dur} s; R5 says ≤ 180 s (≤ 90 s in the first 10%)")
+        if isinstance(f, str) and f:
+            listed.add(f.replace("\\", "/"))
+            if ws is not None and not (ws / f).exists() and not e.get("url"):
+                ctx.add("SPEC-025", "error", f"{p}.file", f"{f} does not exist (and no url)")
+    if ws is not None:
+        for item in inp.scan(ws / "inputs", rel_to=ws, probe=False):
+            if item["file"] not in listed:
+                ctx.add("SPEC-026", "warning", "inputs",
+                        f"{item['file']} ({item['kind']}) is in inputs/ but not listed; say how it is used")
+    if ctx.get("media", "existing_videos"):
+        ctx.add("SPEC-027", "warning", "media.existing_videos", "list videos under inputs (with url)")
+
+
+def check(spec: dict, catalog: dict | None = None, characters: dict | None = None,
+          ws: Path | None = None) -> list[Finding]:
     if not isinstance(spec, dict):
         return [Finding("SPEC-002", "error", "", "spec must be a YAML mapping")]
     ctx = _Ctx(spec, catalog or {}, characters or {})
@@ -225,6 +273,10 @@ def check(spec: dict, catalog: dict | None = None, characters: dict | None = Non
     mins = _req(ctx, "structure", "minutes_per_lesson", typ=int)
     if mins is not None and not 10 <= mins <= 15:
         ctx.add("SPEC-009", "warning", "structure.minutes_per_lesson", f"{mins} min; playbook R15 says 10-15")
+    pilot = ctx.get("structure", "pilot", default=[])
+    if pilot not in (None, []) and not (isinstance(pilot, list) and all(isinstance(x, str) and x.strip()
+                                                                        for x in pilot)):
+        ctx.add("SPEC-002", "error", "structure.pilot", "a list of lessons (text or c01/l02), or []")
     if ctx.get("structure", "microlearning") is not True:
         ctx.add("SPEC-022", "error", "structure.microlearning", "classic lesson pages lose 10.6% (R3)")
 
@@ -313,6 +365,7 @@ def check(spec: dict, catalog: dict | None = None, characters: dict | None = Non
             if words:
                 ctx.add("SPEC-007", "error", f"outcomes.abilities[{i}].text",
                         f"vague {words}; outcomes must be measurable")
+    _check_inputs(ctx, ws)
     return ctx.findings
 
 
@@ -332,7 +385,7 @@ def lint_file(path: Path) -> list[Finding]:
     except yaml.YAMLError as e:
         return [Finding("SPEC-002", "error", str(path), f"invalid YAML: {e}")]
     catalog, characters = load_context()
-    return check(spec, catalog, characters)
+    return check(spec, catalog, characters, ws=path.resolve().parent)
 
 
 def format_report(findings: list[Finding], path: Path) -> str:
@@ -356,6 +409,11 @@ def _rng(v) -> str:
     if isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v):
         return f"{v[0]} تا {v[1]}"
     return _join(v)
+
+
+def _course_label(slug) -> str:
+    from .snapshots import course_label
+    return course_label(slug)
 
 
 def render_markdown(spec: dict, findings: list[Finding], decisions: str = "") -> str:
@@ -383,7 +441,8 @@ def render_markdown(spec: dict, findings: list[Finding], decisions: str = "") ->
               "## ساختار و اهداف عددی", "",
               f"- {g('structure', 'chapters')} فصل، درس در هر فصل: {_join(g('structure', 'lessons_per_chapter'))}، "
               f"هر درس {g('structure', 'minutes_per_lesson')} دقیقه",
-              f"- کل گام‌ها: {g('targets', 'steps_total')} · گام در هر بخش: {_rng(g('targets', 'subsections_per_section'))} · "
+              f"- درس‌های pilot (گیت ۲): {_join(g('structure', 'pilot')) if g('structure', 'pilot') else 'ایجنت انتخاب می‌کنه'}",
+              f"- کل زیربخش‌ها: {g('targets', 'steps_total')} · زیربخش در هر بخش: {_rng(g('targets', 'subsections_per_section'))} · "
               f"مفهوم جدید در هر درس ≤ {g('targets', 'new_concepts_per_lesson_max')}",
               f"- first-try هدف: {_rng(g('targets', 'first_try_target'))} · تحمل: ±{g('targets', 'tolerance')}",
               f"- پذیرش: first-try CC ≥ {g('acceptance', 'cc_first_try_min')} · اتمام دوره ≥ "
@@ -393,7 +452,8 @@ def render_markdown(spec: dict, findings: list[Finding], decisions: str = "") ->
               f"- نقش یادگیرنده: {g('narrative_engagement', 'learner_role')}",
               f"- قلاب درس اول: {g('narrative_engagement', 'first_lesson_hook')}",
               f"- کاراکتر: {g('narrative_engagement', 'character')} · راوی: {g('narrative_engagement', 'narrator')}",
-              f"- دوره‌ی مقصد: `{g('narrative_engagement', 'conversion', 'target_course_slug') or '-'}` · "
+              f"- دوره‌ی بعدی (آخر این دوره پیشنهاد می‌شه): "
+              f"{_course_label(g('narrative_engagement', 'conversion', 'target_course_slug'))} · "
               f"CTA: {g('narrative_engagement', 'conversion', 'cta') or '-'}", "",
               "## آموزش", "",
               f"- مفهوم‌های اجباری: {_join(g('pedagogy', 'required_concepts'))}",
@@ -410,6 +470,17 @@ def render_markdown(spec: dict, findings: list[Finding], decisions: str = "") ->
                   f"- محدوده: {_join(g('revise', 'scope'))} · دست‌نخورده: {_join(g('revise', 'frozen'))}",
                   f"- شواهد: {_join(g('revise', 'evidence'))}",
                   f"- فرضیه: {g('revise', 'hypothesis')}"]
+    files = [e for e in (g("inputs") or []) if isinstance(e, dict)]
+    use_fa = {"embed": "در دوره", "reference": "فقط منبع", "ignore": "استفاده نمی‌شه"}
+    lines += ["", f"## فایل‌های ورودی ({len(files)})", ""]
+    if files:
+        lines += ["| فایل | نوع | استفاده | درباره | جا |", "|---|---|---|---|---|"]
+        for e in files:
+            dur = f" ({e['duration_sec']} ث)" if e.get("duration_sec") else ""
+            lines.append(f"| `{e.get('file')}` | {e.get('kind')}{dur} | {use_fa.get(e.get('use'), e.get('use'))} | "
+                         f"{e.get('about') or '-'} | {e.get('placement') or 'بلوپرینت'} |")
+    else:
+        lines.append("- (هیچ فایلی نیست)")
     picked = [ln for ln in decisions.splitlines() if re.match(r"^- \d{4}-\d{2}-\d{2} spec:", ln)]
     lines += ["", "## تصمیم‌هایی که ایجنت خودش گرفت (برای بازبینی)", ""]
     lines += picked or ["- (هیچ)"]

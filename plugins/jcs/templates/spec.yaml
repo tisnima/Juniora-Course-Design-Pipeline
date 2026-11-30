@@ -46,6 +46,8 @@ structure:
   microlearning: true       # R3: همیشه true، مگر درس مرجع
   max_subsections_per_section: 8
   certificate_rule: "complete-100"
+  pilot: []                 # درس(هایی) که اول ساخته می‌شن و در گیت ۲ بررسی‌شون می‌کنی.
+                            # مثل: ["درس اول", "درس پروژه‌ی فصل ۲"] یا ["c01/l03"]. خالی = ایجنت انتخاب می‌کنه
 
 narrative_engagement:
   theme: "TODO"             # تم یا داستان کوتاه دوره
@@ -86,10 +88,20 @@ components:
 
 media:
   image_style: jkit-flat    # jkit-flat (سیلوئت تیره روی سبز J-Kit) | photo | diagram-only
-  existing_videos: []       # [{url: "...", duration_sec: 80, placement: "c01/l02"}]
   agent_makes: [svg, diagram]
   briefs_for: [illustration, video]
   brand_constraints: []
+
+# هر فایلی که در پوشه‌ی inputs/ دوره گذاشتی (راهنما: inputs/README.md).
+# ایجنت این فهرست رو پر می‌کنه. تو در گیت ۰ بررسیش می‌کنی.
+inputs: []
+#  - file: inputs/intro.mp4   # مسیر نسبت به پوشه‌ی دوره
+#    kind: video              # image | video | audio | document | text | spec | data | code | archive | other
+#    use: embed               # embed = در خود دوره میاد · reference = فقط منبع نوشتن · ignore
+#    about: "معرفی ابزار با صدای نویسنده"   # یک جمله: چیه و به چه درد می‌خوره
+#    duration_sec: 70         # برای video/audio که embed می‌شن (لازم)
+#    placement: c01/l01       # اختیاری؛ وگرنه بلوپرینت جاش رو تعیین می‌کنه
+#    url: ""                  # اختیاری: اگه قبلاً روی J-Box یا آپارات آپلود شده
 
 accuracy_safety:
   sources: []               # منبع ادعاهای علمی/واقعی

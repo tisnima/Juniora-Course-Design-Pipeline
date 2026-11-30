@@ -10,11 +10,14 @@ Inputs from the caller: the workspace path, and the title / idea / brief / exist
 
 1. Load skills `course-spec`, `juniora-product` and `retention-playbook`.
 2. Read `<workspace>/spec.yaml` (created from the template), `knowledge/house-rules.md`,
-   `<workspace>/.jcs/decisions.md`, and `<workspace>/brief.md` in full if it exists
-   (never edit brief.md).
+   `<workspace>/.jcs/decisions.md`, the brief in `inputs/` in full if there is one, and
+   the list from `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" inputs scan --path <workspace>`.
+   Never edit anything in `inputs/`.
 3. Fill every field following skill `course-spec`: «From a written brief» when there is a
    brief (the brief wins over every default), otherwise «From a title only». When
-   completing a given spec.yaml, keep every value already set. Use the catalog
+   completing a given spec.yaml, keep every value already set. Fill `inputs` (one entry
+   per file, «The inputs folder» in `course-spec`) and `structure.pilot` (only what the
+   human asked for; otherwise `[]`). Use the catalog
    snapshot and, when needed, the read-only MCP tools to look at similar courses.
    Keep Persian values in natural spoken Persian; numbers wherever a quantity is meant.
 4. Run `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" spec lint <workspace>/spec.yaml`

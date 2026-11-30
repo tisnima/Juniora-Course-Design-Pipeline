@@ -37,12 +37,17 @@ RULES = {
     "BP-018": "missing conversion target or nudges (R16, R21)",
     "BP-019": "unknown concept id",
     "BP-020": "structure differs from spec",
+    "BP-021": "embedded input file not placed in any step",
+    "BP-022": "media.source is not an embeddable spec input",
+    "BP-023": "audio inside a lesson: embed form not confirmed",
+    "BP-024": "pilot list names an unknown lesson or is too long",
 }
+PILOT_MAX = 3
 
 COMPONENT_TYPES = {"multi_choice", "code_completion", "completion", "interactive", "chatbot",
                    "web_preview", "dataset", "blockpy", "problem", "form"}
 QUESTION_TYPES = {"multi_choice", "code_completion", "completion", "problem", "blockpy"}
-MEDIA_TYPES = {"svg", "diagram", "illustration", "gif", "video", "external_game"}
+MEDIA_TYPES = {"svg", "diagram", "illustration", "image", "gif", "video", "audio", "external_game"}
 OPENERS = {"action", "image", "question", "story", "text"}
 KINDS = {"lesson", "exercise", "project"}
 ADMIN_WORDS = ["سرفصل", "هدف کلی", "اهداف دوره", "اهداف فصل", "معرفی دوره", "مقدمه", "syllabus"]
@@ -247,13 +252,18 @@ def check(bp: dict, spec: dict | None = None) -> list[Finding]:
             if count > 1:
                 ctx.add("BP-015", "warning", cid or cp, f"{count} {ctype} components in one chapter (max 1)")
 
-    # last lesson needs no tomorrow hook; every other lesson does
+    # last lesson needs no next-lesson hook; every other lesson does. Courses are self-paced:
+    # the learner may go on right away, so the hook teases the next lesson, never «فردا».
     all_lessons = [(ch.get("id"), le) for ch in chapters if isinstance(ch, dict)
                    for le in _list(ch.get("lessons")) if isinstance(le, dict)]
     for i, (cid, le) in enumerate(all_lessons):
-        if i < len(all_lessons) - 1 and not le.get("tomorrow_hook"):
-            ctx.add("BP-011", "warning", f"{cid}/{le.get('id')}.tomorrow_hook",
-                    "end the session with a tomorrow hook (R15)")
+        hook = next_hook(le)
+        if i < len(all_lessons) - 1 and not hook:
+            ctx.add("BP-011", "warning", f"{cid}/{le.get('id')}.next_hook",
+                    "end the session with a next-lesson hook (R15)")
+        elif isinstance(hook, str) and "فردا" in hook:
+            ctx.add("BP-011", "warning", f"{cid}/{le.get('id')}.next_hook",
+                    "the course is self-paced: tease the next lesson, do not say «فردا»")
 
     steps = walk(bp)
     total = len(steps)
@@ -276,6 +286,9 @@ def check(bp: dict, spec: dict | None = None) -> list[Finding]:
     # ---- components, slugs, caps, safe zone, video
     slugs: dict[str, str] = {}
     counts: dict[str, int] = {}
+    embeddable = {e.get("file") for e in (ctx.spec_get("inputs", default=[]) or [])
+                  if isinstance(e, dict) and e.get("use") == "embed"}
+    placed: set[str] = set()
     safe_n = max(1, math.ceil(total * 0.10))
     for idx, s in enumerate(steps):
         c = s.component
@@ -311,9 +324,33 @@ def check(bp: dict, spec: dict | None = None) -> list[Finding]:
                     ctx.add("BP-010", "error", s.path, "video must not open a section (R5)")
             if media.get("type") == "external_game" and in_safe_zone:
                 ctx.add("BP-009", "error", s.path, "no external game in the first 10% (R4)")
+            if media.get("type") == "audio":
+                ctx.add("BP-023", "warning", s.path, "no documented audio embed in lessons (mcp-gaps "
+                        "x-audio-embed); prefer narration inside a web preview")
+            src = media.get("source")
+            if src is not None:
+                if src not in embeddable:
+                    ctx.add("BP-022", "error", f"{s.path}.media.source",
+                            f"{src!r} is not an inputs entry with use: embed in the spec")
+                placed.add(src)
     for le_cid, le in all_lessons:
         if is_starter and le.get("kind") == "exercise":
             ctx.add("BP-014", "error", f"{le_cid}/{le.get('id')}", "no judged exercise lessons in a starter (R18)")
+    keys = [f"{cid}/{le.get('id')}" for cid, le in all_lessons]
+    pilot = bp.get("pilot")
+    if pilot is not None:
+        if not isinstance(pilot, list) or not pilot:
+            ctx.add("BP-024", "error", "pilot", "a non-empty list of lesson keys (c01/l01), or leave it out")
+        else:
+            for k in pilot:
+                if k not in keys:
+                    ctx.add("BP-024", "error", "pilot", f"{k!r} is not a lesson ({', '.join(keys[:6])}…)")
+            if len(pilot) > PILOT_MAX:
+                ctx.add("BP-024", "warning", "pilot", f"{len(pilot)} pilot lessons; gate 2 is easier with "
+                        f"≤ {PILOT_MAX}")
+    for f in sorted(embeddable - placed - {None}):
+        ctx.add("BP-021", "warning", "media", f"{f} is marked embed in the spec but no step uses it "
+                "(media.source); place it or change its use")
     caps = ctx.spec_get("components", "max", default={}) or {}
     for ctype, n in counts.items():
         if ctype in caps and isinstance(caps[ctype], int) and n > caps[ctype]:
@@ -438,6 +475,27 @@ def lint_file(bp_path: Path, spec_path: Path | None) -> list[Finding]:
     return check(bp, spec)
 
 
+def next_hook(lesson: dict):
+    """The lesson's closing teaser of the next lesson (`tomorrow_hook` is the old name)."""
+    return lesson.get("next_hook") or lesson.get("tomorrow_hook")
+
+
+def pilot_lessons(bp: dict) -> list[str]:
+    """Lessons built first and reviewed at gate 2: blueprint `pilot`, else the first lesson."""
+    if isinstance(bp.get("pilot"), list) and bp["pilot"]:
+        return [str(k) for k in bp["pilot"]]
+    for ch in _list(bp.get("chapters")):
+        for le in _list(ch.get("lessons") if isinstance(ch, dict) else None):
+            if isinstance(le, dict):
+                return [f"{ch.get('id')}/{le.get('id')}"]
+    return []
+
+
+def _course_label(slug) -> str:
+    from .snapshots import course_label
+    return course_label(slug)
+
+
 def render_markdown(bp: dict, spec: dict | None, findings: list[Finding]) -> str:
     """Human view for gate 1 (Persian headings; data as in the YAML)."""
     steps = walk(bp)
@@ -447,11 +505,14 @@ def render_markdown(bp: dict, spec: dict | None, findings: list[Finding]) -> str
     lines = [f"# Blueprint: {course.get('title', '')}", "",
              f"- مسیر: `{course.get('track_slug', '')}` · slug: `{course.get('slug', '')}`",
              f"- جایگاه: {fit.get('position', '')}",
-             f"- دوره‌ی مقصد: `{fit.get('leads_to', '-')}`",
+             f"- دوره‌ی بعدی (آخر این دوره پیشنهاد می‌شه): {_course_label(fit.get('leads_to'))}",
              f"- نقش یادگیرنده: {nar.get('learner_role', '')}",
              f"- قوس روایی: {nar.get('arc', '')}",
              f"- پروژه‌ی نهایی: {nar.get('final_project', '')}",
-             f"- تعداد گام‌ها: **{len(steps)}**", ""]
+             f"- تعداد زیربخش‌ها: **{len(steps)}**",
+             f"- درس‌های pilot (اول ساخته می‌شن، گیت ۲): **{'، '.join(pilot_lessons(bp)) or '-'}**"
+             + ("" if bp.get("pilot") else " (پیش‌فرض: درس اول)"),
+             "  برای عوض کردن: در یادداشت تأیید بنویس `pilot: c01/l03, c02/l01`", ""]
     errors = [f for f in findings if f.severity == "error"]
     warns = [f for f in findings if f.severity == "warning"]
     lines += [f"## وضعیت lint: {len(errors)} خطا، {len(warns)} هشدار", ""]
@@ -460,7 +521,7 @@ def render_markdown(bp: dict, spec: dict | None, findings: list[Finding]) -> str
     lines.append("")
     for ch in _list(bp.get("chapters")):
         lines += [f"## {ch.get('id')}: {ch.get('title', '')}", "",
-                  "| درس | نوع | دقیقه | گام | مفهوم جدید | کامپوننت‌ها | هدف | قلاب فردا |",
+                  "| درس | نوع | دقیقه | زیربخش | مفهوم جدید | کامپوننت‌ها | هدف | قلاب درس بعد |",
                   "|---|---|---|---|---|---|---|---|"]
         for le in _list(ch.get("lessons")):
             lsteps = [s for s in steps if s.chapter == ch.get("id") and s.lesson == le.get("id")]
@@ -469,7 +530,7 @@ def render_markdown(bp: dict, spec: dict | None, findings: list[Finding]) -> str
             concepts = sorted({c for s in lsteps for c in _list(s.data.get("teaches"))})
             lines.append(f"| {le.get('id')} {le.get('title', '')} | {le.get('kind', '')} | {le.get('minutes', '')} | "
                          f"{len(lsteps)} | {', '.join(concepts) or '-'} | {summary} | {le.get('goal', '')} | "
-                         f"{le.get('tomorrow_hook', '-')} |")
+                         f"{next_hook(le) or '-'} |")
         lines.append("")
     # traceability
     lines += ["## ماتریس هدف → سنجش", "", "| هدف | سنجیده در |", "|---|---|"]
@@ -481,7 +542,7 @@ def render_markdown(bp: dict, spec: dict | None, findings: list[Finding]) -> str
     for o in outcomes or [{"id": k, "text": ""} for k in sorted(by_outcome)]:
         where = ", ".join(by_outcome.get(o.get("id"), [])) or "**هیچ‌جا**"
         lines.append(f"| {o.get('id')} {o.get('text', '')} | {where} |")
-    lines += ["", "## ۱۰ گام پرریسک (تخمین playbook)", "", "| ریسک | گام | دلیل |", "|---|---|---|"]
+    lines += ["", "## ۱۰ زیربخش پرریسک (تخمین playbook)", "", "| ریسک | زیربخش | دلیل |", "|---|---|---|"]
     for score, path, why in churn_risk(bp)[:10]:
         lines.append(f"| {score} | `{path}` | {why} |")
     nudges = _list(fit.get("nudges"))

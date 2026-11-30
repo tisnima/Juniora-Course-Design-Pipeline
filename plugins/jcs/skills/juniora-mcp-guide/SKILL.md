@@ -39,7 +39,7 @@ Every model has five tools, kebab-case, ending in `-tool`:
 `create-<model>-tool`, `update-<model>-tool`. Plus `validate-persian-style-tool`.
 
 Models: `track`, `course`, `assignment` (فصل), `assignment-item` (درس/تمرین),
-`assignment-item-section` (صفحه), `assignment-item-subsection` (گام),
+`assignment-item-section` (صفحه), `assignment-item-subsection` (زیربخش),
 `assignment-item-multi-choice-question`, `assignment-item-code-completion-question`,
 `assignment-item-completion-question`, `assignment-item-interactive-question`,
 `assignment-item-dataset`, `assignment-item-chatbot`, `block-py-editor`, `problem`,

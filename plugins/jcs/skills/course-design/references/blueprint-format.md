@@ -14,6 +14,7 @@ fit:
   leads_to: code-up-1                        # required for starters (R21)
   nudges: [{day: 1, channel: bale|sms|push, text}]   # days 1-3 (R16)
 narrative: {arc, learner_role, final_project}
+pilot: [c01/l01]                             # lessons built first for gate 2 (1-3); default: the first lesson
 concepts:                                    # glossary, in teaching order
   - {id: print, fa: "دستور print"}
 chapters:
@@ -25,7 +26,7 @@ chapters:
         kind: lesson | exercise | project
         minutes: 12                          # one session, 10-15 (R15)
         goal: "تو این درس می‌سازی …"          # one sentence, no syllabus (R6)
-        tomorrow_hook: "فردا …"              # every lesson except the last (R15)
+        next_hook: "درس بعد …"             # every lesson except the last (R15); never «فردا»
         sections:
           - id: s1                           # s1, s2, … (per lesson)
             title: "…"
@@ -35,8 +36,9 @@ chapters:
               - id: s1-01
                 title: "…"
                 teaches: [print]             # concept ids introduced/used here
-                media: {type: svg|diagram|illustration|gif|video|external_game,
-                        duration_sec: 80, brief: "…"}       # optional
+                media: {type: svg|diagram|illustration|image|gif|video|audio|external_game,
+                        duration_sec: 80, brief: "…",
+                        source: inputs/intro.mp4}   # optional; source = a spec input with use: embed
                 component:                   # optional; ends the step (last element)
                   type: multi_choice | code_completion | completion | interactive |
                         chatbot | web_preview | dataset | blockpy | problem | form
@@ -45,7 +47,7 @@ chapters:
                   outcome: O1                # spec outcome id
 ```
 
-## Rules (BP-001 … BP-020)
+## Rules (BP-001 … BP-023)
 
 | id | severity | rule | playbook |
 |---|---|---|---|
@@ -59,7 +61,7 @@ chapters:
 | BP-008 | error | component count above `spec.components.max` | |
 | BP-009 | error | problem or external game in the first 10% of steps | R4 |
 | BP-010 | error | video opens a section, or > 90 s in first 10%, > 180 s elsewhere | R5 |
-| BP-011 | warning | missing closer hook / tomorrow hook, or `opener: text` | R1, R15 |
+| BP-011 | warning | missing closer hook / next-lesson hook (or one that says «فردا»), or `opener: text` | R1, R15 |
 | BP-012 | warning | more new concepts in a lesson than `targets.new_concepts_per_lesson_max` | |
 | BP-013 | error | first section of the course or a chapter is admin/syllabus text | R6 |
 | BP-014 | error | judged exercise or problem in a starter | R18 |
@@ -69,6 +71,9 @@ chapters:
 | BP-018 | error (starter leads_to) / warning (nudges) | conversion and nudges | R16, R21 |
 | BP-019 | error | concept id not in `concepts` | |
 | BP-020 | warning | lessons per chapter differ from spec.structure | |
+| BP-021 | warning | a spec input with `use: embed` is not the `media.source` of any step | |
+| BP-022 | error | `media.source` is not a spec input with `use: embed` | |
+| BP-023 | warning | `media.type: audio` in a lesson (embed form unconfirmed, mcp-gaps x-audio-embed) | R23 |
 
 `lint_ignore: [BP-…]` at the top level silences a rule for this course; record why
 in `.jcs/decisions.md`.

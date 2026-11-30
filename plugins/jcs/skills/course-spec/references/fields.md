@@ -29,7 +29,9 @@ Keys are English; values may be Persian. "R#" refers to skill `retention-playboo
 ## structure
 `chapters` (int), `lessons_per_chapter` (list, length = chapters),
 `minutes_per_lesson` (10-15, R15), `microlearning` (must be true, R3),
-`max_subsections_per_section` (≤ 8, R2), `certificate_rule` (`complete-100`).
+`max_subsections_per_section` (≤ 8, R2), `certificate_rule` (`complete-100`), `pilot`
+(list of lessons the human wants built first for gate 2, as text or `c01/l03`; `[]` =
+the course-architect chooses).
 
 ## narrative_engagement
 `theme`, `character` (`auto` or an id from `knowledge/characters.yaml` of the same
@@ -50,8 +52,18 @@ per chapter. `editor_language` (`python` | `cpp` | `web` | `blockpy` | `none`),
 `judge` (`none` | `python_judge` | `quera`; starters: `none`, R18).
 
 ## media
-`image_style` (`jkit-flat` | `photo` | `diagram-only`), `existing_videos`
-(`{url, duration_sec, placement}`), `agent_makes`, `briefs_for`, `brand_constraints`.
+`image_style` (`jkit-flat` | `photo` | `diagram-only`), `agent_makes`, `briefs_for`,
+`brand_constraints`. (`existing_videos` is retired: list videos under `inputs`.)
+
+## inputs
+One entry per file in the workspace `inputs/` folder (everything the human handed over;
+guide: `inputs/README.md`). Fields: `file` (path from the workspace root), `kind`
+(`image` | `video` | `audio` | `document` | `text` | `spec` | `data` | `code` | `archive` |
+`other`; `cli/run.py inputs scan` guesses it), `use` (`embed` = appears in the course,
+`reference` = source material only, `ignore`), `about` (one sentence: what it is and what
+it is for), `duration_sec` (required for embedded video/audio), optional `placement`
+(`c01/l02`) and `url` (already uploaded to J-Box/Aparat). Every file in `inputs/` must be
+listed (SPEC-026), even the brief (`use: reference`).
 
 ## accuracy_safety
 `sources` (for factual claims), `sensitive_topic_rules`, `age_appropriateness`.
@@ -101,3 +113,8 @@ List of rule ids to silence for this course. Every entry needs a line in
 | SPEC-021 | error | lessons_per_chapter length ≠ chapters |
 | SPEC-022 | error | microlearning off (R3) |
 | SPEC-023 | error | range is not `[min, max]` with min ≤ max |
+| SPEC-024 | error | inputs entry malformed (file/kind/use/about; duration_sec for embedded video/audio) |
+| SPEC-025 | error | inputs file does not exist and has no url |
+| SPEC-026 | warning | a file in inputs/ is not listed in `inputs` |
+| SPEC-027 | warning | `media.existing_videos` used; move to `inputs` |
+| SPEC-028 | warning | embedded video longer than 180 s (R5) |

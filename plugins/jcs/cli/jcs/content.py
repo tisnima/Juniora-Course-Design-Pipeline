@@ -9,7 +9,7 @@ Step files start with YAML front matter:
 
     ---
     id: s1-02
-    title: "عنوان گام"
+    title: "عنوان زیربخش"
     ---
     Markdown body … the component token, if any, is the last line:
 
@@ -159,7 +159,7 @@ STEP_STUB = """---
 id: {id}
 title: "{title}"
 ---
-{heading}TODO: متن این گام ({teaches}).
+{heading}TODO: متن این زیربخش ({teaches}).
 {token}"""
 
 COMPONENT_STUBS = {
@@ -196,7 +196,7 @@ def scaffold_lesson(ws: Path, bp: dict, chapter: str, lesson: str, overwrite: bo
 
     meta = {"id": lesson, "title": le.get("title"), "kind": le.get("kind", "lesson"),
             "icon": {"lesson": "b-book", "exercise": "b-command", "project": "b-project"}.get(le.get("kind"), "b-book"),
-            "has_editor": False, "goal": le.get("goal"), "tomorrow_hook": le.get("tomorrow_hook"),
+            "has_editor": False, "goal": le.get("goal"), "next_hook": le.get("next_hook") or le.get("tomorrow_hook"),
             "sections": [{"id": s.get("id"), "title": s.get("title")} for s in le.get("sections", [])]}
     put(d / "lesson.yaml", yaml.safe_dump(meta, allow_unicode=True, sort_keys=False))
     first = True

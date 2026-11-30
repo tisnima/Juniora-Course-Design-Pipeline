@@ -31,6 +31,7 @@ def test_good_spec_is_clean():
 BAD = [
     ("meta.owner", DELETE, "SPEC-001", "error"),
     ("meta.role", "hero", "SPEC-002", "error"),
+    ("structure.pilot", "درس اول", "SPEC-002", "error"),     # must be a list
     ("meta.slug", "Test Starter", "SPEC-003", "error"),
     ("meta.track_slug", "no-such-track", "SPEC-004", "error"),
     ("outcomes.abilities", [{"id": "O1", "text": "می‌تونه print بنویسه", "evidence": ["mcq"]}], "SPEC-005", "error"),
@@ -52,7 +53,14 @@ BAD = [
     ("structure.lessons_per_chapter", [3, 3], "SPEC-021", "error"),
     ("structure.microlearning", False, "SPEC-022", "error"),
     ("pedagogy.assessment_policy.mcq_per_lesson", [3, 1], "SPEC-023", "error"),
+    ("inputs", [{"file": "inputs/a.mp4", "kind": "video", "use": "embed", "about": "معرفی"}],
+     "SPEC-024", "error"),                                   # embedded video without duration
+    ("media.existing_videos", [{"url": "https://aparat.com/v/x"}], "SPEC-027", "warning"),
+    ("inputs", [{"file": "inputs/a.mp4", "kind": "video", "use": "embed", "about": "معرفی",
+                 "duration_sec": 300}], "SPEC-028", "warning"),
 ]
+# rules that need the workspace folder (tested in test_inputs.py)
+WS_RULES = {"SPEC-025", "SPEC-026"}
 
 
 def _apply(spec, path, value):
@@ -75,7 +83,7 @@ def test_each_rule_fires(path, value, rule, severity):
 
 
 def test_every_rule_has_a_bad_fixture():
-    assert {b[2] for b in BAD} == set(RULES)
+    assert {b[2] for b in BAD} | WS_RULES == set(RULES)
 
 
 def test_lint_ignore_suppresses_rule():
@@ -124,3 +132,10 @@ def test_lint_file_reports_bad_yaml(tmp_path):
     p = tmp_path / "spec.yaml"
     p.write_text("meta: [unclosed", encoding="utf-8")
     assert spec_lint.lint_file(p)[0].rule == "SPEC-002"
+
+
+def test_pilot_choice_is_valid_and_rendered():
+    spec = good()
+    spec["structure"]["pilot"] = ["درس اول", "c02/l01"]
+    assert check(spec, CATALOG, CHARACTERS) == []
+    assert "درس‌های pilot (گیت ۲): درس اول، c02/l01" in spec_lint.render_markdown(spec, [])

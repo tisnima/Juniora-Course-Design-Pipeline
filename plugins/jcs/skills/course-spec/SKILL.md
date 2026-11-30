@@ -48,8 +48,8 @@ The spec is the single source of truth for a course. Everything downstream
 
 ## From a written brief (new-from-brief)
 
-The human wrote free text (any shape; `templates/brief.md` is the suggested one). It is
-saved verbatim as `<workspace>/brief.md` and never edited.
+The human wrote free text (any shape; `templates/brief.md` is the suggested one). It lives
+verbatim in `<workspace>/inputs/` (usually `inputs/brief.md`) and is never edited.
 
 1. **The brief wins.** Every statement in it becomes the matching spec field, keeping the
    human's wording in Persian values. Do not «improve» a choice the brief made, even if a
@@ -64,6 +64,33 @@ saved verbatim as `<workspace>/brief.md` and never edited.
    into the closest free-text field, or else into decisions.md as
    `- YYYY-MM-DD spec: (brief note) …` so later agents read it. Nothing is dropped.
 5. A brief that contradicts itself, or that sets no topic, is a blocking question.
+
+## The inputs folder
+
+Everything the human hands over is in `<workspace>/inputs/` (guide for humans:
+`templates/course-inputs/README.md`). `CLI inputs scan --path <ws>` lists each file with its
+kind, size and (with ffprobe) duration. Spec `inputs` must list **every** file (SPEC-026):
+
+| kind | what you can do | `about` comes from |
+|---|---|---|
+| image, document (PDF), text, code, data | open and read it yourself | your own reading + the brief |
+| video, audio, archive | you cannot see or hear it | the brief's «فایل‌هایی که گذاشتم» line; if there is none, write «(محتوا نامعلوم)» and put it in the gate-0 questions |
+
+- `use`: `embed` only if the brief says it should appear in the course, or it obviously
+  is course media (an intro video, a screenshot of the tool the course teaches); source
+  books, notes and style examples are `reference`; the brief itself is `reference`.
+  When unsure, choose `reference` and log it: embedding later is cheap, wrong media is not.
+- `duration_sec` for embedded video/audio (from the scan). A video over 180 s is a warning
+  (SPEC-028): suggest cutting it in decisions.md, never edit the file.
+- `placement` only if the human gave one; the blueprint decides otherwise.
+- `url` if the brief says it is already on J-Box/Aparat.
+- Word/PowerPoint you cannot open: `reference`, and ask for a PDF at gate 0 if it matters.
+
+## Pilot lessons
+
+`structure.pilot` records the lessons the human wants built first and reviewed at gate 2,
+in their words («درس اول»، «درس پروژه‌ی فصل ۲») or as keys (`c01/l03`). Fill it only from
+the brief or the human; otherwise leave `[]` and the course-architect chooses.
 
 ## Revise mode (change-spec)
 

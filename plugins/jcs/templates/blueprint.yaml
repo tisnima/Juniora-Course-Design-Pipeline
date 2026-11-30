@@ -17,6 +17,7 @@ narrative:
   arc: TODO
   learner_role: TODO
   final_project: TODO
+pilot: [c01/l01]          # درس(هایی) که اول ساخته و در گیت ۲ بررسی می‌شن (۱ تا ۳)
 concepts:                 # به ترتیب آموزش
   - {id: concept-1, fa: TODO}
 chapters:
@@ -28,7 +29,7 @@ chapters:
         kind: lesson
         minutes: 12
         goal: "تو این درس می‌سازی: TODO"
-        tomorrow_hook: "فردا TODO"
+        next_hook: "درس بعد TODO"   # پیش‌نمایش درس بعد؛ دوره خودخوانه‌ست، پس «فردا» نه
         sections:
           - id: s1
             title: TODO
