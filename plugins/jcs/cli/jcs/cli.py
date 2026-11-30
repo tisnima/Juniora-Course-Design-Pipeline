@@ -74,6 +74,49 @@ def cmd_blueprint(args) -> int:
     return 1 if any(f.severity == "error" for f in findings) else 0
 
 
+def _ws(args):
+    from .workspace import find_or_die
+    return find_or_die(Path(args.path))
+
+
+def _report(findings, label, as_json):
+    from .spec_lint import format_report
+    if as_json:
+        _print([f.as_dict() for f in findings], True)
+    else:
+        print(format_report(findings, Path(label)))
+    return 1 if any(f.severity == "error" for f in findings) else 0
+
+
+def cmd_scaffold(args) -> int:
+    import yaml
+    from .content import scaffold_lesson
+    ws = _ws(args)
+    bp = yaml.safe_load((ws / "blueprint.yaml").read_text(encoding="utf-8"))
+    chapter, lesson = args.lesson.split("/")
+    written = scaffold_lesson(ws, bp, chapter, lesson, overwrite=args.overwrite)
+    print(f"{len(written)} file(s) written under content/{args.lesson}" + ("" if written else " (all existed)"))
+    return 0
+
+
+def cmd_lint(args) -> int:
+    from .lint import lint_workspace
+    ws = _ws(args)
+    return _report(lint_workspace(ws, args.lesson, set(args.ignore or [])), args.lesson or "content", args.json)
+
+
+def cmd_test(args) -> int:
+    from .testrun import test_workspace
+    ws = _ws(args)
+    return _report(test_workspace(ws, args.lesson), args.lesson or "content", args.json)
+
+
+def cmd_report(args) -> int:
+    from .report import pilot_report
+    print(f"wrote {pilot_report(_ws(args), args.lesson)}")
+    return 0
+
+
 def cmd_spec_render(args) -> int:
     from .spec_lint import render_file
     print(f"wrote {render_file(Path(args.spec))}")
@@ -143,6 +186,31 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--spec", help="defaults to spec.yaml next to the blueprint")
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_blueprint)
+
+    s = sub.add_parser("scaffold", help="create lesson files from the blueprint (stubs with TODO)")
+    s.add_argument("lesson", help="c01/l01")
+    s.add_argument("--overwrite", action="store_true")
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_scaffold)
+
+    s = sub.add_parser("lint", help="check written lessons (LS/LL/LC rules)")
+    s.add_argument("--lesson", help="only this lesson, e.g. c01/l01")
+    s.add_argument("--ignore", nargs="*")
+    s.add_argument("--json", action="store_true")
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_lint)
+
+    s = sub.add_parser("test", help="run code, code-completion, judges, web previews (T rules)")
+    s.add_argument("--lesson", help="only this lesson, e.g. c01/l01")
+    s.add_argument("--json", action="store_true")
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_test)
+
+    s = sub.add_parser("report", help="gate reports")
+    s.add_argument("kind", choices=["pilot"])
+    s.add_argument("lesson", help="c01/l01")
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_report)
 
     s = sub.add_parser("spec", help="spec tools")
     ssub = s.add_subparsers(dest="spec_cmd", required=True)

@@ -1,0 +1,27 @@
+type: completion
+slug: t-c1
+outcome: O1
+assesses:
+- print
+title: چند خط؟
+content: این کد ____ خط چاپ می‌کنه.
+answers:
+- regex: ^\s*(۲|2|دو)\s*(تا)?\s*$
+  positive:
+  - '2'
+  - ۲
+  - دو
+  - ' 2'
+  - '2 '
+  - '۲ '
+  - دو تا
+  - 2تا
+  - ۲ تا
+  - ' دو '
+  negative:
+  - '3'
+  - ۱
+  - سه
+description: هر print یه خط چاپ می‌کنه.
+correct_answer_text: آره، ۲ خط.
+wrong_answer_text: تعداد print ها رو بشمار.

@@ -10,7 +10,7 @@
 پلن کامل در فایل `docs/plan.md` است.
 پیشرفت کار و کارهای باز: `docs/CHECKLIST.fa.md`.
 
-## وضعیت (نسخه‌ی 0.3.0، milestone M2 + گیت spec)
+## وضعیت (نسخه‌ی 0.4.0، M3a)
 | بخش | وضعیت |
 |---|---|
 | اسکلت پلاگین و marketplace | ✅ |
@@ -19,7 +19,8 @@
 | skillها: `juniora-mcp-guide`، `juniora-product`، `course-spec`، `comp-multi-choice`، `comp-code-exercise-judge` | ✅ |
 | knowledge: فهرست نقص‌های MCP، کاتالوگ ۲۱ مسیر و ۱۸۶ دوره، ۱۹ resource، کاراکترها، توکن‌های J-Kit | ✅ |
 | M2: `/jcs:new`، `/jcs:continue`، `/jcs:status`، `/jcs:approve`؛ ایجنت‌های `spec-author` و `course-architect`؛ skillهای `jcs-pipeline`، `course-design`، `retention-playbook`؛ `blueprint lint/render` (BP-001…020) و `status` | ✅ |
-| pilot و تولید درس‌ها (M3)، QA و انتشار (M4)، اصلاح دوره و analytics (M5) | بعدی |
+| M3a: `scaffold`، `lint`، `test`، `report pilot`؛ skillهای نوشتن درس، نگارش فارسی، درستی علمی، CC و کامپوننت‌های دیگه؛ ایجنت‌های `lesson-writer` و `component-builder`؛ گیت ۲ | ✅ |
+| M3b (وب‌پریوی، چت‌بات، رسانه، دیزاین‌سیستم)، QA و انتشار (M4)، اصلاح دوره و analytics (M5) | بعدی |
 
 ## نصب (برای هر دو نفر)
 ```text

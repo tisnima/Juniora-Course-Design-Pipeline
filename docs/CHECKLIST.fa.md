@@ -2,7 +2,7 @@
 
 پلن کامل: `docs/plan.md`. هر وقت یه مرحله تموم شد، این فایل همراه همون commit به‌روز می‌شه.
 
-**الان کجاییم (۲۰۲۶-۱۱-۳۰):** M1 و M2 تموم و commit شدن، به‌علاوه‌ی گیت ۰ برای spec (نسخه‌ی 0.3.0، ۱۱۶ تست). پلاگین نصب شده. اولین اجرای واقعی (`vibe-coding`) در حال ساخت blueprint است. بعد از بررسی گیت ۱ اون دوره، M3 شروع می‌شه.
+**الان کجاییم (۲۰۲۶-۱۱-۳۰):** M1، M2، گیت ۰ و M3a تموم و commit شدن (نسخه‌ی 0.4.0،  تست). بعدی: M3b (وب‌پریوی، چت‌بات، رسانه، دیزاین‌سیستم). پلاگین نصب شده. اولین اجرای واقعی (`vibe-coding`) در حال ساخت blueprint است. بعد از بررسی گیت ۱ اون دوره، M3 شروع می‌شه.
 
 ## M1: پایه ✅ (commit `6796281`)
 - [x] ریپوی git، اسکلت پلاگین `jcs` و marketplace `juniora`
@@ -29,17 +29,21 @@
 - [ ] بررسی گیت ۱ با هم: کیفیت دوره + ضعف‌های ایجنت‌ها
 - [ ] اصلاح پلاگین بر اساس یافته‌ها (قبل از M3)
 
-## M3: تولید درس‌ها ⬜
-- [ ] skill `lesson-writing` (ساختار subsection، قالب درس، قلاب‌ها)
-- [ ] skill `persian-style` (+ اسکریپت‌های `juniora-skill` با رفع باگ‌ها)
-- [ ] skill `scientific-accuracy`
-- [ ] skillهای کامپوننت: `comp-code-completion`، `comp-web-preview`، `comp-chatbot`، `comp-other`
+## M3: تولید درس‌ها (M3a ✅، M3b ⬜)
+- [x] فرمت فایل‌های درس و `scaffold` از روی blueprint
+- [x] skill `lesson-writing` (ساختار گام، قالب درس، قلاب‌ها)
+- [x] skill `persian-style` (+ مرجع‌های `juniora-skill`؛ قواعدش در lint با رفع false positiveها)
+- [x] skill `scientific-accuracy`
+- [x] skillهای کامپوننت: `comp-code-completion`، `comp-other`
+- [ ] skillهای کامپوننت: `comp-web-preview`، `comp-chatbot`
 - [ ] skill `media` (SVG، brief تصویر و ویدیو، فشرده‌سازی)
 - [ ] skill `juniora-design-system` + ساخت `tokens.css` از `tokens.json`
-- [ ] ایجنت‌ها: `lesson-writer`، `component-builder`، `media-designer`
-- [ ] `jcs lint` (ساختار، توکن‌ها، زبان، MCQ، CC، completion)
-- [ ] `jcs test` (اجرای کدها، جابه‌جایی blankهای CC، regex، جاج، اندازه‌گیری وب‌پریوی در ۳ اندازه)
-- [ ] گیت ۲: درس pilot
+- [x] ایجنت‌ها: `lesson-writer`، `component-builder`
+- [ ] ایجنت `media-designer`
+- [x] `jcs lint` (LS ساختار و توکن، LL فارسی، LC کامپوننت‌ها)
+- [x] `jcs test` (اجرای کدها، CC، جاج، بررسی ایستای وب‌پریوی)
+- [ ] اندازه‌گیری وب‌پریوی در ۳ اندازه با Playwright
+- [x] گیت ۲: `report pilot` → reports/qa-pilot.md
 
 ## M4: QA و انتشار ⬜
 - [ ] ایجنت‌های منتقد: pedagogy، language، accuracy، engagement

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 (2026-11-30), M3a lesson production
+- Lesson format: lesson.yaml, one Markdown file per step (front matter), components/<slug>.yaml.
+- `scaffold <c01/l01>`: lesson skeleton from the blueprint (never overwrites).
+- `lint` (LS-001…012 structure/tokens, LL-001…011 Persian, LC-001…008 components).
+- `test` (T-001 code blocks run, T-002/T-003 code-completion solution + no second arrangement
+  + every trap matters, T-004 judge two-test rule, T-005 web preview static checks).
+- `report pilot <lesson>`: gate-2 page with QA, risky steps and the rendered lesson.
+- Skills: lesson-writing, persian-style (+ references from juniora-skill), scientific-accuracy,
+  comp-code-completion, comp-other. Agents: lesson-writer, component-builder.
+- Pipeline: pilot (gate 2) and parallel production stages. Tests: .
+
 ## 0.3.0 (2026-11-30), gate 0
 - New human gate 0 `spec` (user decision): the pipeline stops after the spec and waits for
   `/jcs:approve spec` before building the blueprint. Gates 1-3 keep their numbers.

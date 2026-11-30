@@ -1,0 +1,17 @@
+type: multi_choice
+slug: t-q1
+outcome: O1
+assesses:
+- print
+title: کدوم خط کلمه‌ی سلام رو چاپ می‌کنه؟
+choices:
+- print(سلام)
+- print("سلام")
+- '"سلام"print'
+correct:
+- 1
+is_multi: false
+force_ltr_choices: true
+description: متن باید بین گیومه باشه تا پایتون بفهمه متنه.
+correct_answer_text: آفرین!
+wrong_answer_text: به گیومه‌ها دقت کن؛ متن باید بینشون باشه.

@@ -1,0 +1,8 @@
+id: l01
+title: ربات سلام می‌کنه
+kind: lesson
+icon: b-book
+has_editor: false
+sections:
+- id: s1
+  title: سلام

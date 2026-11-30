@@ -94,3 +94,25 @@ def test_spec_lint_rules_documented():
     doc = (PLUGIN / "skills" / "course-spec" / "references" / "fields.md").read_text(encoding="utf-8")
     for rule in RULES:
         assert f"| {rule} |" in doc, rule
+
+
+def test_component_examples_in_skills_pass_lint(tmp_path):
+    """The YAML examples a skill teaches must themselves be lint-clean (no rotting docs)."""
+    from jcs.lint import _Ctx, check_component
+    checked = 0
+    for name in ("comp-multi-choice", "comp-code-completion", "comp-other"):
+        _, body = frontmatter(PLUGIN / "skills" / name / "SKILL.md")
+        for block in re.findall(r"```yaml\n(.*?)```", body, re.S):
+            data = yaml.safe_load(block)
+            if not isinstance(data, dict) or data.get("type") not in ("multi_choice", "code_completion",
+                                                                       "completion", "interactive"):
+                continue
+            if any("…" in str(v) for v in data.values()):  # abbreviated example
+                continue
+            data["_path"] = tmp_path / f"{data['slug']}.yaml"
+            ctx = _Ctx(set())
+            check_component(ctx, tmp_path, data["slug"], data)
+            errors = [f for f in ctx.findings if f.severity == "error"]
+            assert not errors, (name, [f.as_dict() for f in errors])
+            checked += 1
+    assert checked >= 3

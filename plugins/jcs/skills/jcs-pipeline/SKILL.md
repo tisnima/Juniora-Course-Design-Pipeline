@@ -44,7 +44,9 @@ the `mcp__juniora-content-mcp__*` tools (OAuth); skill `juniora-mcp-guide` has t
 | spec | subagent `spec-author` | `CLI spec lint spec.yaml` exits 0 and `CLI spec render spec.yaml` wrote spec.md → **gate 0** |
 | product-fit | subagent `course-architect` | `blueprint.yaml` has a complete `fit` block |
 | blueprint | subagent `course-architect` | `CLI blueprint lint` exits 0 and `CLI blueprint render` wrote blueprint.md → **gate 1** |
-| pilot … retro | M3-M5 | not available yet: tell the user which milestone adds it |
+| pilot | subagents `lesson-writer` then `component-builder` for the FIRST lesson only | `CLI lint --lesson c01/l01` and `CLI test --lesson c01/l01` have no errors and `CLI report pilot c01/l01` wrote reports/qa-pilot.md → **gate 2** |
+| production | one `lesson-writer` + one `component-builder` per remaining lesson, in parallel (background) | every lesson lint/test clean |
+| review … retro | M4-M5 | not available yet: tell the user which milestone adds it |
 
 Run each stage, verify its "done when" yourself (run the command; do not trust a
 subagent's claim), then `set-stage` to the next one. Spawn `spec-author` and
@@ -54,7 +56,8 @@ then show the remaining findings to the human at the gate).
 
 ## Presenting a gate
 Keep it short; the human reads only this:
-1. What to review: the file path (`spec.md` at gate 0, `blueprint.md` at gate 1).
+1. What to review: the file path (`spec.md` at gate 0, `blueprint.md` at gate 1,
+   `reports/qa-pilot.md` at gate 2: it contains the whole pilot lesson, rendered).
 2. Numbers: gate 0: outcomes, chapters × lessons, steps target, component caps;
    gate 1: steps total vs target, lessons, components per type. Plus lint errors/warnings.
 3. Decisions you took alone (from decisions.md) that the human may want to change.
@@ -63,6 +66,16 @@ Keep it short; the human reads only this:
    replies with changes, apply them (spec-author or course-architect), lint, re-render,
    and present the same gate again.
 Then stop and wait.
+
+## Pilot and production
+- Pilot: `CLI scaffold c01/l01`, then `lesson-writer` (text), then `component-builder`
+  (components), then lint/test yourself, then `CLI report pilot c01/l01`. At gate 2, the
+  human's notes on voice, length or question style become course rules in decisions.md;
+  every later writer reads them.
+- Production: after gate 2, `CLI scaffold` each remaining lesson, then spawn writers in
+  parallel (one per lesson, background), then component-builders. Lessons are separate
+  folders, so parallel writers never touch the same file. Verify each lesson with lint and
+  test before marking production done.
 
 ## Resuming
 `/jcs:continue` reads the state and runs the next unfinished stage. If the stage is a

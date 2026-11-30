@@ -1,0 +1,50 @@
+blueprint_version: 1
+course:
+  slug: t
+  title: t
+  track_slug: code-up
+concepts:
+- id: print
+  fa: print
+chapters:
+- id: c01
+  title: t
+  lessons:
+  - id: l01
+    title: ربات سلام می‌کنه
+    kind: lesson
+    minutes: 12
+    goal: g
+    sections:
+    - id: s1
+      title: سلام
+      opener: action
+      steps:
+      - id: s1-01
+        title: اولین خط
+        teaches:
+        - print
+      - id: s1-02
+        title: کدوم درسته
+        component:
+          type: multi_choice
+          slug: t-q1
+          assesses:
+          - print
+          outcome: O1
+      - id: s1-03
+        title: کد رو کامل کن
+        component:
+          type: code_completion
+          slug: t-cc1
+          assesses:
+          - print
+          outcome: O1
+      - id: s1-04
+        title: عدد رو بنویس
+        component:
+          type: completion
+          slug: t-c1
+          assesses:
+          - print
+          outcome: O1

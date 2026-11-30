@@ -1,0 +1,18 @@
+type: code_completion
+slug: t-cc1
+outcome: O1
+assesses:
+- print
+cc_type: python
+codes:
+  main.py: '[[print]]("سلام!")'
+extra_buttons:
+- show
+show_preview: true
+expected_output: 'سلام!
+
+  '
+correct_answer_text: درسته!
+wrong_answer_text: دستور چاپ در پایتون print هست، نه show.
+common_mistakes:
+- show
