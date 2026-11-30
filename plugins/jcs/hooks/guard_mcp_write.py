@@ -196,7 +196,7 @@ def evaluate(event: dict) -> list[str]:
 
 def main() -> int:
     try:
-        event = json.loads(sys.stdin.read() or "{}")
+        event = json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace") or "{}")
     except json.JSONDecodeError:
         return 0  # never break the session on malformed hook input
     errors = evaluate(event)

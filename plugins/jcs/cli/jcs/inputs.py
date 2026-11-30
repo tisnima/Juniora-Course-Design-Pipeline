@@ -55,7 +55,8 @@ def _duration(path: Path) -> int | None:
     """Seconds, via ffprobe when it is installed; otherwise None."""
     try:
         r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                            "-of", "json", str(path)], capture_output=True, text=True, timeout=20)
+                            "-of", "json", str(path)], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=20)
         return round(float(json.loads(r.stdout)["format"]["duration"]))
     except Exception:
         return None

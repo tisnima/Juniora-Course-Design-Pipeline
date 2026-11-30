@@ -264,3 +264,12 @@ def test_academy_checks_leave_good_forms_alone():
     found = {r for r, _, _ in check("مسوول اطاق خانه‌ی ما خانه ای خانهها")}
     assert found == {"LL-012", "LL-013", "LL-014", "LL-015"}
     assert "«برنامهٔ»" in check(f"برنامه‌ی ربات")[0][2]
+
+
+def test_code_runs_in_utf8_mode_whatever_the_windows_code_page():
+    """CI's Windows runner uses cp1252: without -X utf8 a child's print("سلام") raises
+    UnicodeEncodeError (-I ignores PYTHONIOENCODING). This must hold on any machine."""
+    from jcs.testrun import run_python
+    ok, out, err = run_python('import sys; print(sys.flags.utf8_mode); print(input())', stdin="نیما\n")
+    assert ok, err
+    assert out.split() == ["1", "نیما"]

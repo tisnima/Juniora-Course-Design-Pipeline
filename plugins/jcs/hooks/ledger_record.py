@@ -84,11 +84,13 @@ def record(event: dict) -> dict | None:
 
 def main() -> int:
     try:
-        record(json.loads(sys.stdin.read() or "{}"))
+        record(json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace") or "{}"))
     except Exception as e:  # noqa: BLE001 - a logging hook must never break the session
         sys.stderr.write(f"jcs ledger hook: {e}\n")
     return 0
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main())

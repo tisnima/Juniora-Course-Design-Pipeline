@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Fix: Windows machines whose code page is not UTF-8 (CI's cp1252, Persian cp1256).
+  `jcs test` ran lesson code with `python -I`, which ignores PYTHONIOENCODING, so any
+  Persian print() failed with UnicodeEncodeError (T-001), cascading into pilot/QA reports.
+  Code and judges now run with `-X utf8`; hooks decode Claude Code's input as UTF-8;
+  ffprobe output is read as UTF-8. CI fails on any implicit text encoding
+  (PYTHONWARNDEFAULTENCODING + error::EncodingWarning). Tests: 268.
 - README.md (install from GitHub, usage, troubleshooting) and CONTRIBUTING.md
   (dev setup, PR workflow, versioning) replace README.fa.md / CONTRIBUTING.fa.md so
   GitHub shows them.

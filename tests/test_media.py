@@ -75,5 +75,5 @@ def test_viewports_match_design_system():
 
 def test_compress_script_runs_help():
     script = PLUGIN / "skills" / "media" / "scripts" / "compress_images.py"
-    r = subprocess.run([sys.executable, str(script), "--help"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(script), "--help"], capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0 and "ffmpeg" in r.stdout

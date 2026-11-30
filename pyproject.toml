@@ -12,3 +12,6 @@ media = ["playwright>=1.40", "edge-tts>=6"]   # optional: wp measure, web-previe
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ""
+# CI sets PYTHONWARNDEFAULTENCODING=1: any text I/O without an explicit encoding fails the run,
+# because it breaks on Windows machines whose code page is not UTF-8 (cp1252, cp1256).
+filterwarnings = ["error::EncodingWarning"]

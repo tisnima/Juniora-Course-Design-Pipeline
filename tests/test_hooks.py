@@ -149,7 +149,7 @@ def test_guard_process_exit_code_2(outside):
 
 def test_guard_process_garbage_input_passes():
     r = subprocess.run([sys.executable, str(PLUGIN / "hooks" / "guard_mcp_write.py")],
-                       input="not json", capture_output=True, text=True)
+                       input="not json", capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0
 
 
@@ -188,3 +188,13 @@ def test_hook_command_through_launcher_keeps_exit_code(outside):
     r = subprocess.run(["sh", "-c", cmd], input=json.dumps(ev(MCQ, {"slug": "q", "data": mcq_data([0])}, outside)),
                        capture_output=True, text=True, encoding="utf-8", env=env)
     assert r.returncode == 2, r.stderr
+
+
+def test_guard_reads_raw_utf8_persian_input(outside):
+    """Claude Code sends UTF-8 JSON (non-ASCII not escaped). The hook must not decode it with the
+    Windows ANSI code page (cp1252/cp1256)."""
+    raw = json.dumps(ev(MCQ, {"slug": "q", "title": "سؤال فارسی", "data": mcq_data([1])}, outside),
+                     ensure_ascii=False).encode("utf-8")
+    r = subprocess.run([sys.executable, str(PLUGIN / "hooks" / "guard_mcp_write.py")],
+                       input=raw, capture_output=True)
+    assert r.returncode == 2 and b"G1" in r.stderr

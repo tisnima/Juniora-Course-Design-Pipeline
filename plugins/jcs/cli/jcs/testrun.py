@@ -37,7 +37,7 @@ MAX_PERMUTATIONS = 400
 def run_python(src: str, stdin: str = "") -> tuple[bool, str, str]:
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     try:
-        p = subprocess.run([sys.executable, "-I", "-W", "error", "-c", src], input=stdin,
+        p = subprocess.run([sys.executable, "-I", "-X", "utf8", "-W", "error", "-c", src], input=stdin,
                            capture_output=True, text=True, encoding="utf-8", timeout=TIMEOUT, env=env)
     except subprocess.TimeoutExpired:
         return False, "", "timeout"
@@ -128,8 +128,9 @@ def test_cc(lessons, findings):
 
 def _run_tests(folder: Path) -> bool:
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
-    p = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "test", "-t", "."],
-                       cwd=folder, capture_output=True, text=True, timeout=120, env=env)
+    p = subprocess.run([sys.executable, "-X", "utf8", "-m", "unittest", "discover", "-s", "test", "-t", "."],
+                       cwd=folder, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       timeout=120, env=env)
     return p.returncode == 0
 
 
