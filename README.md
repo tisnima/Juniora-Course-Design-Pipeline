@@ -36,12 +36,12 @@ claude mcp add --transport http juniora-content-mcp https://juniora.org/mcp/cont
 ### ۲. نصب پلاگین
 داخل Claude Code:
 ```text
-/plugin marketplace add tisnima/Juniora-Course-Design-Plugin
+/plugin marketplace add tisnima/Juniora-Course-Design-Pipeline
 /plugin install jcs@juniora
 ```
 یا در ترمینال:
 ```bash
-claude plugin marketplace add tisnima/Juniora-Course-Design-Plugin
+claude plugin marketplace add tisnima/Juniora-Course-Design-Pipeline
 claude plugin install jcs@juniora
 ```
 - اگه ریپو خصوصیه، git روی سیستمت باید به GitHub دسترسی داشته باشه. یه بار `git clone` همین ریپو رو امتحان کن؛ اگه جواب داد، نصب هم کار می‌کنه.

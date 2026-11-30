@@ -5,8 +5,8 @@
 
 ## راه‌اندازی محیط توسعه (یک بار)
 ```bash
-git clone https://github.com/tisnima/Juniora-Course-Design-Plugin.git
-cd Juniora-Course-Design-Plugin
+git clone https://github.com/tisnima/Juniora-Course-Design-Pipeline.git
+cd Juniora-Course-Design-Pipeline
 python -m venv .venv
 .venv/Scripts/pip install -e ".[dev]"      # ویندوز
 # .venv/bin/pip install -e ".[dev]"        # مک و لینوکس
