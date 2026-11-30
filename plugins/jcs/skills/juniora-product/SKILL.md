@@ -41,7 +41,7 @@ the only place to try writes. 13 `code-up-micro`: earlier micro version of Pytho
 `knowledge/catalog.snapshot.json` (refresh: `cli/run.py catalog refresh`).
 
 Before proposing a new course, search the catalog for overlap (same track,
-same level, similar title) and name the course it leads to (its conversion target).
+same level, similar title). Name a course it leads to only if the human asked for one.
 
 ## Characters and narrator
 `knowledge/characters.yaml` maps every track to its character, its Figma name and

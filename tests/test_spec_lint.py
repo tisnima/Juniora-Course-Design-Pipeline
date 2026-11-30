@@ -49,7 +49,7 @@ BAD = [
     ("meta.deadline", "1405/09/10", "SPEC-017", "error"),
     ("audience.age_min", 20, "SPEC-018", "error"),
     ("components.max.multi_choice", 0, "SPEC-019", "error"),
-    ("narrative_engagement.conversion.target_course_slug", "", "SPEC-020", "warning"),
+    ("narrative_engagement.conversion.target_course_slug", "no-such-course", "SPEC-020", "warning"),
     ("structure.lessons_per_chapter", [3, 3], "SPEC-021", "error"),
     ("structure.microlearning", False, "SPEC-022", "error"),
     ("pedagogy.assessment_policy.mcq_per_lesson", [3, 1], "SPEC-023", "error"),
@@ -139,3 +139,11 @@ def test_pilot_choice_is_valid_and_rendered():
     spec["structure"]["pilot"] = ["درس اول", "c02/l01"]
     assert check(spec, CATALOG, CHARACTERS) == []
     assert "درس‌های pilot (گیت ۲): درس اول، c02/l01" in spec_lint.render_markdown(spec, [])
+
+
+def test_no_next_course_is_clean_even_for_a_starter():
+    spec = good()
+    assert spec["meta"]["role"] == "starter"
+    spec["narrative_engagement"]["conversion"] = {"target_course_slug": "", "cta": ""}
+    assert check(spec, CATALOG, CHARACTERS) == []
+    assert "دوره‌ی بعدی: پیشنهاد نمی‌شه" in spec_lint.render_markdown(spec, [])

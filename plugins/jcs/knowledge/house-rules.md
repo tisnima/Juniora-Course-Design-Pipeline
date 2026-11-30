@@ -20,3 +20,5 @@ machine, turn it into a lint/guard rule and note the rule id here.
 - 2026-11-30 [user] Courses are self-paced (the learner can open the next lesson right away):
   the lesson-closing hook is a **next-lesson hook** (`next_hook`, «قلاب درس بعد»), never «فردا».
 - 2026-11-30 [user] Show a course as its track + title (`وب‌آپ · سطح ۱ (web-1)`), not a bare slug.
+- 2026-11-30 [user] By default a course recommends **no next course**: spec `conversion` and
+  blueprint `leads_to` stay empty unless the human asks for one (then it must be a real course).

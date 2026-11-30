@@ -10,7 +10,7 @@ fit:
   position: TODO          # جایگاه در مسیر
   overlaps: []            # [{course_slug: ..., note: ...}]
   prerequisites: []
-  leads_to: TODO          # دوره‌ی پولی بعدی (برای استارتر الزامی)
+  leads_to: ""            # اختیاری: فقط اگه اسپک دوره‌ی بعدی خواسته باشه
   nudges:                 # پیشنهاد پیام روز ۱ تا ۳ (R16)
     - {day: 1, channel: bale, text: TODO}
 narrative:

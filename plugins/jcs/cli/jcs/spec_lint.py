@@ -37,7 +37,7 @@ RULES = {
     "SPEC-017": "date format",
     "SPEC-018": "audience age range",
     "SPEC-019": "outcome evidence uses a disallowed component",
-    "SPEC-020": "starter needs a conversion target (R21)",
+    "SPEC-020": "next course (conversion target) is not in the catalog",
     "SPEC-021": "structure lists do not match chapter count",
     "SPEC-022": "microlearning must be on (R3)",
     "SPEC-023": "range must be [min, max] with min <= max",
@@ -291,10 +291,12 @@ def check(spec: dict, catalog: dict | None = None, characters: dict | None = Non
         elif owner[char] not in (None, track):
             ctx.add("SPEC-015", "warning", "narrative_engagement.character",
                     f"{char!r} belongs to track {owner[char]!r}, not {track!r}")
+    # optional (house rule 2026-11-30): only checked when the human asked for one
     target = ctx.get("narrative_engagement", "conversion", "target_course_slug")
-    if is_starter and not target:
+    known_courses = {c.get("slug") for c in ctx.catalog.get("courses", [])}
+    if target and known_courses and target not in known_courses:
         ctx.add("SPEC-020", "warning", "narrative_engagement.conversion.target_course_slug",
-                "a starter should end in a conversion lesson pointing at the paid course (R21)")
+                f"{target!r} is not a course in the catalog snapshot")
 
     # ---- pedagogy
     _req(ctx, "pedagogy", "difficulty_curve", choices=("gentle", "linear", "steep"))
@@ -452,9 +454,11 @@ def render_markdown(spec: dict, findings: list[Finding], decisions: str = "") ->
               f"- نقش یادگیرنده: {g('narrative_engagement', 'learner_role')}",
               f"- قلاب درس اول: {g('narrative_engagement', 'first_lesson_hook')}",
               f"- کاراکتر: {g('narrative_engagement', 'character')} · راوی: {g('narrative_engagement', 'narrator')}",
-              f"- دوره‌ی بعدی (آخر این دوره پیشنهاد می‌شه): "
-              f"{_course_label(g('narrative_engagement', 'conversion', 'target_course_slug'))} · "
-              f"CTA: {g('narrative_engagement', 'conversion', 'cta') or '-'}", "",
+              "- دوره‌ی بعدی: " + (
+                  f"{_course_label(g('narrative_engagement', 'conversion', 'target_course_slug'))} · "
+                  f"CTA: {g('narrative_engagement', 'conversion', 'cta') or '-'}"
+                  if g('narrative_engagement', 'conversion', 'target_course_slug')
+                  else "پیشنهاد نمی‌شه (پیش‌فرض)"), "",
               "## آموزش", "",
               f"- مفهوم‌های اجباری: {_join(g('pedagogy', 'required_concepts'))}",
               f"- بدفهمی‌ها: {_join(g('pedagogy', 'misconceptions'))}",

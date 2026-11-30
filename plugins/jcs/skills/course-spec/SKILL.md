@@ -25,8 +25,8 @@ The spec is the single source of truth for a course. Everything downstream
 
 1. **Place it.** Read skill `juniora-product`. Pick `track_slug` and `level` from
    `knowledge/catalog.snapshot.json`; list courses in the same track and level and
-   note overlaps. A starter (`level: 0`, `role: starter`) needs a conversion target
-   (the paid level 1 of the same track).
+   note overlaps. Leave `conversion` empty unless the human asked for a next course to
+   be recommended (house rule: by default none is).
 2. **Learner.** Copy the age range from the existing courses of the same track
    (read one course dump); if the track has none, use 9-13 and record it as an
    assumption in `.jcs/decisions.md`. Mobile-first. Write `motivation` as one

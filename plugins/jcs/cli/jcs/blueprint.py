@@ -34,7 +34,7 @@ RULES = {
     "BP-015": "more than one chatbot/interactive in a chapter",
     "BP-016": "final project not split into checkable steps (R13)",
     "BP-017": "concept taught but never assessed",
-    "BP-018": "missing conversion target or nudges (R16, R21)",
+    "BP-018": "missing nudges (R16) or leads_to is not a known course",
     "BP-019": "unknown concept id",
     "BP-020": "structure differs from spec",
     "BP-021": "embedded input file not placed in any step",
@@ -142,8 +142,9 @@ def check(bp: dict, spec: dict | None = None) -> list[Finding]:
         _need(ctx, course, k, "course")
     fit = bp.get("fit") or {}
     _need(ctx, fit, "position", "fit")
-    if is_starter and not fit.get("leads_to"):
-        ctx.add("BP-018", "error", "fit.leads_to", "a starter must lead to a paid course (R21)")
+    leads_to = fit.get("leads_to")              # optional (house rule 2026-11-30)
+    if leads_to and not _known_course(leads_to):
+        ctx.add("BP-018", "error", "fit.leads_to", f"{leads_to!r} is not a course in the catalog snapshot")
     if not _list(fit.get("nudges")):
         ctx.add("BP-018", "warning", "fit.nudges", "propose nudge copy for days 1-3 (R16)")
     for k in ("arc", "learner_role", "final_project"):
@@ -475,6 +476,12 @@ def lint_file(bp_path: Path, spec_path: Path | None) -> list[Finding]:
     return check(bp, spec)
 
 
+def _known_course(slug: str) -> bool:
+    from .snapshots import load_catalog
+    courses = {c.get("slug") for c in load_catalog().get("courses", [])}
+    return not courses or slug in courses
+
+
 def next_hook(lesson: dict):
     """The lesson's closing teaser of the next lesson (`tomorrow_hook` is the old name)."""
     return lesson.get("next_hook") or lesson.get("tomorrow_hook")
@@ -505,7 +512,8 @@ def render_markdown(bp: dict, spec: dict | None, findings: list[Finding]) -> str
     lines = [f"# Blueprint: {course.get('title', '')}", "",
              f"- مسیر: `{course.get('track_slug', '')}` · slug: `{course.get('slug', '')}`",
              f"- جایگاه: {fit.get('position', '')}",
-             f"- دوره‌ی بعدی (آخر این دوره پیشنهاد می‌شه): {_course_label(fit.get('leads_to'))}",
+             "- دوره‌ی بعدی: " + (_course_label(fit.get("leads_to")) if fit.get("leads_to")
+                                   else "پیشنهاد نمی‌شه (پیش‌فرض)"),
              f"- نقش یادگیرنده: {nar.get('learner_role', '')}",
              f"- قوس روایی: {nar.get('arc', '')}",
              f"- پروژه‌ی نهایی: {nar.get('final_project', '')}",

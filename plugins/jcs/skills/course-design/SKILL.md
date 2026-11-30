@@ -4,7 +4,7 @@ description: >
   Design the blueprint of a Juniora course from its spec: chapters, one-session
   lessons, 4-8-step sections, concept order, where each question goes, the
   outcome→assessment traceability matrix, difficulty curve, narrative arc,
-  media plan, conversion lesson and nudges, written as blueprint.yaml and
+  media plan, closing lesson and nudges, written as blueprint.yaml and
   checked by `jcs blueprint lint`. Use at pipeline stages product-fit and
   blueprint, when restructuring a course, or when asked how a course or
   lesson should be organised.
@@ -21,8 +21,8 @@ with zero errors, rendered to `blueprint.md` for gate 1. Format and rule list:
 1. From `knowledge/catalog.snapshot.json`, list courses in the same track; open the
    nearest one (`get-course-relations-tool`, read only) to see what it teaches.
 2. Write `fit.position`, `fit.overlaps` (what is shared and why this course is still
-   needed), `fit.prerequisites`, `fit.leads_to` (the paid next course; required for
-   a starter), and day 1-3 `fit.nudges`.
+   needed), `fit.prerequisites`, and day 1-3 `fit.nudges`. `fit.leads_to` only if spec
+   `conversion.target_course_slug` names a course: by default no course is recommended.
 
 ## 2. Concepts first
 List every concept the outcomes need, as short ids with a Persian name, in the order
@@ -40,8 +40,9 @@ uses. ≤ `targets.new_concepts_per_lesson_max` new concepts per lesson (cogniti
 - Order inside a lesson: hook → worked example → guided practice (CC with few blanks)
   → independent check (MCQ / CC with more blanks) → open problem that leads on (R21).
 - Errors and debugging come after a sure win, as detective work (R14).
-- The last lesson converts: combined mini-project, «چی می‌خوای بسازی؟» interactive,
-  a look at the paid levels, CTA (R21).
+- The last lesson closes the arc: combined mini-project and a «چی می‌خوای بسازی؟»
+  interactive (R21). It points to another course (paid levels, CTA) only when the spec
+  names one; by default it recommends nothing.
 
 ## 4. Sections and steps
 - 4-8 steps per section (R2). Prefer fewer, longer sections; fold assessment into

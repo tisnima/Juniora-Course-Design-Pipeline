@@ -11,7 +11,7 @@ fit:
   position: "where it sits in the track"     # required
   overlaps: [{course_slug, note}]            # from the catalog; empty list if none
   prerequisites: [course_slug]
-  leads_to: code-up-1                        # required for starters (R21)
+  leads_to: ""                               # optional; only if spec conversion names a course
   nudges: [{day: 1, channel: bale|sms|push, text}]   # days 1-3 (R16)
 narrative: {arc, learner_role, final_project}
 pilot: [c01/l01]                             # lessons built first for gate 2 (1-3); default: the first lesson
@@ -68,7 +68,7 @@ chapters:
 | BP-015 | warning | more than one chatbot or interactive per chapter | |
 | BP-016 | warning | project lesson with < 3 checkable steps | R13 |
 | BP-017 | warning | concept taught but never assessed | |
-| BP-018 | error (starter leads_to) / warning (nudges) | conversion and nudges | R16, R21 |
+| BP-018 | error (leads_to not a known course) / warning (no nudges) | next course and nudges | R16 |
 | BP-019 | error | concept id not in `concepts` | |
 | BP-020 | warning | lessons per chapter differ from spec.structure | |
 | BP-021 | warning | a spec input with `use: embed` is not the `media.source` of any step | |

@@ -37,7 +37,7 @@ the course-architect chooses).
 `theme`, `character` (`auto` or an id from `knowledge/characters.yaml` of the same
 track), `narrator` (`hoosha`), `learner_role`, `first_lesson_hook` (something visible
 in the first 2 minutes, R4), `conversion.target_course_slug` + `conversion.cta`
-(required for starters, R21).
+(optional: only when the human wants another course recommended at the end; empty = none).
 
 ## pedagogy
 `required_concepts`, `misconceptions`, `example_domains`, `allowed_exercise_types`,
@@ -109,7 +109,7 @@ List of rule ids to silence for this course. Every entry needs a line in
 | SPEC-017 | error | deadline not YYYY-MM-DD |
 | SPEC-018 | error | age range invalid |
 | SPEC-019 | error | outcome evidence uses a component capped at 0 |
-| SPEC-020 | warning | starter without conversion target (R21) |
+| SPEC-020 | warning | `conversion.target_course_slug` is not a course in the catalog |
 | SPEC-021 | error | lessons_per_chapter length ≠ chapters |
 | SPEC-022 | error | microlearning off (R3) |
 | SPEC-023 | error | range is not `[min, max]` with min ≤ max |

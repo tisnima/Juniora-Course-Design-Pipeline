@@ -56,7 +56,7 @@ narrative_engagement:
   learner_role: "TODO"      # «تو سازنده‌ی … هستی»
   first_lesson_hook: "TODO" # در ۲ دقیقه‌ی اول چه چیزی می‌سازه؟ (R4)
   conversion:
-    target_course_slug: ""  # دوره‌ی پولی مقصد (برای استارتر الزامی، R21)
+    target_course_slug: ""  # اختیاری: فقط اگه بخوای آخر دوره یه دوره‌ی دیگه پیشنهاد بشه. خالی = هیچ
     cta: ""
 
 pedagogy:

@@ -121,7 +121,7 @@ def m017(bp, spec):
 
 
 def m018(bp, spec):
-    del bp["fit"]["leads_to"]
+    bp["fit"]["leads_to"] = "no-such-course"
 
 
 def m019(bp, spec):
@@ -246,3 +246,12 @@ def test_render_uses_platform_words_and_course_label():
     assert "گام" not in md and "فردا" not in md
     assert "زیربخش" in md and "قلاب درس بعد" in md
     assert "وب‌آپ · سطح ۱ (`web-1`)" in md
+
+
+def test_no_next_course_is_fine_and_rendered_as_none():
+    from jcs.blueprint import render_markdown
+    bp, spec = copy.deepcopy(BP), copy.deepcopy(SPEC)
+    del bp["fit"]["leads_to"]
+    spec["narrative_engagement"]["conversion"]["target_course_slug"] = ""
+    assert "BP-018" not in {r for r, _ in rules(bp, spec)}
+    assert "دوره‌ی بعدی: پیشنهاد نمی‌شه" in render_markdown(bp, spec, [])

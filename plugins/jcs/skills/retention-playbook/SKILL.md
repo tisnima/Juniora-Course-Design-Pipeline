@@ -65,7 +65,7 @@ clear link to completion.
 | R18 | No broken code shown on purpose and no judged exercises in a starter (old code-up starter lost 43% and 45% there). | SPEC-012, BP-014 |
 | R19 | Teach every syntax rule before testing it (quotes, hyphen, `print`). Blanks must not be swappable. | BP-007, cc-breaker |
 | R20 | MCQ: one correct answer, no trick edge cases; correct positions balanced across the course. | comp-multi-choice, mcq-breaker |
-| R21 | Narrative arc: the learner is the maker; each lesson ends with an open problem; the last lesson converts (combined project, «چی می‌خوای بسازی؟», paid levels, CTA). | SPEC-020, BP-018 |
+| R21 | Narrative arc: the learner is the maker; each lesson ends with an open problem; the last lesson closes the arc (combined project, «چی می‌خوای بسازی؟»); it recommends another course only when the spec names one (house rule 2026-11-30). | SPEC-020, BP-018 |
 | R22 | Traceability: every question assesses only what was taught earlier in the same lesson or before; theory never repeats the question's exact example. | BP-006, BP-007 |
 | R23 | Components short and mobile-sized; audio only from the main button. | web-preview tests (M3) |
 

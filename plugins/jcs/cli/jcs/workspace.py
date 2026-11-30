@@ -165,7 +165,7 @@ NEXT = {
     "audit": ("agent", "Run QA + Metabase funnel on the exported course; write reports/audit.md."),
     "change-spec": ("agent", "Write the revise block of spec.yaml from the audit."),
     "spec": ("human", "Gate 0: review spec.md, then /jcs:approve spec [note]."),
-    "product-fit": ("agent", "Place the course in its track: overlaps, prerequisites, leads_to (blueprint.fit)."),
+    "product-fit": ("agent", "Place the course in its track: overlaps, prerequisites (blueprint.fit)."),
     "blueprint": ("human", "Gate 1: review blueprint.md, then /jcs:approve blueprint [note]."),
     "pilot": ("human", "Gate 2: review lesson 1 and its QA report, then /jcs:approve pilot [note]."),
     "production": ("agent", "Write every remaining lesson in parallel."),

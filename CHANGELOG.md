@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1 (2026-11-30), no next course by default
+- User decision: a course recommends no next course unless the spec asks for one.
+  Spec `conversion` and blueprint `leads_to` are optional; SPEC-020 / BP-018 now only check
+  that a named course exists. The closing lesson ends the arc without a CTA by default.
+  spec.md / blueprint.md say «دوره‌ی بعدی: پیشنهاد نمی‌شه». House rule added. Tests: 223.
+
 ## 0.6.0 (2026-11-30), inputs folder, pilot choice, platform wording
 - **Inputs folder.** Every course has `inputs/` for anything the human hands over (brief,
   spec, images, video, audio, documents, code, data), with a Persian guide
