@@ -54,8 +54,8 @@ def new_state(mode: str, title: str, course_id: int | None) -> dict:
 def load_state(ws: Path) -> dict:
     state = json.loads(_state_path(ws).read_text(encoding="utf-8"))
     # workspaces created before the spec gate existed (v0.2) get it added, unapproved
-    for g in GATES:
-        state.setdefault("gates", {}).setdefault(g, {"approved": False, "at": None, "note": ""})
+    old = state.get("gates", {})
+    state["gates"] = {g: old.get(g, {"approved": False, "at": None, "note": ""}) for g in GATES}
     return state
 
 
