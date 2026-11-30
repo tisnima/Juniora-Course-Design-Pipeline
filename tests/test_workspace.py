@@ -22,7 +22,15 @@ def test_init_twice_fails(ws):
         init_workspace(ws, git=False)
 
 
+def test_cannot_skip_spec_gate(ws):
+    set_stage(ws, "spec")
+    with pytest.raises(StateError, match="spec"):
+        set_stage(ws, "product-fit")
+
+
 def test_cannot_skip_blueprint_gate(ws):
+    set_stage(ws, "spec")
+    approve_gate(ws, "spec")
     set_stage(ws, "blueprint")
     with pytest.raises(StateError, match="blueprint"):
         set_stage(ws, "production")
@@ -34,6 +42,8 @@ def test_gate_only_at_its_stage(ws):
 
 
 def test_full_gate_walk(ws):
+    set_stage(ws, "spec")
+    approve_gate(ws, "spec")
     set_stage(ws, "blueprint")
     approve_gate(ws, "blueprint", "OK با یک تغییر")
     set_stage(ws, "pilot")
@@ -47,6 +57,17 @@ def test_full_gate_walk(ws):
     assert "OK با یک تغییر" in (ws / ".jcs" / "decisions.md").read_text(encoding="utf-8")
 
 
+def test_old_state_without_spec_gate_is_migrated(ws):
+    import json
+    p = ws / ".jcs" / "state.json"
+    st = json.loads(p.read_text(encoding="utf-8"))
+    del st["gates"]["spec"]
+    st["stage"] = "product-fit"           # a v0.2 course already past spec
+    p.write_text(json.dumps(st), encoding="utf-8")
+    assert load_state(ws)["gates"]["spec"]["approved"] is False
+    set_stage(ws, "blueprint")            # moving forward from past the gate still works
+
+
 def test_revise_mode_has_audit_stages(tmp_path):
     ws = init_workspace(tmp_path / "r", mode="revise", course_id=37, git=False)
     set_stage(ws, "audit")
@@ -57,6 +78,11 @@ def test_revise_mode_has_audit_stages(tmp_path):
 def test_status_says_who_is_waited_on(ws):
     from jcs.workspace import status_text
     assert "AGENT" in status_text(ws)
+    set_stage(ws, "spec")
+    assert "AGENT: Prepare spec.md" in status_text(ws)
+    (ws / "spec.md").write_text("# spec", encoding="utf-8")
+    assert "HUMAN: Gate 0" in status_text(ws)
+    approve_gate(ws, "spec")
     set_stage(ws, "blueprint")
     assert "AGENT: Prepare blueprint.md" in status_text(ws)
     (ws / "blueprint.md").write_text("# bp", encoding="utf-8")

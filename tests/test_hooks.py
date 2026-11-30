@@ -100,7 +100,8 @@ def test_workspace_blocks_before_gate3(ws):
 
 
 def _to_publish(ws):
-    for stage, gate in (("blueprint", "blueprint"), ("pilot", "pilot"), ("sync-plan", "publish")):
+    for stage, gate in (("spec", "spec"), ("blueprint", "blueprint"), ("pilot", "pilot"),
+                        ("sync-plan", "publish")):
         set_stage(ws, stage)
         approve_gate(ws, gate)
 

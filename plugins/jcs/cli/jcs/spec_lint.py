@@ -343,3 +343,83 @@ def format_report(findings: list[Finding], path: Path) -> str:
     for f in sorted(findings, key=lambda f: (f.severity != "error", f.rule, f.path)):
         lines.append(f"  {f.severity:7} {f.rule} {f.path}: {f.message}")
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+def _join(v) -> str:
+    if isinstance(v, list):
+        return "، ".join(str(x) for x in v) or "-"
+    return "-" if v in (None, "") else str(v)
+
+
+def _rng(v) -> str:
+    if isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v):
+        return f"{v[0]} تا {v[1]}"
+    return _join(v)
+
+
+def render_markdown(spec: dict, findings: list[Finding], decisions: str = "") -> str:
+    """Gate 0 view of spec.yaml: one page a human can approve or correct."""
+    g = lambda *k: _Ctx(spec, {}, {}).get(*k)  # noqa: E731
+    lines = [f"# Spec: {g('meta', 'title')}", "",
+             f"- مسیر: `{g('meta', 'track_slug')}` · سطح: {g('meta', 'level')} · نقش: {g('meta', 'role')} · "
+             f"slug: `{g('meta', 'slug')}`",
+             f"- مخاطب: {g('audience', 'age_min')} تا {g('audience', 'age_max')} سال · کانال: "
+             f"{g('audience', 'channel')} · {g('audience', 'device')}",
+             f"- دانش قبلی: {_join(g('audience', 'prior_knowledge'))} · پیش‌نیاز: "
+             f"{_join(g('audience', 'prerequisite_courses'))}",
+             f"- انگیزه: {g('audience', 'motivation')}",
+             f"- مسئول: {g('meta', 'owner')} · ددلاین: {g('meta', 'deadline')}", ""]
+    errors = [f for f in findings if f.severity == "error"]
+    warns = [f for f in findings if f.severity == "warning"]
+    lines += [f"## وضعیت lint: {len(errors)} خطا، {len(warns)} هشدار", ""]
+    lines += [f"- `{f.rule}` {f.severity} `{f.path}`: {f.message}" for f in errors + warns]
+    lines += ["", "## اهداف (بعد از دوره می‌تونه…)", "", "| id | هدف | سنجش با |", "|---|---|---|"]
+    for o in g("outcomes", "abilities") or []:
+        if isinstance(o, dict):
+            lines.append(f"| {o.get('id')} | {o.get('text')} | {_join(o.get('evidence'))} |")
+    lines += ["", f"- پروژه‌ی نهایی: {g('outcomes', 'final_project')}",
+              f"- خارج از دامنه: {_join(g('outcomes', 'out_of_scope'))}", "",
+              "## ساختار و اهداف عددی", "",
+              f"- {g('structure', 'chapters')} فصل، درس در هر فصل: {_join(g('structure', 'lessons_per_chapter'))}، "
+              f"هر درس {g('structure', 'minutes_per_lesson')} دقیقه",
+              f"- کل گام‌ها: {g('targets', 'steps_total')} · گام در هر بخش: {_rng(g('targets', 'subsections_per_section'))} · "
+              f"مفهوم جدید در هر درس ≤ {g('targets', 'new_concepts_per_lesson_max')}",
+              f"- first-try هدف: {_rng(g('targets', 'first_try_target'))} · تحمل: ±{g('targets', 'tolerance')}",
+              f"- پذیرش: first-try CC ≥ {g('acceptance', 'cc_first_try_min')} · اتمام دوره ≥ "
+              f"{g('acceptance', 'completion_rate_target')}", "",
+              "## روایت", "",
+              f"- تم: {g('narrative_engagement', 'theme')}",
+              f"- نقش یادگیرنده: {g('narrative_engagement', 'learner_role')}",
+              f"- قلاب درس اول: {g('narrative_engagement', 'first_lesson_hook')}",
+              f"- کاراکتر: {g('narrative_engagement', 'character')} · راوی: {g('narrative_engagement', 'narrator')}",
+              f"- دوره‌ی مقصد: `{g('narrative_engagement', 'conversion', 'target_course_slug') or '-'}` · "
+              f"CTA: {g('narrative_engagement', 'conversion', 'cta') or '-'}", "",
+              "## آموزش", "",
+              f"- مفهوم‌های اجباری: {_join(g('pedagogy', 'required_concepts'))}",
+              f"- بدفهمی‌ها: {_join(g('pedagogy', 'misconceptions'))}",
+              f"- دامنه‌ی مثال‌ها: {_join(g('pedagogy', 'example_domains'))}",
+              f"- شیب دشواری: {g('pedagogy', 'difficulty_curve')}", "",
+              "## کامپوننت‌ها (سقف در کل دوره)", "", "| نوع | سقف |", "|---|---|"]
+    for k, v in (g("components", "max") or {}).items():
+        lines.append(f"| {k} | {v} |")
+    lines += ["", f"- ادیتور: {g('components', 'editor_language')} · جاج: {g('components', 'judge')}"]
+    if g("meta", "mode") == "revise":
+        lines += ["", "## تغییر (revise)", "",
+                  f"- دوره: {g('revise', 'course_id')} · نوع: {g('revise', 'subtype')}",
+                  f"- محدوده: {_join(g('revise', 'scope'))} · دست‌نخورده: {_join(g('revise', 'frozen'))}",
+                  f"- شواهد: {_join(g('revise', 'evidence'))}",
+                  f"- فرضیه: {g('revise', 'hypothesis')}"]
+    picked = [ln for ln in decisions.splitlines() if re.match(r"^- \d{4}-\d{2}-\d{2} spec:", ln)]
+    lines += ["", "## تصمیم‌هایی که ایجنت خودش گرفت (برای بازبینی)", ""]
+    lines += picked or ["- (هیچ)"]
+    return "\n".join(lines) + "\n"
+
+
+def render_file(spec_path: Path) -> Path:
+    spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
+    decisions_path = spec_path.parent / ".jcs" / "decisions.md"
+    decisions = decisions_path.read_text(encoding="utf-8") if decisions_path.exists() else ""
+    out = spec_path.with_suffix(".md")
+    out.write_text(render_markdown(spec, lint_file(spec_path), decisions), encoding="utf-8")
+    return out

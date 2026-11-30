@@ -4,6 +4,8 @@ Dated decisions from people. They override every skill default. Newest first.
 Format: `- YYYY-MM-DD [source] rule (why)`. When a rule can be checked by a
 machine, turn it into a lint/guard rule and note the rule id here.
 
+- 2026-11-30 [user] Four gates, not three: gate 0 = spec review (spec.md) before any blueprint work.
+
 ## Defaults set when the plan was approved (2026-11-29)
 - 2026-11-29 [plan] Emoji: max 1 per teaching paragraph, only at its end; 0 in assessments. (Latest team decision, Git course; overrides the live style guide's 2-3.)
 - 2026-11-29 [plan] `#` heading only in the first subsection of a lesson, `##` after, as in the live style guide.

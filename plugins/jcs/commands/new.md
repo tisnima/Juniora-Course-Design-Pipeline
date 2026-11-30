@@ -1,5 +1,5 @@
 ---
-description: Start a new Juniora course from a title, an idea, or a spec file, and run it to gate 1 (blueprint).
+description: Start a new Juniora course from a title, an idea, or a spec file, and run it to gate 0 (spec review).
 argument-hint: "<course title in Persian> | <path/to/spec.yaml>"
 ---
 
@@ -15,10 +15,9 @@ Follow skill `jcs-pipeline`. Concretely:
    `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" init "<folder>" --title "<title>"`
    For new-from-spec, copy the given spec over `<folder>/spec.yaml` afterwards.
 3. `state set-stage spec`, then spawn the `spec-author` subagent with the workspace path
-   and the title/idea. Verify yourself that `spec lint` exits 0.
-4. `state set-stage product-fit`, then spawn `course-architect` for the fit and the
-   blueprint; `state set-stage blueprint`. Verify `blueprint lint` exits 0 and that
-   `blueprint.md` exists.
-5. Commit the workspace (`git add -A && git commit -m "jcs: blueprint ready for gate 1"`
+   and the title/idea. Verify yourself that `spec lint` exits 0, then run
+   `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" spec render "<folder>/spec.yaml"` (writes spec.md).
+4. Commit the workspace (`git add -A && git commit -m "jcs: spec ready for gate 0"`
    inside the workspace repo).
-6. Present gate 1 exactly as described in skill `jcs-pipeline` («Presenting a gate») and stop.
+5. Present gate 0 exactly as described in skill `jcs-pipeline` («Presenting a gate») and
+   **stop**. Do not start the blueprint: it begins only after `/jcs:approve spec`.

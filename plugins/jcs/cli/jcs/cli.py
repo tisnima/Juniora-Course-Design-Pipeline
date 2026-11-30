@@ -74,6 +74,12 @@ def cmd_blueprint(args) -> int:
     return 1 if any(f.severity == "error" for f in findings) else 0
 
 
+def cmd_spec_render(args) -> int:
+    from .spec_lint import render_file
+    print(f"wrote {render_file(Path(args.spec))}")
+    return 0
+
+
 def cmd_spec_lint(args) -> int:
     from .spec_lint import lint_file, format_report
     findings = lint_file(Path(args.spec))
@@ -144,6 +150,9 @@ def build_parser() -> argparse.ArgumentParser:
     sl.add_argument("spec", nargs="?", default="spec.yaml")
     sl.add_argument("--json", action="store_true")
     sl.set_defaults(func=cmd_spec_lint)
+    sr = ssub.add_parser("render", help="write spec.md (gate 0 view) next to spec.yaml")
+    sr.add_argument("spec", nargs="?", default="spec.yaml")
+    sr.set_defaults(func=cmd_spec_render)
 
     s = sub.add_parser("mcp", help="snapshot or diff the live MCP tool list")
     s.add_argument("action", choices=["snapshot", "diff"])

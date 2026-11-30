@@ -1,0 +1,77 @@
+# چک‌لیست پیاده‌سازی jcs
+
+پلن کامل: `docs/plan.md`. هر وقت یه مرحله تموم شد، این فایل همراه همون commit به‌روز می‌شه.
+
+**الان کجاییم (۲۰۲۶-۱۱-۳۰):** M1 و M2 تموم و commit شدن، به‌علاوه‌ی گیت ۰ برای spec (نسخه‌ی 0.3.0، ۱۱۶ تست). پلاگین نصب شده. اولین اجرای واقعی (`vibe-coding`) در حال ساخت blueprint است. بعد از بررسی گیت ۱ اون دوره، M3 شروع می‌شه.
+
+## M1: پایه ✅ (commit `6796281`)
+- [x] ریپوی git، اسکلت پلاگین `jcs` و marketplace `juniora`
+- [x] CLI پایه: `init`، `state`، `spec lint` (SPEC-001…023)
+- [x] knowledge: `mcp-gaps.yaml`، کاتالوگ (۲۱ مسیر، ۱۸۶ دوره)، ۱۹ resource، کاراکترها، توکن‌های J-Kit، `house-rules.md`
+- [x] skillها: `juniora-mcp-guide`، `juniora-product`، `course-spec`
+- [x] hook گارد (G1…G6) و hook ثبت ledger
+- [x] انتقال دو skill قبلی: `comp-multi-choice`، `comp-code-exercise-judge`
+- [x] CI (Ubuntu و Windows)
+
+## M2: طراحی ✅ (commit `6b280b5`)
+- [x] دسترسی فقط با OAuth؛ CLI فقط روی فایل‌های محلی کار می‌کنه (`catalog import`)
+- [x] skillها: `retention-playbook` (R1…R23)، `course-design`، `jcs-pipeline`
+- [x] `blueprint lint` (BP-001…020) و `blueprint render` (blueprint.md برای گیت ۱)
+- [x] `status`: کجاییم و منتظر کی
+- [x] ایجنت‌ها: `spec-author`، `course-architect`
+- [x] فرمان‌ها: `/jcs:new`، `/jcs:continue`، `/jcs:status`، `/jcs:approve`
+- [x] گیت ۰ (spec) با `spec render` → spec.md (تصمیم کاربر، ۲۰۲۶-۱۱-۳۰؛ نسخه‌ی 0.3.0)
+
+## آزمایش واقعی اول: `vibe-coding`
+- [x] نصب پلاگین (`jcs@juniora`، scope: user)
+- [x] spec از روی عنوان، lint تمیز
+- [ ] blueprint ساخته بشه و lint تمیز باشه
+- [ ] بررسی گیت ۱ با هم: کیفیت دوره + ضعف‌های ایجنت‌ها
+- [ ] اصلاح پلاگین بر اساس یافته‌ها (قبل از M3)
+
+## M3: تولید درس‌ها ⬜
+- [ ] skill `lesson-writing` (ساختار subsection، قالب درس، قلاب‌ها)
+- [ ] skill `persian-style` (+ اسکریپت‌های `juniora-skill` با رفع باگ‌ها)
+- [ ] skill `scientific-accuracy`
+- [ ] skillهای کامپوننت: `comp-code-completion`، `comp-web-preview`، `comp-chatbot`، `comp-other`
+- [ ] skill `media` (SVG، brief تصویر و ویدیو، فشرده‌سازی)
+- [ ] skill `juniora-design-system` + ساخت `tokens.css` از `tokens.json`
+- [ ] ایجنت‌ها: `lesson-writer`، `component-builder`، `media-designer`
+- [ ] `jcs lint` (ساختار، توکن‌ها، زبان، MCQ، CC، completion)
+- [ ] `jcs test` (اجرای کدها، جابه‌جایی blankهای CC، regex، جاج، اندازه‌گیری وب‌پریوی در ۳ اندازه)
+- [ ] گیت ۲: درس pilot
+
+## M4: QA و انتشار ⬜
+- [ ] ایجنت‌های منتقد: pedagogy، language، accuracy، engagement
+- [ ] `learner-simulator` (پنج پرسونا)
+- [ ] منتقدهای حمله‌ای: `cc-breaker`، `mcq-breaker`، regex breaker
+- [ ] `qa-arbiter` و حلقه‌ی سازنده و منتقد (حداکثر ۳ دور)
+- [ ] skill `qa-checklists` و `jcs report`
+- [ ] `jcs export` (از سایت به workspace)
+- [ ] skill `sync-publish`: `sync plan/apply/verify` با ابزارهای MCP
+- [ ] ایجنت `publisher` (تنها ایجنت با اجازه‌ی نوشتن)
+- [ ] `manual-steps.md` از روی `mcp-gaps.yaml`
+- [ ] گیت ۳ و فرمان‌های `/jcs:qa`، `/jcs:publish`
+
+## M5: اصلاح دوره و نگهداری ⬜
+- [ ] skill `course-revision` و `/jcs:revise` (export → audit → change-spec)
+- [ ] skill `course-analytics` و `/jcs:analyze` (کارت‌های Metabase با فیلتر دوره)
+- [ ] skill `jcs-maintenance`، `/jcs:mcp-changed`، `/jcs:retro`، `/jcs:refresh-catalog`
+- [ ] ایجنت `analyst`
+- [ ] کالیبره کردن منتقدها با خطای کاشته‌شده (`jcs critic-calibrate`)
+- [ ] evalهای skill
+- [ ] راهنمای نفر دوم
+
+## تست‌های انتها‌به‌انتهای پلن ⬜
+- [ ] revise فقط-خواندنی: export دوره‌ی ۳۷ (کدآپ‌استارتر) و audit؛ باید مشکل‌های شناخته‌شده رو پیدا کنه
+- [ ] new: دوره‌ی ۲ درسی آزمایشی در «زمین بازی» (track 8، disabled)، همه‌ی گیت‌ها، sync و verify سبز
+- [ ] playbook: audit روی کدآپ‌استارتر و ai-1 باید `cu2c6t9w`، `6ddbieiv` و «چاپلوس ۱» رو پیدا کنه
+- [ ] بررسی دوره‌ی ۲۰۱ و فصل ۱ hack-1 برای MCQهای `answers:[N]`
+
+## کارهای باز و تصمیم‌های منتظر
+- [ ] ریپوی GitHub و remote (`gh` نصب نیست)
+- [ ] پاک کردن دو skill قدیمی از `~/.claude/skills` بعد از اطمینان از پلاگین
+- [ ] تازه کردن ۱۹ resource MCP (کپی از دامپ ۲۹ جولای) و ثبت schema کامل ابزارها
+- [ ] فیگما (وقتی سهمیه اجازه داد): ارتفاع وب‌پریوی در موبایل، صفحه‌های MCQ، بازخورد درست و غلط، پایان فصل در فایل Courses
+- [ ] از تیم طراحی: SVG و نسخه‌ی تاریک کاراکتر هک؛ فونت کد برای وب‌پریوی
+- [ ] (اختیاری) README.md و LICENSE داخل پوشه‌ی پلاگین، فقط اگه روزی بخوایم عمومی منتشرش کنیم

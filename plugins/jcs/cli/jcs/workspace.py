@@ -1,4 +1,4 @@
-"""Course workspace: layout, .jcs/state.json state machine, and the 3 human gates."""
+"""Course workspace: layout, .jcs/state.json state machine, and the 4 human gates."""
 from __future__ import annotations
 
 import datetime as dt
@@ -15,12 +15,12 @@ STAGES_REVISE = ["intake", "export", "audit", "change-spec", "spec", "product-fi
                  "pilot", "production", "review", "course-qa", "sync-plan", "apply-verify", "retro"]
 
 # gate name -> stage where it is decided
-GATES = {"blueprint": "blueprint", "pilot": "pilot", "publish": "sync-plan"}
+GATES = {"spec": "spec", "blueprint": "blueprint", "pilot": "pilot", "publish": "sync-plan"}
 # what the human reviews at each gate
-GATE_DELIVERABLE = {"blueprint": "blueprint.md", "pilot": "reports/qa-pilot.md",
+GATE_DELIVERABLE = {"spec": "spec.md", "blueprint": "blueprint.md", "pilot": "reports/qa-pilot.md",
                     "publish": "reports/sync-plan.md"}
 # stage -> gate that must be approved before entering it
-REQUIRES = {"pilot": "blueprint", "production": "pilot", "apply-verify": "publish"}
+REQUIRES = {"product-fit": "spec", "pilot": "blueprint", "production": "pilot", "apply-verify": "publish"}
 
 
 class StateError(RuntimeError):
@@ -52,7 +52,11 @@ def new_state(mode: str, title: str, course_id: int | None) -> dict:
 
 
 def load_state(ws: Path) -> dict:
-    return json.loads(_state_path(ws).read_text(encoding="utf-8"))
+    state = json.loads(_state_path(ws).read_text(encoding="utf-8"))
+    # workspaces created before the spec gate existed (v0.2) get it added, unapproved
+    for g in GATES:
+        state.setdefault("gates", {}).setdefault(g, {"approved": False, "at": None, "note": ""})
+    return state
 
 
 def save_state(ws: Path, state: dict) -> None:
@@ -104,7 +108,7 @@ NEXT = {
     "export": ("agent", "Export the live course into content/ (jcs export, M4)."),
     "audit": ("agent", "Run QA + Metabase funnel on the exported course; write reports/audit.md."),
     "change-spec": ("agent", "Write the revise block of spec.yaml from the audit."),
-    "spec": ("agent", "Complete spec.yaml until `spec lint` has no errors."),
+    "spec": ("human", "Gate 0: review spec.md, then /jcs:approve spec [note]."),
     "product-fit": ("agent", "Place the course in its track: overlaps, prerequisites, leads_to (blueprint.fit)."),
     "blueprint": ("human", "Gate 1: review blueprint.md, then /jcs:approve blueprint [note]."),
     "pilot": ("human", "Gate 2: review lesson 1 and its QA report, then /jcs:approve pilot [note]."),

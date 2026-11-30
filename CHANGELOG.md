@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (2026-11-30), gate 0
+- New human gate 0 `spec` (user decision): the pipeline stops after the spec and waits for
+  `/jcs:approve spec` before building the blueprint. Gates 1-3 keep their numbers.
+- `spec render` writes spec.md (one-page gate-0 view, incl. the decisions the agent took alone).
+- Older workspaces get the spec gate added on load (unapproved; courses already past it continue).
+- jcs-pipeline: the agent never runs `state approve` itself; only the human's /jcs:approve does.
+
 ## 0.2.0 (2026-11-29), M2 design
 - OAuth-only access: the CLI no longer needs a token; `catalog import` builds the snapshot
   from list-tool responses saved by the agent.

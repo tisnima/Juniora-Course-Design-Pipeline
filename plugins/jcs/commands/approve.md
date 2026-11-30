@@ -1,6 +1,6 @@
 ---
-description: Approve a human gate (blueprint | pilot | publish) for the course in this folder, with an optional note.
-argument-hint: "<blueprint|pilot|publish> [note]"
+description: Approve a human gate (spec | blueprint | pilot | publish) for the course in this folder, with an optional note.
+argument-hint: "<spec|blueprint|pilot|publish> [note]"
 disable-model-invocation: true
 ---
 

@@ -106,6 +106,20 @@ def test_template_parses_and_only_complains_about_placeholders():
     assert not rules & {"SPEC-002", "SPEC-021", "SPEC-022", "SPEC-023"}
 
 
+def test_render_gate0_page(tmp_path):
+    import shutil
+    from jcs.spec_lint import render_file
+    shutil.copy(FIXTURES / "spec_good.yaml", tmp_path / "spec.yaml")
+    (tmp_path / ".jcs").mkdir()
+    (tmp_path / ".jcs" / "decisions.md").write_text(
+        "# D\n- 2026-11-30 spec: سن ۹ تا ۱۳ (فرض)\n- 2026-11-30 gate blueprint: other\n",
+        encoding="utf-8")
+    md = render_file(tmp_path / "spec.yaml").read_text(encoding="utf-8")
+    assert "استارتر آزمایشی پایتون" in md and "| O3 |" in md
+    assert "0 خطا" in md and "0.7 تا 0.9" in md
+    assert "سن ۹ تا ۱۳" in md and "gate blueprint" not in md   # only spec decisions are listed
+
+
 def test_lint_file_reports_bad_yaml(tmp_path):
     p = tmp_path / "spec.yaml"
     p.write_text("meta: [unclosed", encoding="utf-8")
