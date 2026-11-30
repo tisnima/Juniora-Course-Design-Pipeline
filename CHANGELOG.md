@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1 (2026-11-30), production order option
+- `state production --by lesson|phase --order "web_preview, text, components+media"`:
+  the default stays lesson by lesson, text then components + media; the human can change
+  it any time (chat, brief «ترتیب ساخت», CLI). `status` prints the order in Persian.
+  jcs-pipeline «Production order» maps phases to agents; a phase before `text` builds from
+  the blueprint and the writer fits the text around it. Tests: 232.
+
 ## 0.7.0 (2026-11-30), Academy orthography
 - The user's «دستور خطّ فارسی» material (فرهنگستان زبان و ادب فارسی) joins skill
   persian-style: verbatim rules in `references/academy/01…07`, the preferred-spelling list

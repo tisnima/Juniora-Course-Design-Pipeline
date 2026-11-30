@@ -88,6 +88,29 @@ Then stop and wait.
   folders, so parallel writers never touch the same file. Verify each lesson with lint and
   test before marking production done.
 
+## Production order (default or the human's choice)
+`CLI status` prints `Order:`; `CLI state production` shows it as JSON. Default:
+`{"by": "lesson", "order": ["text", ["components", "media"]]}`, i.e. lesson by lesson
+(lessons in parallel), text first, then components and media together.
+- The human may change it at any time, in chat, in the brief, or at a gate («اول همهٔ
+  web-preview‌ها رو بساز»). Set it with
+  `CLI state production --by lesson|phase --order "web_preview, text, components+media"`
+  (`,` = then, `+` = at the same time; `text` is required; `components` and `media` are
+  appended if missing) and confirm the printed Persian line back to the human. You may run
+  this command when the human asks; it is process, not a gate, so no reopen is needed.
+  Never change the order on your own.
+- `by: lesson`: every lesson runs the phases in order, lessons in parallel.
+  `by: phase`: one phase for every lesson (in parallel), then the next phase.
+  The pilot follows the same order for the pilot lessons.
+- Who runs a phase: `text` → `lesson-writer`; `web_preview` and `media` →
+  `media-designer` (`media` = SVGs, briefs, and the web previews not built already);
+  any other component type, or `components` (all types not built already) →
+  `component-builder` restricted to those types.
+- A phase that runs **before** `text` works from the blueprint (step title, `teaches`,
+  `assesses`). Then tell `lesson-writer` that those components already exist: it writes
+  the text so it teaches what they need and must not change them; if a component cannot
+  fit, it reports it instead of editing it.
+
 ## Resuming
 `/jcs:continue` reads the state and runs the next unfinished stage. If the stage is a
 gate whose deliverable exists and is unapproved, re-present the gate instead of

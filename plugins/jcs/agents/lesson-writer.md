@@ -8,7 +8,9 @@ You write one lesson of a Juniora course. You never touch the Juniora site and n
 files of other lessons.
 
 Inputs from the caller: workspace path and lesson key (e.g. `c01/l02`), plus any course
-rules from gate feedback.
+rules from gate feedback, and the components that already exist if the production order
+built them before the text: then teach exactly what they need and never edit them (report
+a component that cannot fit instead).
 
 1. Load skills `lesson-writing`, `persian-style`, `retention-playbook`, `scientific-accuracy`.
 2. Read `spec.yaml`, `blueprint.yaml` (your lesson and the lessons before it, for what was

@@ -175,3 +175,34 @@ def test_cli_reopen_prints_and_errors_cleanly(ws, capsys):
     assert main(["state", "reopen", "blueprint", "--note", "کوتاه‌تر", "--path", str(ws)]) == 0
     out = capsys.readouterr().out
     assert "back at stage 'blueprint'" in out and "Revoked: blueprint, pilot, publish" in out
+
+
+# --- production order ------------------------------------------------------------
+
+def test_default_production_order_in_status(ws):
+    from jcs.workspace import status_text
+    assert "Order:  درس‌نامه به درس‌نامه: متن → کامپوننت‌ها + رسانه" in status_text(ws)
+
+
+def test_parse_order_fills_missing_phases_and_rejects_bad_ones():
+    from jcs.workspace import parse_order
+    assert parse_order("web_preview, text, components+media") == ["web_preview", "text", ["components", "media"]]
+    assert parse_order("web_preview, text") == ["web_preview", "text", "components", "media"]
+    for bad, msg in [("components, media", "text"), ("text, nope", "Unknown"), ("text, text", "twice")]:
+        with pytest.raises(StateError, match=msg):
+            parse_order(bad)
+
+
+def test_set_production_and_reset_via_cli(ws, capsys):
+    from jcs.cli import main
+    from jcs.workspace import DEFAULT_PRODUCTION
+    assert main(["state", "production", "--by", "phase", "--order", "web_preview, text",
+                 "--path", str(ws)]) == 0
+    out = capsys.readouterr().out
+    assert "مرحله به مرحله برای کل دوره: web-preview → متن → کامپوننت‌ها → رسانه (غیرپیش‌فرض)" in out
+    st = load_state(ws)
+    assert st["production"] == {"by": "phase", "order": ["web_preview", "text", "components", "media"]}
+    assert st["history"][-1]["event"] == "production"
+    assert main(["state", "production", "--reset", "--path", str(ws)]) == 0
+    assert load_state(ws)["production"] == DEFAULT_PRODUCTION
+    assert main(["state", "production", "--order", "media", "--path", str(ws)]) == 2   # no text

@@ -31,6 +31,64 @@ class StateError(RuntimeError):
     pass
 
 
+# ---- production order (how pilot/production lessons are built) -------------------------
+# A phase is `text`, `media` (SVGs, image briefs, web previews not listed on their own),
+# `components` (every component type not listed on its own), or one component type.
+COMPONENT_PHASES = ("multi_choice", "code_completion", "completion", "interactive", "chatbot",
+                    "web_preview", "dataset", "blockpy", "problem", "form")
+PHASES = ("text", "components", "media") + COMPONENT_PHASES
+DEFAULT_PRODUCTION = {"by": "lesson", "order": ["text", ["components", "media"]]}
+PHASE_FA = {"text": "متن", "components": "کامپوننت‌ها", "media": "رسانه", "web_preview": "web-preview",
+            "multi_choice": "چندگزینه‌ای", "code_completion": "تکمیل کد", "completion": "جای خالی",
+            "interactive": "تعاملی", "chatbot": "چت‌بات", "dataset": "دیتاست", "blockpy": "بلاک‌پای",
+            "problem": "مسئله", "form": "فرم"}
+
+
+def parse_order(text: str) -> list:
+    """«web_preview, text, components+media» → ['web_preview', 'text', ['components', 'media']].
+    Comma = then; plus = at the same time. `text` is required; `components` and `media` are
+    added at the end when missing, so nothing is left unbuilt."""
+    order, seen = [], []
+    for part in [p.strip() for p in text.split(",") if p.strip()]:
+        group = [g.strip() for g in part.split("+") if g.strip()]
+        for g in group:
+            if g not in PHASES:
+                raise StateError(f"Unknown phase '{g}'. Phases: {', '.join(PHASES)}")
+            if g in seen:
+                raise StateError(f"Phase '{g}' appears twice.")
+            seen.append(g)
+        order.append(group[0] if len(group) == 1 else group)
+    if "text" not in seen:
+        raise StateError("The order must include 'text'.")
+    for must in ("components", "media"):
+        if must not in seen:
+            order.append(must)
+    return order
+
+
+def production_text(prod: dict) -> str:
+    by = "درس‌نامه به درس‌نامه" if prod.get("by") == "lesson" else "مرحله به مرحله برای کل دوره"
+    steps = [" + ".join(PHASE_FA.get(x, x) for x in p) if isinstance(p, list) else PHASE_FA.get(p, p)
+             for p in prod.get("order", [])]
+    default = "" if prod == DEFAULT_PRODUCTION else " (غیرپیش‌فرض)"
+    return f"{by}: " + " → ".join(steps) + default
+
+
+def set_production(ws: Path, by: str | None = None, order: str | None = None, reset: bool = False) -> dict:
+    state = load_state(ws)
+    prod = dict(DEFAULT_PRODUCTION) if reset else dict(state.get("production") or DEFAULT_PRODUCTION)
+    if by is not None:
+        if by not in ("lesson", "phase"):
+            raise StateError("--by is 'lesson' (lesson by lesson) or 'phase' (each phase for the whole course)")
+        prod["by"] = by
+    if order is not None:
+        prod["order"] = parse_order(order)
+    state["production"] = prod
+    state["history"].append({"at": _now(), "event": "production", "production": prod})
+    save_state(ws, state)
+    return state
+
+
 def _now() -> str:
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
 
@@ -200,6 +258,7 @@ def status_text(ws: Path) -> str:
     if stale:
         lines.append("Stale:  " + ", ".join(GATE_DELIVERABLE[g] for g in stale)
                      + " (written before the reopen)")
+    lines.append("Order:  " + production_text(st.get("production") or DEFAULT_PRODUCTION))
     lines.append(f"Waiting on: {who.upper()}: {what}")
     return "\n".join(lines)
 

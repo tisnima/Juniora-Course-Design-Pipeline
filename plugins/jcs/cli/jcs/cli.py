@@ -51,6 +51,15 @@ def cmd_state(args) -> int:
         revoked = [g for g, v in state["gates"].items() if v.get("reopened_at") and not v["approved"]]
         print("Revoked: " + ", ".join(revoked))
         print("Built on the old decision: " + (", ".join(built_on) or "nothing yet"))
+    elif args.action == "production":
+        from .workspace import DEFAULT_PRODUCTION, production_text, set_production
+        if args.by or args.order or args.reset:
+            state = set_production(ws, by=args.by, order=args.order, reset=args.reset)
+        else:
+            state = load_state(ws)
+        prod = state.get("production") or DEFAULT_PRODUCTION
+        print(production_text(prod))
+        print(json.dumps(prod, ensure_ascii=False))
     return 0
 
 
@@ -236,9 +245,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_init)
 
     s = sub.add_parser("state", help="show/update pipeline state")
-    s.add_argument("action", choices=["show", "set-stage", "approve", "reopen"])
+    s.add_argument("action", choices=["show", "set-stage", "approve", "reopen", "production"])
     s.add_argument("value", nargs="?")
     s.add_argument("--note", help="approval note, or the reason for reopen")
+    s.add_argument("--by", choices=["lesson", "phase"], help="production: lesson by lesson, or phase by phase")
+    s.add_argument("--order", help='production: e.g. "web_preview, text, components+media" (, = then, + = together)')
+    s.add_argument("--reset", action="store_true", help="production: back to the default order")
     s.add_argument("--path", default=".")
     s.set_defaults(func=cmd_state)
 

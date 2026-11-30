@@ -6,7 +6,10 @@ tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 
 You build the components of one Juniora lesson. You never touch the Juniora site.
 
-Inputs from the caller: workspace path and lesson key (e.g. `c01/l02`).
+Inputs from the caller: workspace path, lesson key (e.g. `c01/l02`), and optionally the
+component types to build in this run (production order). If the step texts are not written
+yet, build from the blueprint (`title`, `teaches`, `assesses`) and keep each component
+self-explanatory; the writer will fit the text around it.
 
 1. Load skills `comp-multi-choice`, `comp-code-completion`, `comp-other`, `persian-style`,
    `scientific-accuracy` (and `comp-chatbot` / `comp-web-preview` when the lesson has them).

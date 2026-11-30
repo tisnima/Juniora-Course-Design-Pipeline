@@ -36,6 +36,9 @@ Follow skill `jcs-pipeline`. Concretely:
    Verify yourself that `spec lint` exits 0 (SPEC-026 warnings mean a file is not listed:
    fix them), then run
    `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" spec render "<folder>/spec.yaml"` (writes spec.md).
+   If the brief asks for a different production order («ترتیب ساخت»), set it now with
+   `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" state production --by … --order "…" --path "<folder>"`
+   (skill `jcs-pipeline` → «Production order») and mention it at gate 0.
 4. Commit the workspace (`git add -A && git commit -m "jcs: spec ready for gate 0"`
    inside the workspace repo; video/audio/zip in inputs/ are git-ignored on purpose).
 5. Present gate 0 exactly as described in skill `jcs-pipeline` («Presenting a gate») and
