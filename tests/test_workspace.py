@@ -89,3 +89,89 @@ def test_status_says_who_is_waited_on(ws):
     assert "HUMAN: Gate 1" in status_text(ws)
     approve_gate(ws, "blueprint")
     assert "approved" in status_text(ws)
+
+
+# --- reopening a gate -------------------------------------------------------------
+
+def _age(path, seconds):
+    """Pretend a file was written `seconds` ago (negative = in the future)."""
+    import os
+    import time
+    t = time.time() - seconds
+    os.utime(path, (t, t))
+
+
+def _to_pilot(ws):
+    set_stage(ws, "spec")
+    (ws / "spec.md").write_text("# spec", encoding="utf-8")
+    approve_gate(ws, "spec")
+    set_stage(ws, "blueprint")
+    (ws / "blueprint.md").write_text("# bp", encoding="utf-8")
+    approve_gate(ws, "blueprint")
+    set_stage(ws, "pilot")
+    for f in ("spec.md", "blueprint.md"):
+        _age(ws / f, 60)
+
+
+def test_reopen_spec_revokes_it_and_later_gates(ws):
+    from jcs.workspace import reopen_gate
+    _to_pilot(ws)
+    st, built_on = reopen_gate(ws, "spec", "سن مخاطب ۱۰ تا ۱۴ بشه")
+    assert st["stage"] == "spec"
+    assert not any(v["approved"] for v in st["gates"].values())
+    assert {"spec.md", "blueprint.md"} <= set(built_on)
+    assert "سن مخاطب ۱۰ تا ۱۴ بشه" in (ws / ".jcs" / "decisions.md").read_text(encoding="utf-8")
+    assert st["history"][-1]["event"] == "reopen"
+    with pytest.raises(StateError, match="spec"):
+        set_stage(ws, "product-fit")        # cannot walk forward on the old approval
+
+
+def test_reopen_later_gate_keeps_earlier_ones(ws):
+    from jcs.workspace import reopen_gate
+    _to_pilot(ws)
+    st, _ = reopen_gate(ws, "blueprint", "فصل ۲ کوتاه‌تر")
+    assert st["stage"] == "blueprint"
+    assert st["gates"]["spec"]["approved"] and not st["gates"]["blueprint"]["approved"]
+
+
+def test_stale_deliverable_blocks_approval_until_rewritten(ws):
+    from jcs.workspace import reopen_gate, stale_gates, status_text
+    _to_pilot(ws)
+    reopen_gate(ws, "spec", "تغییر سن")
+    assert stale_gates(ws) == ["spec", "blueprint"]
+    text = status_text(ws)
+    assert "Stale:  spec.md, blueprint.md" in text and "spec ↺" in text
+    assert "AGENT: Gate spec was reopened (تغییر سن)" in text
+    with pytest.raises(StateError, match="older than the reopen"):
+        approve_gate(ws, "spec")
+    (ws / "spec.md").write_text("# spec v2", encoding="utf-8")
+    _age(ws / "spec.md", -5)
+    assert "HUMAN: Gate 0" in status_text(ws)
+    approve_gate(ws, "spec")
+    set_stage(ws, "blueprint")
+    assert stale_gates(ws) == ["blueprint"]
+    with pytest.raises(StateError, match="older than the reopen"):
+        approve_gate(ws, "blueprint")
+
+
+def test_reopen_needs_reason_and_a_reached_gate(ws):
+    from jcs.workspace import reopen_gate
+    with pytest.raises(StateError, match="before gate"):
+        reopen_gate(ws, "blueprint", "x")
+    set_stage(ws, "spec")
+    with pytest.raises(StateError, match="already open"):
+        reopen_gate(ws, "spec", "x")
+    with pytest.raises(StateError, match="reason"):
+        reopen_gate(ws, "spec", "  ")
+    with pytest.raises(StateError, match="Unknown gate"):
+        reopen_gate(ws, "nope", "x")
+
+
+def test_cli_reopen_prints_and_errors_cleanly(ws, capsys):
+    from jcs.cli import main
+    _to_pilot(ws)
+    assert main(["state", "reopen", "pilot", "--path", str(ws)]) == 2
+    assert "error:" in capsys.readouterr().err
+    assert main(["state", "reopen", "blueprint", "--note", "کوتاه‌تر", "--path", str(ws)]) == 0
+    out = capsys.readouterr().out
+    assert "back at stage 'blueprint'" in out and "Revoked: blueprint, pilot, publish" in out

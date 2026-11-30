@@ -5,6 +5,7 @@ import datetime as dt
 import json
 import re
 import subprocess
+import time
 from pathlib import Path
 
 from . import paths
@@ -21,6 +22,9 @@ GATE_DELIVERABLE = {"spec": "spec.md", "blueprint": "blueprint.md", "pilot": "re
                     "publish": "reports/sync-plan.md"}
 # stage -> gate that must be approved before entering it
 REQUIRES = {"product-fit": "spec", "pilot": "blueprint", "production": "pilot", "apply-verify": "publish"}
+# files a gate's decision feeds into (re-checked after the gate is reopened)
+BUILT_AFTER = {"spec": ["spec.md"], "blueprint": ["blueprint.yaml", "blueprint.md"],
+               "pilot": ["content", "reports/qa-pilot.md"], "publish": ["reports/sync-plan.md"]}
 
 
 class StateError(RuntimeError):
@@ -95,12 +99,64 @@ def approve_gate(ws: Path, gate: str, note: str = "") -> dict:
     if state["stage"] != GATES[gate]:
         raise StateError(f"Gate '{gate}' is decided at stage '{GATES[gate]}', but the course is at "
                          f"'{state['stage']}'.")
+    if gate in stale_gates(ws, state):
+        raise StateError(f"{GATE_DELIVERABLE[gate]} is older than the reopen of gate '{gate}'; "
+                         "update it to the new decision before approving.")
     state["gates"][gate] = {"approved": True, "at": _now(), "note": note}
     state["history"].append({"at": _now(), "event": "approve", "gate": gate, "note": note})
     save_state(ws, state)
     with (ws / ".jcs" / "decisions.md").open("a", encoding="utf-8") as f:
         f.write(f"\n## {_now()} gate `{gate}` approved\n\n{note or '(no note)'}\n")
     return state
+
+
+def reopen_gate(ws: Path, gate: str, reason: str) -> tuple[dict, list[str]]:
+    """Go back to a gate's stage: revoke it and every later gate, mark what was built on it stale.
+
+    Nothing is deleted. A revoked gate's deliverable counts as stale until its file is written
+    again after this moment (see stale_gates); approve_gate refuses a stale deliverable.
+    Returns (state, existing files that were built on the old decision).
+    """
+    if gate not in GATES:
+        raise StateError(f"Unknown gate '{gate}'. Gates: {', '.join(GATES)}")
+    if not reason.strip():
+        raise StateError("Give a reason for reopening (it goes into decisions.md).")
+    state = load_state(ws)
+    order = stages_for(state["mode"])
+    target = GATES[gate]
+    cur, at = order.index(state["stage"]), order.index(target)
+    if cur < at:
+        raise StateError(f"The course is at '{state['stage']}', before gate '{gate}'; nothing to reopen.")
+    if cur == at and not state["gates"][gate]["approved"]:
+        raise StateError(f"Gate '{gate}' is already open (the course is waiting at it).")
+    names = list(GATES)
+    revoked = names[names.index(gate):]
+    ts, now = time.time(), _now()
+    for g in revoked:
+        state["gates"][g] = {"approved": False, "at": None, "note": "",
+                             "reopened_at": now, "reopened_ts": ts, "reopen_reason": reason}
+    state["stage"] = target
+    state["history"].append({"at": now, "event": "reopen", "gate": gate, "reason": reason,
+                             "revoked": revoked})
+    save_state(ws, state)
+    built_on = [p for g in revoked for p in BUILT_AFTER[g] if (ws / p).exists()]
+    with (ws / ".jcs" / "decisions.md").open("a", encoding="utf-8") as f:
+        f.write(f"\n## {now} gate `{gate}` reopened\n\n{reason}\n\n"
+                f"Revoked: {', '.join(revoked)}. Built on the old decision: "
+                f"{', '.join(built_on) or 'nothing yet'}.\n")
+    return state, built_on
+
+
+def stale_gates(ws: Path, state: dict | None = None) -> list[str]:
+    """Reopened gates whose deliverable exists but was last written before the reopen."""
+    state = state or load_state(ws)
+    out = []
+    for g, v in state["gates"].items():
+        ts = v.get("reopened_ts")
+        f = ws / GATE_DELIVERABLE[g]
+        if ts and not v["approved"] and f.exists() and f.stat().st_mtime < ts:
+            out.append(g)
+    return out
 
 
 NEXT = {
@@ -126,15 +182,25 @@ def status_text(ws: Path) -> str:
     order = stages_for(st["mode"])
     who, what = NEXT.get(st["stage"], ("agent", ""))
     gate = next((g for g, s in GATES.items() if s == st["stage"]), None)
+    stale = stale_gates(ws, st)
     if gate and st["gates"][gate]["approved"]:
         who, what = "agent", f"Gate {gate} approved; move to the next stage."
     elif gate and not (ws / GATE_DELIVERABLE[gate]).exists():
         who, what = "agent", f"Prepare {GATE_DELIVERABLE[gate]} for gate {gate}."
+    elif gate in stale:
+        reason = st["gates"][gate].get("reopen_reason", "")
+        who, what = "agent", (f"Gate {gate} was reopened ({reason}); update {GATE_DELIVERABLE[gate]} "
+                              "with the smallest change, then ask for approval again.")
     lines = [f"Course: {st.get('title') or ws.name}  ({st['mode']})",
              f"Folder: {ws}",
              "Stages: " + " → ".join(f"[{s}]" if s == st["stage"] else s for s in order),
-             "Gates:  " + ", ".join(f"{g} {'✔' if v['approved'] else '…'}" for g, v in st["gates"].items()),
-             f"Waiting on: {who.upper()}: {what}"]
+             "Gates:  " + ", ".join(
+                 f"{g} {'✔' if v['approved'] else ('↺' if v.get('reopened_at') else '…')}"
+                 for g, v in st["gates"].items())]
+    if stale:
+        lines.append("Stale:  " + ", ".join(GATE_DELIVERABLE[g] for g in stale)
+                     + " (written before the reopen)")
+    lines.append(f"Waiting on: {who.upper()}: {what}")
     return "\n".join(lines)
 
 

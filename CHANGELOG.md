@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 (2026-11-30), reopen a gate
+- `/jcs:reopen <gate> <reason>` (human only) and `state reopen`: back to that gate's stage,
+  revokes it and every later gate (↺ in status), logs the reason in decisions.md, deletes
+  nothing. A deliverable written before the reopen is stale: `status` lists it and
+  `state approve` refuses it until it is rewritten. The guard blocks site writes again.
+- jcs-pipeline: «Reopened gates» (smallest change, later stages revised, not regenerated).
+- CLI prints `error: …` (exit 2) instead of a traceback for state errors. Tests: 196.
+
 ## 0.5.0 (2026-11-30), M3b media and design
 - `design css`: tokens.css generated from tokens.json (semantic light/dark, type scale, J-Kit buttons).
 - Web-preview kit (17 templates, base.js, narrator.svg) ported from english in technology:

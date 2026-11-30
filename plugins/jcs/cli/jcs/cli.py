@@ -37,7 +37,7 @@ def cmd_init(args) -> int:
 
 
 def cmd_state(args) -> int:
-    from .workspace import load_state, set_stage, approve_gate, find_or_die
+    from .workspace import load_state, set_stage, approve_gate, reopen_gate, find_or_die
     ws = find_or_die(Path(args.path))
     if args.action == "show":
         _print(load_state(ws), True)
@@ -45,6 +45,12 @@ def cmd_state(args) -> int:
         _print(set_stage(ws, args.value), True)
     elif args.action == "approve":
         _print(approve_gate(ws, args.value, note=args.note or ""), True)
+    elif args.action == "reopen":
+        state, built_on = reopen_gate(ws, args.value, reason=args.note or "")
+        print(f"Gate {args.value} reopened; course is back at stage '{state['stage']}'.")
+        revoked = [g for g, v in state["gates"].items() if v.get("reopened_at") and not v["approved"]]
+        print("Revoked: " + ", ".join(revoked))
+        print("Built on the old decision: " + (", ".join(built_on) or "nothing yet"))
     return 0
 
 
@@ -201,9 +207,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_init)
 
     s = sub.add_parser("state", help="show/update pipeline state")
-    s.add_argument("action", choices=["show", "set-stage", "approve"])
+    s.add_argument("action", choices=["show", "set-stage", "approve", "reopen"])
     s.add_argument("value", nargs="?")
-    s.add_argument("--note")
+    s.add_argument("--note", help="approval note, or the reason for reopen")
     s.add_argument("--path", default=".")
     s.set_defaults(func=cmd_state)
 
@@ -281,5 +287,10 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
+    from .workspace import StateError
     args = build_parser().parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except StateError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2

@@ -7,7 +7,7 @@ description: >
   retro), keeps .jcs/state.json in sync, delegates to the jcs subagents,
   stops at the four human gates with a short decision summary, and resumes
   from where a course left off. Use for /jcs:new, /jcs:continue, /jcs:status,
-  /jcs:approve, or whenever work happens inside a course workspace (a folder
+  /jcs:approve, /jcs:reopen, or whenever work happens inside a course workspace (a folder
   with .jcs/state.json).
 ---
 
@@ -81,3 +81,21 @@ Then stop and wait.
 `/jcs:continue` reads the state and runs the next unfinished stage. If the stage is a
 gate whose deliverable exists and is unapproved, re-present the gate instead of
 redoing work. `CLI status` prints the stage line and who is being waited on.
+
+## Reopened gates
+Only the human reopens a gate (`/jcs:reopen <gate> <reason>`; never run `state reopen`
+yourself). It moves the course back to that gate's stage, revokes it and every later gate
+(↺ in `CLI status`), and logs the reason in decisions.md. Nothing is deleted.
+- **Fix the gate's own file with the smallest change** that satisfies the reason
+  (spec.yaml for `spec`, blueprint.yaml for `blueprint`, the pilot lesson for `pilot`).
+  Keep slugs, ids and everything the reason does not touch.
+- Re-run that stage's checks and re-render its deliverable. A deliverable written before
+  the reopen is **stale** (`CLI status` → `Stale:`) and `state approve` refuses it.
+- Present the gate again with a short diff summary (`git diff <reopen commit>`: what
+  changed and why) and stop.
+- Later stages are **revised, not regenerated**: at each later gate, read
+  `git diff` of the upstream file since the reopen, update only the affected parts of the
+  existing blueprint / lessons, re-run lint and test on everything touched, then present
+  that gate. Lessons beyond the pilot are re-checked in production the same way.
+- If the course was already published, the next sync updates the existing records (ledger
+  ids are kept); gate 3 must be approved again before any write.

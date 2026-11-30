@@ -111,6 +111,16 @@ def test_workspace_allows_after_gate3(ws):
     assert guard.evaluate(ev(MCQ, {"slug": "q1", "data": mcq_data({"0": True})}, ws)) == []
 
 
+@pytest.mark.parametrize("gate", ["spec", "publish"])
+def test_reopened_gate_blocks_writes_again(ws, gate):
+    from jcs.workspace import reopen_gate
+    _to_publish(ws)
+    set_stage(ws, "apply-verify")
+    reopen_gate(ws, gate, "یه تغییر")
+    errs = guard.evaluate(ev(MCQ, {"slug": "q1", "data": mcq_data({"0": True})}, ws))
+    assert any(e.startswith("G5") for e in errs)
+
+
 def test_workspace_token_must_exist(ws):
     _to_publish(ws)
     comp = ws / "content" / "c01" / "l01" / "components"
