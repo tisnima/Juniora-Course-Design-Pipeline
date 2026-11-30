@@ -46,8 +46,13 @@ def test_agents_and_commands_frontmatter():
         meta, body = frontmatter(a)
         assert meta["name"] == a.stem and meta["description"] and body.strip()
         tools = [t.strip() for t in meta.get("tools", "").split(",") if t.strip()]
-        # subagents may read the site but never write it (only the publisher will, from M4)
-        assert not [t for t in tools if re.search(r"juniora-content-mcp__(create|update)-", t)], a.stem
+        # subagents may read the site but never write it: only the publisher writes
+        writes = [t for t in tools if re.search(r"juniora-content-mcp__(create|update)-", t)]
+        assert (a.stem == "publisher") == bool(writes), a.stem
+        known = set(json.loads((PLUGIN / "knowledge" / "mcp-tools.snapshot.json").read_text(encoding="utf-8"))["tools"])
+        for t in tools:
+            if t.startswith("mcp__juniora-content-mcp__"):
+                assert t.split("__")[-1] in known, (a.stem, t)
     commands = {c.stem: frontmatter(c) for c in (PLUGIN / "commands").glob("*.md")}
     assert {"new", "continue", "status", "approve"} <= set(commands)
     for name, (meta, body) in commands.items():

@@ -97,7 +97,8 @@ gaps:
     problem: >
       Lessons use several token/HTML forms for Aparat, Arvan, YouTube and MP4-in-J-Box videos,
       but the catalog does not explain them.
-    workaround: "media skill keeps the known embed forms (collected from existing courses) in references/video-embeds.md."
+    seen_live: "2026-11-30, ai-starter subsection 2631: `%video.aparat_<id>%` (fa) and `%video.arvan_<uuid>%` (ar), each on its own line."
+    workaround: "media skill lists the forms seen live; for YouTube / MP4-in-J-Box copy an existing lesson's form."
     when_fixed:
       - "Replace references/video-embeds.md with a pointer to the official resource."
     verify_fixed_by: "component catalog resource mentions video embedding"
@@ -209,3 +210,15 @@ gaps:
       Use provided audio as narration inside a web preview (comp-web-preview), or ask the
       product team. Blueprint lint BP-023 warns on media.type audio.
     check: "Look for <audio or .mp3 in a live subsection (get-assignment-item-subsection-full-tool) of a recent course."
+
+  - id: x-mcq-is-multiple
+    title: MCQ data key is `is_multiple` on the site, `is_multi` in the tool description
+    priority: low
+    status: open
+    problem: >
+      get-assignment-item-multi-choice-question-full-tool returns data like
+      {"choices": [...], "answers": {"2": true}, "is_multiple": false} (record 6489, 2026-11-30),
+      while the create tool documents {is_multi, choices, answers}.
+    workaround: "cli/jcs/payloads.py sends both keys; export reads either."
+    when_fixed:
+      - "Send only the documented key once the server documents one."

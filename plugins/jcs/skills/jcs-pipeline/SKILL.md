@@ -64,7 +64,9 @@ Keep it short; the human reads only this:
    `reports/qa-pilot.md` at gate 2: it contains the whole pilot lesson, rendered).
 2. Numbers: gate 0: outcomes, chapters × lessons, steps target, component caps;
    gate 1: steps total vs target, lessons, components per type, **the pilot lessons and
-   why** (the human's choice from spec `structure.pilot`, or yours). Plus lint errors/warnings.
+   why** (the human's choice from spec `structure.pilot`, or yours); gate 3: what is created /
+   updated, blockers, the codes_hash warning, the manual panel steps, and any ESCALATE
+   lesson from reports/qa.md. Plus lint errors/warnings.
    Gate 0 also lists the files in `inputs/` and how each is used.
 3. Decisions you took alone (from decisions.md) that the human may want to change.
 4. The 3-5 riskiest points (top of the churn-risk table, open warnings).

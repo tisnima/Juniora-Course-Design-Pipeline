@@ -19,6 +19,8 @@ meta:
   languages: [fa]           # fa الزامیه؛ en/ar/es اختیاری
   owner: "TODO"             # نام نویسندهٔ مسئول
   deadline: "TODO"          # YYYY-MM-DD
+  tagline: ""               # برای انتشار: یه جملهٔ کوتاه زیر عنوان دوره روی سایت
+  description: ""           # برای انتشار: ۲ تا ۳ جمله معرفی دوره در صفحه‌اش
 
 audience:
   age_min: 9

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.0 (2026-11-30), M4b export, sync, publish
+- `payloads.py`: workspace → exact MCP payloads (schemas read live on 2026-11-30), stable
+  local keys, `$ref:` parents, content hashes.
+- `sync plan|next|done|link|fetch-list|verify`: ordered create/update ops (components
+  first), blockers (placeholders, multi-trap CC, initial_message, missing course
+  tagline/description, lint/test errors), reports/sync-plan.md and manual-steps.md;
+  `sync next` refuses before gate 3; the ledger keeps key → id, hash, version; verify
+  compares fresh get-*-full reads (SV-001/002).
+- `export next|build`: live course → content/, structure blueprint, ledger (an immediate
+  plan shows no change); EX-001 missing component, EX-002 MCQ answers stored as a list,
+  EX-003 classic page.
+- Agents publisher (the only writer) and exporter (read-only); skill sync-publish;
+  `/jcs:publish`. Spec meta.tagline / meta.description. mcp-gaps: arvan video form,
+  x-mcq-is-multiple. Tests: 257.
+
 ## 0.8.0 (2026-11-30), M4a review loop
 - Critic agents: reviewer-pedagogy, reviewer-language, reviewer-accuracy,
   reviewer-engagement, learner-simulator (5 K-12 personas from juniora-skill),

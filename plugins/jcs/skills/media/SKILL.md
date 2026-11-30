@@ -67,9 +67,10 @@ JPG, ≤ 1280 px wide, ≤ 200 KB. Originals stay untouched:
 ## Video (R5)
 ≤ 90 s in the first 10% of a course, ≤ 180 s elsewhere, never at the start of a section,
 followed by an interaction. Brief = goal (one sentence), shot list, script with timestamps.
-Embed forms seen in our courses: `%video.aparat_<id>%` on its own line; Arvan, YouTube and
-MP4-in-J-Box forms are not documented by the server yet (mcp-gaps #5): copy the exact form
-from an existing lesson of the same track and note it in decisions.md.
+Embed forms seen live (each on its own line): `%video.aparat_<id>%` and
+`%video.arvan_<uuid>%`. YouTube and MP4-in-J-Box forms are not documented by the server yet
+(mcp-gaps #5): copy the exact form from an existing lesson of the same track and note it in
+decisions.md.
 
 ## Upload (manual until mcp-gaps #2 is fixed)
 The MCP cannot upload to J-Box. Until then the step keeps

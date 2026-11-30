@@ -164,6 +164,61 @@ def cmd_report(args) -> int:
     return 0
 
 
+def cmd_sync(args) -> int:
+    from . import sync
+    ws = _ws(args)
+    if args.action == "plan":
+        from .lint import lint_workspace
+        from .testrun import test_workspace
+        plan = sync.make_plan(ws, lint_workspace(ws) + test_workspace(ws))
+        print(sync.plan_summary(plan))
+        print("wrote reports/sync-plan.md and reports/manual-steps.md")
+        return 1 if plan["machine_errors"] or any(o["blocked"] for o in plan["ops"]) else 0
+    if args.action == "next":
+        op = sync.next_op(ws)
+        if op is None:
+            print("all ops done (or blocked): run `sync fetch-list`, fetch, then `sync verify`")
+            return 0
+        _print(op, True)
+        return 0
+    if args.action == "done":
+        if args.n is None:
+            raise SystemExit("sync done <n> --response '<tool result>' | --id <site id>")
+        op = sync.mark_done(ws, args.n, response=args.response, site_id=args.id)
+        print(f"#{op['n']} {op['op']} {op['key']} → done")
+        return 0
+    if args.action == "link":
+        if not args.key or not args.id:
+            raise SystemExit("sync link <key> --id <site id>   (e.g. sync link course --id 52)")
+        from .payloads import build_records
+        rec = next((r for r in build_records(ws) if r.key == args.key), None)
+        led = sync.load_ledger(ws)
+        led["keys"][args.key] = {"id": args.id, "model": rec.model if rec else None,
+                                 "hash": None, "version": None, "at": "linked"}
+        sync.save_ledger(ws, led)
+        print(f"linked {args.key} → site id {args.id} (next plan updates it instead of creating)")
+        return 0
+    if args.action == "fetch-list":
+        _print(sync.fetch_list(ws), True)
+        return 0
+    findings, path = sync.verify(ws)
+    print(f"wrote {path.relative_to(ws).as_posix()}")
+    return _report(findings, "sync verify", args.json)
+
+
+def cmd_export(args) -> int:
+    from . import export
+    ws = _ws(args)
+    if args.action == "next":
+        need, _ = export.walk(ws, args.course)
+        batch = need[: args.batch]
+        _print({"missing": len(need), "batch": batch}, True)
+        return 0
+    findings, path = export.build(ws, args.course)
+    print(f"wrote content/, blueprint.yaml, ledger keys and {path.relative_to(ws).as_posix()}")
+    return _report(findings, "export", args.json)
+
+
 def cmd_review(args) -> int:
     from . import review
     from .content import load_lessons
@@ -327,6 +382,24 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--json", action="store_true")
     s.add_argument("--path", default=".")
     s.set_defaults(func=cmd_test)
+
+    s = sub.add_parser("sync", help="publish through the MCP tools: plan, next, done, link, fetch-list, verify")
+    s.add_argument("action", choices=["plan", "next", "done", "link", "fetch-list", "verify"])
+    s.add_argument("n", nargs="?", type=int, help="done: the op number")
+    s.add_argument("--key", help="link: local key (course, c01, c01/l02, comp:multi_choice:<slug> …)")
+    s.add_argument("--id", type=int, help="done/link: the site id")
+    s.add_argument("--response", help="done: the MCP tool result (JSON text)")
+    s.add_argument("--json", action="store_true")
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_sync)
+
+    s = sub.add_parser("export", help="live course → workspace (revise mode): next, build")
+    s.add_argument("action", choices=["next", "build"])
+    s.add_argument("--course", type=int, required=True, help="site course id")
+    s.add_argument("--batch", type=int, default=25, help="next: how many reads to list")
+    s.add_argument("--json", action="store_true")
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_export)
 
     s = sub.add_parser("review", help="critic review loop: new-round, status, validate")
     s.add_argument("action", choices=["new-round", "status", "validate"])

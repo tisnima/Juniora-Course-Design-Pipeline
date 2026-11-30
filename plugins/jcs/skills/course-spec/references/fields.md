@@ -14,6 +14,8 @@ Keys are English; values may be Persian. "R#" refers to skill `retention-playboo
 | languages | list | must contain `fa` |
 | owner | str | the responsible author |
 | deadline | date | `YYYY-MM-DD` (Gregorian) |
+| tagline | str | optional until publishing: one line under the course title on the site |
+| description | str | optional until publishing: 2-3 sentences on the course page (`sync plan` blocks the course record while empty; or link an existing course with `sync link --key course --id N`) |
 
 ## audience
 `age_min`/`age_max` (6 ≤ min ≤ max ≤ 18), `prior_knowledge` (list),
