@@ -184,3 +184,45 @@ def qa_report(ws: Path) -> Path:
     report.parent.mkdir(exist_ok=True)
     report.write_text("\n".join(out) + "\n", encoding="utf-8")
     return report
+
+
+def audit_report(ws: Path) -> Path:
+    """reports/audit.md (revise mode): what is wrong with the live course, before the change-spec."""
+    import json
+    from collections import Counter
+    from . import analytics
+    lint = lint_workspace(ws)
+    tests = test_workspace(ws)
+    ex_path = ws / ".jcs" / "export" / "findings.json"
+    exported = json.loads(ex_path.read_text(encoding="utf-8")) if ex_path.exists() else []
+    findings = lint + tests
+    errors = [f for f in findings if f.severity == "error"]
+    by_rule = Counter(f.rule for f in findings)
+    out = ["# audit دورهٔ فعلی", "",
+           f"- خطای export: {sum(e['severity'] == 'error' for e in exported)} · lint/test: {len(errors)} خطا، "
+           f"{len(findings) - len(errors)} هشدار", ""]
+    bug = [e for e in exported if e["rule"] == "EX-002"]
+    if bug:
+        out += ["## فوری: سؤال‌هایی که روی سایت جواب اشتباه نشون می‌دن (mcp-gaps #4)", ""]
+        out += [f"- `{e['path']}`: {e['message']}" for e in bug] + [""]
+    has_data = any((ws / analytics.DIR / f"card-{c}.json").exists() for c in analytics.CARDS)
+    if has_data:
+        s = analytics.analyse(ws)
+        out += ["## شواهد Metabase", "",
+                f"- زیربخش‌های با ریزش ≥ {analytics.QUIT_BUG_PCT:.0f}٪: {len(s['bugs'])} · سؤال‌های first-try زیر "
+                f"{analytics.FIRST_TRY_MIN:.0f}٪: {len(s['hard_questions'])} · regex سخت‌گیر: {len(s['strict_regex'])}",
+                "- جزئیات: reports/analytics.md", ""]
+        analytics.report(ws)
+    else:
+        out += ["## شواهد Metabase", "", "- هنوز import نشده (skill `course-analytics`).", ""]
+    out += ["## قاعده‌هایی که بیشتر نقض شدن", ""]
+    out += [f"- `{r}` × {n}" for r, n in by_rule.most_common(12)] or ["- هیچ"]
+    out += ["", "## همهٔ خطاها", ""]
+    out += [f"- `{f.rule}` `{f.path}`: {f.message}" for f in errors[:150]] or ["- هیچ"]
+    if len(errors) > 150:
+        out.append(f"- … و {len(errors) - 150} مورد دیگه (`lint --json`)")
+    out += ["", "## export", ""] + ([f"- `{e['rule']}` `{e['path']}`: {e['message']}" for e in exported] or ["- تمیز"])
+    p = ws / "reports" / "audit.md"
+    p.parent.mkdir(exist_ok=True)
+    p.write_text("\n".join(out) + "\n", encoding="utf-8")
+    return p

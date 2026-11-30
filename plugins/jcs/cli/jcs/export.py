@@ -269,6 +269,8 @@ def build(ws: Path, course_id: int) -> tuple[list[Finding], Path]:
            f"کامپوننت: {sum(1 for v in tree['components'].values() if v)}", ""]
     out += [f"- `{f.rule}` `{f.path}`: {f.message}" for f in findings] or ["- همهٔ کامپوننت‌ها پیدا شدن ✅"]
     out += ["", "blueprint.yaml فقط ساختار رو داره (بدون `teaches`/`assesses`)؛ در مرحلهٔ audit و change-spec کامل می‌شه."]
+    (ws / ".jcs" / "export" / "findings.json").write_text(
+        json.dumps([f.as_dict() for f in findings], ensure_ascii=False, indent=1), encoding="utf-8")
     p = ws / "reports" / "export.md"
     p.parent.mkdir(exist_ok=True)
     p.write_text("\n".join(out) + "\n", encoding="utf-8")

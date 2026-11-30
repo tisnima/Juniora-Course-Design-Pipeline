@@ -1,6 +1,6 @@
 {
   "name": "jcs",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Juniora Course Studio: spec-driven pipeline to write, review, test and publish Juniora courses through juniora-content-mcp.",
   "author": {
     "name": "Juniora content team"

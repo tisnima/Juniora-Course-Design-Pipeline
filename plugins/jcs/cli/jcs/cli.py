@@ -159,6 +159,9 @@ def cmd_report(args) -> int:
     from .report import pilot_report, qa_report
     if args.kind == "qa":
         print(f"wrote {qa_report(_ws(args))}")
+    elif args.kind == "audit":
+        from .report import audit_report
+        print(f"wrote {audit_report(_ws(args))}")
     else:
         print(f"wrote {pilot_report(_ws(args), args.lessons or None)}")
     return 0
@@ -217,6 +220,43 @@ def cmd_export(args) -> int:
     findings, path = export.build(ws, args.course)
     print(f"wrote content/, blueprint.yaml, ledger keys and {path.relative_to(ws).as_posix()}")
     return _report(findings, "export", args.json)
+
+
+def cmd_analytics(args) -> int:
+    from . import analytics
+    ws = _ws(args)
+    if args.action == "import":
+        if not args.card or not args.file:
+            raise SystemExit("analytics import --card 2920 <saved result.json>")
+        print(f"imported {analytics.import_card(ws, args.card, Path(args.file))} rows of card {args.card}")
+        return 0
+    print(f"wrote {analytics.report(ws)}")
+    return 0
+
+
+def cmd_retro(args) -> int:
+    from . import maint
+    print(f"wrote {maint.retro_stats(_ws(args))}")
+    return 0
+
+
+def cmd_calibrate(args) -> int:
+    from . import maint
+    ws = _ws(args)
+    if args.action == "plant":
+        if not args.target:
+            raise SystemExit("calibrate plant <c01/l02> [--seed N]")
+        run = maint.plant(ws, args.target, seed=args.seed)
+        key = json.loads((run / "calibration-key.json").read_text(encoding="utf-8"))
+        print(f"run: {run}")
+        print(f"planted {len(key['planted'])} errors for: " + ", ".join(sorted({p['critic'] for p in key['planted']})))
+        return 0
+    if not args.target:
+        raise SystemExit("calibrate score <run folder>")
+    result, path = maint.score(Path(args.target))
+    print(f"recall {result['total']} · " + ", ".join(f"{c} {r}" for c, r in sorted(result["recall"].items())))
+    print(f"wrote {path}")
+    return 0
 
 
 def cmd_review(args) -> int:
@@ -299,7 +339,22 @@ def cmd_spec_lint(args) -> int:
 
 
 def cmd_mcp(args) -> int:
-    from . import snapshots
+    from . import maint, snapshots
+    if args.action == "accept":
+        if not args.source:
+            raise SystemExit("mcp accept --from tools.json")
+        print(f"snapshot updated: {maint.mcp_accept(Path(args.source))} tools")
+        return 0
+    if args.action == "resources":
+        if not args.dir:
+            raise SystemExit("mcp resources --dir <folder with the saved resource .md files>")
+        diff = maint.resources_diff(Path(args.dir))
+        _print(diff, True)
+        return 1 if any(diff.values()) else 0
+    if args.action == "diff" and args.source:
+        diff = maint.mcp_diff_file(Path(args.source))
+        _print(diff, True)
+        return 1 if (diff["added"] or diff["removed"] or diff["changed"]) else 0
     client = _client(args)
     if args.action == "snapshot":
         _print(snapshots.mcp_snapshot(client), True)
@@ -401,6 +456,25 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--path", default=".")
     s.set_defaults(func=cmd_export)
 
+    s = sub.add_parser("analytics", help="Metabase evidence: import a saved card result, report")
+    s.add_argument("action", choices=["import", "report"])
+    s.add_argument("file", nargs="?")
+    s.add_argument("--card", type=int, choices=[2917, 2920, 2921])
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_analytics)
+
+    s = sub.add_parser("retro", help="review and gate statistics of a course")
+    s.add_argument("action", choices=["stats"])
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_retro)
+
+    s = sub.add_parser("calibrate", help="critic calibration: plant errors in a lesson copy, score recall")
+    s.add_argument("action", choices=["plant", "score"])
+    s.add_argument("target", nargs="?", help="plant: lesson key; score: the run folder")
+    s.add_argument("--seed", type=int, default=1)
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_calibrate)
+
     s = sub.add_parser("review", help="critic review loop: new-round, status, validate")
     s.add_argument("action", choices=["new-round", "status", "validate"])
     s.add_argument("lesson", nargs="?", help="c01/l02 (status/validate: all lessons when omitted)")
@@ -409,7 +483,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_review)
 
     s = sub.add_parser("report", help="gate reports")
-    s.add_argument("kind", choices=["pilot", "qa"])
+    s.add_argument("kind", choices=["pilot", "qa", "audit"])
     s.add_argument("lessons", nargs="*", help="c01/l01 … (default: blueprint `pilot`, else the first lesson)")
     s.add_argument("--path", default=".")
     s.set_defaults(func=cmd_report)
@@ -434,8 +508,12 @@ def build_parser() -> argparse.ArgumentParser:
     sr.add_argument("spec", nargs="?", default="spec.yaml")
     sr.set_defaults(func=cmd_spec_render)
 
-    s = sub.add_parser("mcp", help="snapshot or diff the live MCP tool list")
-    s.add_argument("action", choices=["snapshot", "diff"])
+    s = sub.add_parser("mcp", help="MCP change detection: diff/accept a saved tool list, compare resources")
+    s.add_argument("action", choices=["snapshot", "diff", "accept", "resources"],
+                   help="diff --from tools.json (no token needed); accept --from tools.json; "
+                        "resources --dir saved/; snapshot and plain diff need a token")
+    s.add_argument("--from", dest="source", help="tools.json written by the agent from its live tool list")
+    s.add_argument("--dir", help="resources: folder with the saved resource .md files")
     s.set_defaults(func=cmd_mcp)
 
     s = sub.add_parser("catalog", help="tracks/courses snapshot: import saved MCP list responses")

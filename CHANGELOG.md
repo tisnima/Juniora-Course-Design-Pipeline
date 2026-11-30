@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.10.0 (2026-11-30), M5 revise, analytics, maintenance
+- `/jcs:revise <id|slug> "<request>"`: export → audit → change-spec → gate 0; skill
+  course-revision (subtypes, scope/frozen, smallest change, keys keep site ids).
+  `report audit` → reports/audit.md (EX-002 MCQ bug first, rule histogram, Metabase).
+- `/jcs:analyze`, agent analyst, skill course-analytics: cards 2920 / 2917 / 2921 by course
+  slug; `analytics import|report` maps rows to local keys, flags R11 / R8 / R9 and scores
+  predictions (Spearman of churn risk vs real quit %, first-try error of the simulator).
+- `/jcs:retro` + `retro stats`; `/jcs:calibrate` + `calibrate plant|score` (planted errors,
+  recall per critic, target 0.8); `/jcs:mcp-changed` + `mcp diff --from`, `mcp accept`,
+  `mcp resources` (no token); `/jcs:refresh-catalog`; skill jcs-maintenance.
+- Skill evals in plugins/jcs/evals (5 cases; `claude plugin eval plugins/jcs`).
+- CONTRIBUTING.fa.md is now the second author's guide. Tests: 266.
+
 ## 0.9.0 (2026-11-30), M4b export, sync, publish
 - `payloads.py`: workspace → exact MCP payloads (schemas read live on 2026-11-30), stable
   local keys, `$ref:` parents, content hashes.

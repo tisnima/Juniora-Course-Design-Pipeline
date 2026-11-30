@@ -2,7 +2,7 @@
 
 پلن کامل: `docs/plan.md`. هر وقت یه مرحله تموم شد، این فایل همراه همون commit به‌روز می‌شه.
 
-**الان کجاییم (۲۰۲۶-۱۱-۳۰):** M1، M2، گیت ۰، M3، بازکردن گیت، بریف متنی، پوشهٔ ورودی‌ها و انتخاب pilot کامل و commit شدن (نسخهٔ 0.9.0، 257 تست). M4 کامل شد (منتقدها، export، sync، انتشار). بعدی: M5. دورهٔ آزمایشی `vibe-coding` در گیت ۱ منتظر بررسی توئه.
+**الان کجاییم (۲۰۲۶-۱۱-۳۰):** M1، M2، گیت ۰، M3، بازکردن گیت، بریف متنی، پوشهٔ ورودی‌ها و انتخاب pilot کامل و commit شدن (نسخهٔ 0.10.0، 266 تست). M1 تا M5 کامل شدن. بعدی: آزمایش‌های انتها‌به‌انتها روی دوره‌های واقعی. دورهٔ آزمایشی `vibe-coding` در گیت ۱ منتظر بررسی توئه.
 
 ## M1: پایه ✅ (commit `6796281`)
 - [x] ریپوی git، اسکلت پلاگین `jcs` و marketplace `juniora`
@@ -66,14 +66,14 @@
 - [x] `manual-steps.md` از روی `mcp-gaps.yaml`
 - [x] گیت ۳ و فرمان `/jcs:publish`
 
-## M5: اصلاح دوره و نگهداری ⬜
-- [ ] skill `course-revision` و `/jcs:revise` (export → audit → change-spec)
-- [ ] skill `course-analytics` و `/jcs:analyze` (کارت‌های Metabase با فیلتر دوره)
-- [ ] skill `jcs-maintenance`، `/jcs:mcp-changed`، `/jcs:retro`، `/jcs:refresh-catalog`
-- [ ] ایجنت `analyst`
-- [ ] کالیبره کردن منتقدها با خطای کاشته‌شده (`jcs critic-calibrate`)
-- [ ] evalهای skill
-- [ ] راهنمای نفر دوم
+## M5: اصلاح دوره و نگهداری ✅ (0.10.0)
+- [x] skill `course-revision` و `/jcs:revise` (export → audit → change-spec)
+- [x] skill `course-analytics` و `/jcs:analyze` (کارت‌های 2920، 2917، 2921 با فیلتر دوره)
+- [x] skill `jcs-maintenance`، `/jcs:mcp-changed`، `/jcs:retro`، `/jcs:refresh-catalog`
+- [x] ایجنت `analyst`
+- [x] کالیبره کردن منتقدها با خطای کاشته‌شده (`/jcs:calibrate`، `calibrate plant|score`)
+- [x] evalهای skill (۵ case؛ هنوز اجرا نشده چون هزینهٔ مدل داره)
+- [x] راهنمای نفر دوم (`CONTRIBUTING.fa.md`)
 
 ## تست‌های انتها‌به‌انتهای پلن ⬜
 - [ ] revise فقط-خواندنی: export دورهٔ ۳۷ (کدآپ‌استارتر) و audit؛ باید مشکل‌های شناخته‌شده رو پیدا کنه

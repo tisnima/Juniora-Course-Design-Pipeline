@@ -219,8 +219,8 @@ def stale_gates(ws: Path, state: dict | None = None) -> list[str]:
 
 NEXT = {
     "intake": ("agent", "Decide the mode, then fill spec.yaml (stage spec)."),
-    "export": ("agent", "Export the live course into content/ (jcs export, M4)."),
-    "audit": ("agent", "Run QA + Metabase funnel on the exported course; write reports/audit.md."),
+    "export": ("agent", "Export the live course (subagent exporter: export next → reads → export build)."),
+    "audit": ("agent", "Analyst pulls Metabase cards, then `report audit` writes reports/audit.md."),
     "change-spec": ("agent", "Write the revise block of spec.yaml from the audit."),
     "spec": ("human", "Gate 0: review spec.md, then /jcs:approve spec [note]."),
     "product-fit": ("agent", "Place the course in its track: overlaps, prerequisites (blueprint.fit)."),
@@ -231,7 +231,7 @@ NEXT = {
     "course-qa": ("agent", "Run jcs lint + jcs test on the whole course."),
     "sync-plan": ("human", "Gate 3: review reports/sync-plan.md, then /jcs:approve publish."),
     "apply-verify": ("agent", "Write to the site in order, verify, then list manual panel steps."),
-    "retro": ("agent", "Retro + analytics after launch."),
+    "retro": ("agent", "After launch: /jcs:analyze, then /jcs:retro."),
 }
 
 

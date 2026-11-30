@@ -136,3 +136,22 @@ def test_brief_template_covers_the_spec_sections():
     assert heads[0].startswith("موضوع") and len(heads) >= 8
     for word in ("برای کی", "بعد از دوره", "اندازه", "نباید"):
         assert any(word in h for h in heads), word
+
+
+def test_eval_cases_are_well_formed():
+    cases = sorted(p for p in (PLUGIN / "evals").iterdir() if p.is_dir() and p.name != "results")
+    assert len(cases) >= 5
+    for c in cases:
+        meta, body = frontmatter(c / "prompt.md")
+        assert meta["max_turns"] and "Skill" in meta["allowed_tools"] and body.strip(), c.name
+        graders = list((c / "graders").glob("*.md"))
+        assert graders, c.name
+        for g in graders:
+            gm, gb = frontmatter(g)
+            assert gm["type"] == "llm" and gb.strip(), g
+
+
+def test_every_command_mentioned_in_contributing_exists():
+    text = (ROOT / "CONTRIBUTING.fa.md").read_text(encoding="utf-8")
+    for name in re.findall(r"`/jcs:([a-z-]+)", text):
+        assert (PLUGIN / "commands" / f"{name}.md").exists(), name

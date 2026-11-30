@@ -10,7 +10,7 @@
 پلن کامل در فایل `docs/plan.md` است.
 پیشرفت کار و کارهای باز: `docs/CHECKLIST.fa.md`.
 
-## وضعیت (نسخهٔ 0.5.0، M3 کامل)
+## وضعیت (نسخهٔ 0.10.0، M1 تا M5 کامل)
 | بخش | وضعیت |
 |---|---|
 | اسکلت پلاگین و marketplace | ✅ |
@@ -21,7 +21,12 @@
 | M2: `/jcs:new`، `/jcs:continue`، `/jcs:status`، `/jcs:approve`؛ ایجنت‌های `spec-author` و `course-architect`؛ skillهای `jcs-pipeline`، `course-design`، `retention-playbook`؛ `blueprint lint/render` (BP-001…020) و `status` | ✅ |
 | M3a: `scaffold`، `lint`، `test`، `report pilot`؛ skillهای نوشتن درس، نگارش فارسی، درستی علمی، CC و کامپوننت‌های دیگه؛ ایجنت‌های `lesson-writer` و `component-builder`؛ گیت ۲ | ✅ |
 | M3b: `design css`، `wp build/measure`، کیت وب‌پریوی (۱۷ قالب)؛ skillهای وب‌پریوی، چت‌بات، رسانه، دیزاین‌سیستم؛ ایجنت `media-designer` | ✅ |
-| QA و انتشار (M4)، اصلاح دوره و analytics (M5) | بعدی |
+| M4a: حلقهٔ منتقدها (۷ منتقد + داور)، چک‌لیست‌ها، `review`، `report qa`، `/jcs:qa` | ✅ |
+| M4b: `export`، `sync plan/next/done/verify`، ایجنت‌های `publisher` و `exporter`، `/jcs:publish`، گیت ۳ | ✅ |
+| M5: `/jcs:revise`، `/jcs:analyze` (Metabase)، `/jcs:retro`، `/jcs:mcp-changed`، `/jcs:calibrate`، `/jcs:refresh-catalog`، evalهای skill | ✅ |
+| آزمایش انتها‌به‌انتها روی دوره‌های واقعی | بعدی (`docs/CHECKLIST.fa.md`) |
+
+همهٔ فرمان‌ها و روال کار نفر دوم: `CONTRIBUTING.fa.md`.
 
 ## نصب (برای هر دو نفر)
 ```text
