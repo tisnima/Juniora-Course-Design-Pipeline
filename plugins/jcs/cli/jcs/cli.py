@@ -156,8 +156,43 @@ def cmd_test(args) -> int:
 
 
 def cmd_report(args) -> int:
-    from .report import pilot_report
-    print(f"wrote {pilot_report(_ws(args), args.lessons or None)}")
+    from .report import pilot_report, qa_report
+    if args.kind == "qa":
+        print(f"wrote {qa_report(_ws(args))}")
+    else:
+        print(f"wrote {pilot_report(_ws(args), args.lessons or None)}")
+    return 0
+
+
+def cmd_review(args) -> int:
+    from . import review
+    from .content import load_lessons
+    from .report import lesson_statuses
+    ws = _ws(args)
+    if args.action == "new-round":
+        if not args.lesson:
+            raise SystemExit("review new-round <c01/l02>")
+        lessons = load_lessons(ws, args.lesson)
+        if not lessons:
+            raise SystemExit(f"{args.lesson}: no such lesson")
+        types = {c.get("type") for c in lessons[0].components.values()}
+        n, d, critics = review.new_round(ws, args.lesson, types)
+        if n > review.MAX_ROUNDS:
+            print(f"warning: round {n} is beyond the {review.MAX_ROUNDS}-round limit; escalate instead")
+        print(f"round {n}: {d.relative_to(ws).as_posix()}")
+        print("critics: " + ", ".join(critics))
+        return 0
+    if args.action == "validate":
+        findings = []
+        for le in load_lessons(ws, args.lesson):
+            for n in review.rounds(ws, le.key):
+                findings += review.validate_round(ws, le.key, n)
+        return _report(findings, "reviews", args.json)
+    sts = lesson_statuses(ws, args.lesson)
+    if args.json:
+        _print([s.as_dict() for s in sts], True)
+    else:
+        print(review.format_status(sts))
     return 0
 
 
@@ -293,8 +328,15 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--path", default=".")
     s.set_defaults(func=cmd_test)
 
+    s = sub.add_parser("review", help="critic review loop: new-round, status, validate")
+    s.add_argument("action", choices=["new-round", "status", "validate"])
+    s.add_argument("lesson", nargs="?", help="c01/l02 (status/validate: all lessons when omitted)")
+    s.add_argument("--json", action="store_true")
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_review)
+
     s = sub.add_parser("report", help="gate reports")
-    s.add_argument("kind", choices=["pilot"])
+    s.add_argument("kind", choices=["pilot", "qa"])
     s.add_argument("lessons", nargs="*", help="c01/l01 … (default: blueprint `pilot`, else the first lesson)")
     s.add_argument("--path", default=".")
     s.set_defaults(func=cmd_report)

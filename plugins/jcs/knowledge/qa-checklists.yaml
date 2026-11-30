@@ -1,0 +1,77 @@
+# QA checklists of the jcs review loop. Every critic issue cites one id from here.
+# `machine` items are decided by `jcs lint` / `jcs test` (critics do not repeat them);
+# `review` items need judgement. `severity` is the default; a critic may lower it with a
+# reason, never raise a minor item to blocker. Rules R1-R23: skill retention-playbook.
+version: 1
+severities: [blocker, major, minor]
+critics:
+  pedagogy:
+    rubric: [alignment, sequencing, cognitive_load]
+    items:
+      - {id: PED-01, check: "Every question assesses only what was taught at or before its step (in this lesson or earlier)", severity: blocker, rule: R22}
+      - {id: PED-02, check: "Intuition before definition; a worked example before the learner has to produce", severity: major}
+      - {id: PED-03, check: "At most the target number of new concepts; no concept used before it is introduced", severity: major, rule: R19}
+      - {id: PED-04, check: "Every syntax rule (quotes, brackets, case) is taught before it is assessed", severity: blocker, rule: R19}
+      - {id: PED-05, check: "Difficulty rises gently: guided practice before independent check", severity: major}
+      - {id: PED-06, check: "Known misconceptions of the spec are addressed, not reinforced", severity: major}
+      - {id: PED-07, check: "Theory text does not repeat the question's own example (no answer leak)", severity: major, rule: R22}
+      - {id: PED-08, check: "The lesson goal (what the learner builds) is reached by the end", severity: major, rule: R15}
+  language:
+    rubric: [register, clarity, correctness]
+    items:
+      - {id: LANG-01, check: "Spoken warm register with «تو»; no written/official forms the linter misses", severity: major}
+      - {id: LANG-02, check: "Sentences a 9-16 year old understands on first read; no unexplained jargon", severity: major}
+      - {id: LANG-03, check: "Academy orthography in cases the linter cannot see (compounds, ezafe on pronounced ه, به/بی exceptions)", severity: minor}
+      - {id: LANG-04, check: "English terms introduced once as «فارسی (*english*)», then Persian", severity: minor}
+      - {id: LANG-05, check: "No machine-translated or stiff phrasing; varied sentence openings", severity: minor}
+      - {id: LANG-06, check: "Feedback texts (right/wrong) are short, kind and say what to do next", severity: major, rule: R7}
+  accuracy:
+    rubric: [correctness, consistency]
+    items:
+      - {id: ACC-01, check: "Every factual or technical claim is true for the stated tool/version", severity: blocker}
+      - {id: ACC-02, check: "Code shown in text does what the text says (output, error, behaviour)", severity: blocker}
+      - {id: ACC-03, check: "No contradiction with earlier lessons (same term, same rule, same example values)", severity: major}
+      - {id: ACC-04, check: "Simplifications do not create a misconception the learner must unlearn later", severity: major}
+      - {id: ACC-05, check: "Sensitive-topic rules of the spec are kept (e.g. hacking: defensive only, fictional brands)", severity: blocker}
+      - {id: ACC-06, check: "Glossary terms are used consistently across the course", severity: minor}
+  engagement:
+    rubric: [hooks, variety, momentum]
+    items:
+      - {id: ENG-01, check: "Every section opens with action, an image or a question, not dry text", severity: major, rule: R1}
+      - {id: ENG-02, check: "Every section ends with a hook into the next one", severity: major, rule: R1}
+      - {id: ENG-03, check: "Something visible is built within the first 2 minutes of lesson 1 / early in each lesson", severity: major, rule: R4}
+      - {id: ENG-04, check: "No syllabus, goal list or admin text at a start", severity: blocker, rule: R6}
+      - {id: ENG-05, check: "Format varies; no three text-only steps in a row", severity: minor}
+      - {id: ENG-06, check: "The learner is the maker (narrative role kept); the lesson ends with an open problem or next-lesson hook", severity: minor, rule: R21}
+      - {id: ENG-07, check: "Video/external game rules: short, not opening a section, followed by an interaction", severity: major, rule: R5}
+  learner:
+    rubric: [clarity_for_age, no_stuck_points, session_fit]
+    items:
+      - {id: SIM-01, check: "A persona would quit here (boredom, confusion, wall of text)", severity: major, rule: R1}
+      - {id: SIM-02, check: "A persona gets stuck: predicted first-try below 50% on a question", severity: blocker, rule: R8}
+      - {id: SIM-03, check: "A question looks scary or unclear before answering (persona would leave without answering)", severity: major, rule: R10}
+      - {id: SIM-04, check: "Session takes clearly longer than the 10-15 minute target", severity: major, rule: R15}
+      - {id: SIM-05, check: "On a 360 px phone the step needs too much scrolling or a component does not fit", severity: minor, rule: R23}
+  cc-breaker:
+    rubric: []
+    items:
+      - {id: CCB-01, check: "A second arrangement of buttons is also correct (beyond what jcs test finds: equivalent outputs, whitespace)", severity: blocker, rule: R19}
+      - {id: CCB-02, check: "A common child mistake has no specific wrong_answer_text", severity: major, rule: R7}
+      - {id: CCB-03, check: "The trap button is also a plausible correct answer in some reading", severity: blocker}
+      - {id: CCB-04, check: "Blanks test syntax not taught yet, or too many blanks for this point of the course", severity: major, rule: R8}
+  question-breaker:
+    rubric: []
+    items:
+      - {id: QB-01, check: "MCQ: another choice is also correct under a reasonable reading", severity: blocker, rule: R20}
+      - {id: QB-02, check: "MCQ: the answer is guessable without the lesson (longest choice, grammar cue, odd one out)", severity: major}
+      - {id: QB-03, check: "MCQ: negative or trick wording, «همهٔ موارد», or a question outside the lesson", severity: major, rule: R20}
+      - {id: QB-04, check: "Completion: a correct answer a child would type is rejected by the regex", severity: blocker, rule: R9}
+      - {id: QB-05, check: "Completion: a wrong answer is accepted by the regex", severity: major, rule: R9}
+      - {id: QB-06, check: "Completion: the answer is not unique enough; should be an MCQ", severity: major, rule: R9}
+machine:
+  # decided by the CLI; listed so reports can name them next to review items
+  - {id: LS, check: "lesson structure and tokens (jcs lint LS-001…012)"}
+  - {id: LL, check: "Persian style and Academy orthography (jcs lint LL-001…016)"}
+  - {id: LC, check: "component rules (jcs lint LC-001…008)"}
+  - {id: LX, check: "course-level checks (jcs lint LX-001…003)"}
+  - {id: T, check: "code runs, code-completion arrangements, judges, web previews (jcs test T-001…005)"}

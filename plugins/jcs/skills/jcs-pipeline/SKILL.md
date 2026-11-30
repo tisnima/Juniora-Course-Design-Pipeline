@@ -46,7 +46,11 @@ the `mcp__juniora-content-mcp__*` tools (OAuth); skill `juniora-mcp-guide` has t
 | blueprint | subagent `course-architect` | `CLI blueprint lint` exits 0 and `CLI blueprint render` wrote blueprint.md → **gate 1** |
 | pilot | subagents `lesson-writer`, then `component-builder` and `media-designer` (parallel) for the PILOT lessons only (blueprint `pilot`, default the first lesson) | `CLI lint --lesson <key>` and `CLI test --lesson <key>` have no errors for every pilot lesson and `CLI report pilot` wrote reports/qa-pilot.md → **gate 2** |
 | production | one `lesson-writer` + one `component-builder` per remaining lesson, in parallel (background) | every lesson lint/test clean |
-| review … retro | M4-M5 | not available yet: tell the user which milestone adds it |
+| review | for every lesson (in parallel across lessons): the loop of skill `qa-review` (critics in parallel → writer responses → arbiter), max 3 rounds | `CLI review status` shows PASS or ESCALATE for every lesson |
+| course-qa | you | `CLI lint` (course checks LX) and `CLI test` without errors, `CLI report qa` wrote reports/qa.md |
+| sync-plan | you (skill `sync-publish`) | `CLI sync plan` wrote reports/sync-plan.md and manual-steps.md → **gate 3** |
+| apply-verify | subagent `publisher` | every op done, `CLI sync verify` clean, manual steps handed to the human |
+| retro | you (`/jcs:retro`) | lessons-learned.md written; house-rule proposals shown to the human |
 
 Run each stage, verify its "done when" yourself (run the command; do not trust a
 subagent's claim), then `set-stage` to the next one. Spawn `spec-author` and

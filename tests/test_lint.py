@@ -86,6 +86,17 @@ def b_ll013(ws): edit_step(ws, "s1-02", "حالا ببینیم", "حالا بل�
 def b_ll014(ws): edit_step(ws, "s1-02", "حالا ببینیم", "حالا برنامه‌ی ربات رو ببینیم")
 def b_ll015(ws): edit_step(ws, "s1-02", "حالا ببینیم", "حالا خانهها رو ببینیم")
 def b_ll016(ws): edit_step(ws, "s1-02", "حالا ببینیم", "حالا ‌ ببینیم")
+def b_lx001(ws):
+    bp = ws / "blueprint.yaml"
+    data = yaml.safe_load(bp.read_text(encoding="utf-8"))
+    data["chapters"][0]["lessons"].append({"id": "l02", "title": "دوم", "sections": []})
+    bp.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+def b_lx002(ws):
+    for s in ("x1", "x2"):
+        data = {"type": "interactive", "slug": s, "title": "t", "choices": ["a", "b"], "contents": ["a", "b"]}
+        (ws / LESSON / "components" / f"{s}.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
+def b_lx003(ws):
+    (ws / "spec.yaml").write_text(yaml.safe_dump({"components": {"max": {"completion": 0}}}), encoding="utf-8")
 def b_lc001(ws): edit_comp(ws, "t-q1", title=None)
 def b_lc002(ws): edit_comp(ws, "t-q1", correct=[0, 1])
 def b_lc003(ws):
@@ -124,6 +135,7 @@ LINT_CASES = [
     ("LC-001", "error", b_lc001), ("LC-002", "error", b_lc002), ("LC-003", "warning", b_lc003),
     ("LC-004", "error", b_lc004), ("LC-005", "error", b_lc005), ("LC-006", "error", b_lc006),
     ("LC-007", "error", b_lc007), ("LC-008", "error", b_lc008),
+    ("LX-001", "error", b_lx001), ("LX-002", "warning", b_lx002), ("LX-003", "error", b_lx003),
 ]
 
 

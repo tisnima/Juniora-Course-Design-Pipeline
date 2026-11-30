@@ -2,7 +2,7 @@
 
 پلن کامل: `docs/plan.md`. هر وقت یه مرحله تموم شد، این فایل همراه همون commit به‌روز می‌شه.
 
-**الان کجاییم (۲۰۲۶-۱۱-۳۰):** M1، M2، گیت ۰، M3، بازکردن گیت، بریف متنی، پوشهٔ ورودی‌ها و انتخاب pilot کامل و commit شدن (نسخهٔ 0.7.1، 232 تست). بعدی: M4 (منتقدها، QA، export و sync). دورهٔ آزمایشی `vibe-coding` در گیت ۱ منتظر بررسی توئه.
+**الان کجاییم (۲۰۲۶-۱۱-۳۰):** M1، M2، گیت ۰، M3، بازکردن گیت، بریف متنی، پوشهٔ ورودی‌ها و انتخاب pilot کامل و commit شدن (نسخهٔ 0.8.0، 246 تست). M4a (حلقهٔ منتقدها) کامل شد. بعدی: M4b (export، sync، انتشار) و M5. دورهٔ آزمایشی `vibe-coding` در گیت ۱ منتظر بررسی توئه.
 
 ## M1: پایه ✅ (commit `6796281`)
 - [x] ریپوی git، اسکلت پلاگین `jcs` و marketplace `juniora`
@@ -53,17 +53,18 @@
 - [x] `wp measure`: اندازه‌گیری وب‌پریوی در ۳ اندازه با Playwright (اختیاری)
 - [x] گیت ۲: `report pilot` → reports/qa-pilot.md
 
-## M4: QA و انتشار ⬜
-- [ ] ایجنت‌های منتقد: pedagogy، language، accuracy، engagement
-- [ ] `learner-simulator` (پنج پرسونا)
-- [ ] منتقدهای حمله‌ای: `cc-breaker`، `mcq-breaker`، regex breaker
-- [ ] `qa-arbiter` و حلقهٔ سازنده و منتقد (حداکثر ۳ دور)
-- [ ] skill `qa-checklists` و `jcs report`
+## M4: QA و انتشار (M4a ✅ نسخهٔ 0.8.0)
+- [x] ایجنت‌های منتقد: pedagogy، language، accuracy، engagement
+- [x] `learner-simulator` (پنج پرسونا)
+- [x] منتقدهای حمله‌ای: `cc-breaker` و `question-breaker` (چندگزینه‌ای + regex جای خالی)
+- [x] `qa-arbiter` و حلقهٔ سازنده و منتقد (حداکثر ۳ دور)، `jcs review`
+- [x] چک‌لیست‌ها (`knowledge/qa-checklists.yaml`)، skill `qa-review`، `report qa`، lint سطح دوره LX
+- [x] `/jcs:qa`
 - [ ] `jcs export` (از سایت به workspace)
 - [ ] skill `sync-publish`: `sync plan/apply/verify` با ابزارهای MCP
 - [ ] ایجنت `publisher` (تنها ایجنت با اجازهٔ نوشتن)
 - [ ] `manual-steps.md` از روی `mcp-gaps.yaml`
-- [ ] گیت ۳ و فرمان‌های `/jcs:qa`، `/jcs:publish`
+- [ ] گیت ۳ و فرمان `/jcs:publish`
 
 ## M5: اصلاح دوره و نگهداری ⬜
 - [ ] skill `course-revision` و `/jcs:revise` (export → audit → change-spec)

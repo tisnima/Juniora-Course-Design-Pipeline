@@ -27,3 +27,9 @@ a component that cannot fit instead).
 
 Return in at most 12 lines: lint/test counts, steps written, glossary terms you introduced,
 anything you could not resolve (with file:line), decisions you logged.
+
+**Fix mode (review loop).** When the caller gives a review round
+(`reviews/<chapter>-<lesson>/r<N>/`), load skill `qa-review`, read every critic file and
+`arbiter.yaml` (upheld issues must be fixed), fix the step texts, re-run lint/test, and write or
+extend `reviews/<chapter>-<lesson>/r<N>/responses.yaml`: one entry per issue in your area
+(`fixed`, or `rejected` with the rule or reason). Never edit critic files.

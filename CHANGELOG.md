@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.0 (2026-11-30), M4a review loop
+- Critic agents: reviewer-pedagogy, reviewer-language, reviewer-accuracy,
+  reviewer-engagement, learner-simulator (5 K-12 personas from juniora-skill),
+  cc-breaker, question-breaker (MCQ + completion regex), qa-arbiter.
+- `knowledge/qa-checklists.yaml`: PED, LANG, ACC, ENG, SIM, CCB, QB items with default
+  severity, playbook rule and the rubric of each critic.
+- Skill qa-review: blind critics in parallel, one YAML per critic per round under
+  reviews/, writer responses (fixed/rejected), arbiter rulings, max 3 rounds.
+- `review new-round|status|validate` (RV-001…003; verdicts NOT_STARTED, NEEDS_CRITICS,
+  NEEDS_RESPONSES, NEEDS_ARBITER, NEXT_ROUND, PASS, ESCALATE).
+- `report qa` → reports/qa.md (escalations first, review table, first-try < 50 %, lint/test,
+  churn risk). Course-level lint LX-001…003. `/jcs:qa`. Writers have a fix mode.
+  Tests: 246.
+
 ## 0.7.1 (2026-11-30), production order option
 - `state production --by lesson|phase --order "web_preview, text, components+media"`:
   the default stays lesson by lesson, text then components + media; the human can change

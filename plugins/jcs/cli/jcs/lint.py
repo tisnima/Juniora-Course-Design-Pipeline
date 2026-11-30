@@ -54,6 +54,9 @@ RULES = {
     "LC-006": "chatbot rules (no initial_message, safety block, message cap)",
     "LC-007": "interactive rules (2-4 choices, one content per choice)",
     "LC-008": "web preview file missing",
+    "LX-001": "blueprint lesson has no content folder (course-level)",
+    "LX-002": "more than one chatbot / interactive in a chapter (written content)",
+    "LX-003": "component count above the spec cap (written content)",
 }
 
 KNOWN_FENCES = {"python-editor", "cpp-editor", "python", "cpp", "html", "css", "js", "javascript", "json",
@@ -411,4 +414,33 @@ def lint_workspace(ws: Path, only: str | None = None, ignore: set[str] | None = 
         if skewed or len(positions) < min(n_pos, 3):
             ctx.add("LC-003", "warning", "components", f"correct positions {dict(sorted(positions.items()))} "
                     f"over {total} MCQs; spread them evenly (R20)")
+    if only is None:
+        course_checks(ctx, ws, bp or {}, lessons)
     return ctx.findings
+
+
+def course_checks(ctx: _Ctx, ws: Path, bp: dict, lessons: list[Lesson]) -> None:
+    """Checks that need the whole course (run by `lint` without --lesson)."""
+    have = {le.key for le in lessons}
+    for ch in bp.get("chapters") or []:
+        for le in (ch or {}).get("lessons") or []:
+            key = f"{ch.get('id')}/{le.get('id')}"
+            if key not in have:
+                ctx.add("LX-001", "error", key, "in the blueprint but not written yet (scaffold + write it)")
+    per_chapter: dict[str, Counter] = {}
+    totals: Counter = Counter()
+    for le in lessons:
+        for comp in le.components.values():
+            t = comp.get("type")
+            totals[t] += 1
+            per_chapter.setdefault(le.chapter, Counter())[t] += 1
+    for chapter, counts in sorted(per_chapter.items()):
+        for t in ("chatbot", "interactive"):
+            if counts[t] > 1:
+                ctx.add("LX-002", "warning", chapter, f"{counts[t]} {t} components in one chapter (max 1)")
+    spec_path = ws / "spec.yaml"
+    spec = yaml.safe_load(spec_path.read_text(encoding="utf-8")) if spec_path.exists() else {}
+    caps = ((spec or {}).get("components") or {}).get("max") or {}
+    for t, n in sorted(totals.items()):
+        if isinstance(caps.get(t), int) and n > caps[t]:
+            ctx.add("LX-003", "error", "components", f"{n} {t} written; spec cap is {caps[t]}")

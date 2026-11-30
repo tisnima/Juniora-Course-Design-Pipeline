@@ -26,3 +26,9 @@ self-explanatory; the writer will fit the text around it.
 
 Return in at most 10 lines: components done per type, lint/test counts, the predicted
 first-try of each question (rough %, with one reason), and anything unresolved.
+
+**Fix mode (review loop).** When the caller gives a review round
+(`reviews/<chapter>-<lesson>/r<N>/`), load skill `qa-review`, read every critic file and
+`arbiter.yaml` (upheld issues must be fixed), fix the components, re-run lint/test, and write or
+extend `reviews/<chapter>-<lesson>/r<N>/responses.yaml`: one entry per issue in your area
+(`fixed`, or `rejected` with the rule or reason). Never edit critic files.

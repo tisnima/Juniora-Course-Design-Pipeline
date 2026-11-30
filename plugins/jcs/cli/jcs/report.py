@@ -122,3 +122,65 @@ def pilot_report(ws: Path, lesson_keys: str | list[str] | None = None) -> Path:
     report.parent.mkdir(exist_ok=True)
     report.write_text("\n".join(out) + "\n", encoding="utf-8")
     return report
+
+
+def lesson_statuses(ws: Path, only: str | None = None) -> list:
+    """Review status of every written lesson (or one), with its own lint/test error count."""
+    from . import review
+    spec_path = ws / "spec.yaml"
+    spec = yaml.safe_load(spec_path.read_text(encoding="utf-8")) if spec_path.exists() else {}
+    rubric_min = (((spec or {}).get("acceptance") or {}).get("qa") or {}).get("rubric_min", review.RUBRIC_MIN)
+    out = []
+    for le in load_lessons(ws, only):
+        types = {c.get("type") for c in le.components.values()}
+        errs = sum(f.severity == "error" for f in lint_workspace(ws, le.key) + test_workspace(ws, le.key))
+        out.append(review.status(ws, le.key, types, errs, rubric_min=rubric_min))
+    return out
+
+
+def qa_report(ws: Path) -> Path:
+    """reports/qa.md: the course-level QA page shown before the sync plan (gate 3)."""
+    lint = lint_workspace(ws)
+    tests = test_workspace(ws)
+    findings = lint + tests
+    errors = [f for f in findings if f.severity == "error"]
+    warns = [f for f in findings if f.severity == "warning"]
+    sts = lesson_statuses(ws)
+    bp_path = ws / "blueprint.yaml"
+    bp = yaml.safe_load(bp_path.read_text(encoding="utf-8")) if bp_path.exists() else {}
+    passed = sum(s.verdict == "PASS" for s in sts)
+    escalated = [s for s in sts if s.verdict == "ESCALATE"]
+    out = ["# QA دوره", "",
+           f"- درس‌نامه‌ها: {len(sts)} · PASS: {passed} · نیاز به نظر تو (ESCALATE): {len(escalated)}",
+           f"- lint و test کل دوره: {len(errors)} خطا، {len(warns)} هشدار", ""]
+    if escalated:
+        out += ["## نیاز به نظر تو", ""]
+        for s in escalated:
+            out.append(f"### `{s.lesson}` (بعد از {s.round} دور)")
+            out += [f"- **{i['severity']}** `{i['checklist']}` {i['where']}: {i['evidence']} ({i['state']})"
+                    for i in s.open_issues if i["severity"] in ("blocker", "major")] or ["- (فقط امتیاز rubric پایینه)"]
+            out.append("")
+    out += ["## وضعیت ریویو هر درس‌نامه", "",
+            "| درس‌نامه | دور | وضعیت | blocker/major باز | کمترین امتیاز | خطای lint/test | منتقد جامانده |",
+            "|---|---|---|---|---|---|---|"]
+    for s in sts:
+        hard = sum(i["severity"] in ("blocker", "major") for i in s.open_issues)
+        out.append(f"| `{s.lesson}` | {s.round} | {s.verdict} | {hard} | "
+                   f"{s.min_score if s.min_score is not None else '-'} | {s.machine_errors} | "
+                   f"{', '.join(s.missing_critics) or '-'} |")
+    low = []
+    for s in sts:
+        for p in s.personas:
+            for slug, v in (p.get("first_try") or {}).items():
+                if isinstance(v, (int, float)) and v < 0.5:
+                    low.append((v, s.lesson, slug, p.get("persona")))
+    out += ["", "## سؤال‌هایی با first-try پیش‌بینی‌شدهٔ زیر ۵۰٪ (R8)", ""]
+    out += [f"- `{slug}` در `{lesson}`: {v:.0%} برای {persona}" for v, lesson, slug, persona in sorted(low)] or ["- هیچ"]
+    out += ["", "## خطاهای lint و test", ""]
+    out += [f"- `{f.rule}` {f.severity} `{f.path}`: {f.message}" for f in errors + warns] or ["- همه سبز ✅"]
+    out += ["", "## ۱۰ زیربخش پرریسک (تخمین playbook)", ""]
+    out += [f"- {score} `{path}`: {why}" for score, path, why in bpmod.churn_risk(bp or {})[:10]] or ["- -"]
+    report = ws / "reports" / "qa.md"
+    report.parent.mkdir(exist_ok=True)
+    report.write_text("\n".join(out) + "\n", encoding="utf-8")
+    return report
