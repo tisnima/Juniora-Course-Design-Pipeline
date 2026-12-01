@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-TOOL_RE = re.compile(r"^mcp__.*juniora-content-mcp__(create|update)-(.+)-tool$")
+TOOL_RE = re.compile(r"^mcp__.*juniora[-_]content[-_]mcp__(create|update)[-_](.+)[-_]tool$")
 
 
 def find_workspace(start: Path) -> Path | None:
@@ -67,7 +67,7 @@ def record(event: dict) -> dict | None:
     rec = {
         "at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
         "op": m.group(1),
-        "model": m.group(2),
+        "model": m.group(2).replace("_", "-"),
         "id": tool_input.get("id") or pick(resp, "id"),
         "slug": tool_input.get("slug") or pick(resp, "slug"),
         "version": pick(resp, "version", "current_version"),

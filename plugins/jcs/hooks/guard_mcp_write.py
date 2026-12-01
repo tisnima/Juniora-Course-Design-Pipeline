@@ -21,7 +21,7 @@ import re
 import sys
 from pathlib import Path
 
-TOOL_RE = re.compile(r"^mcp__.*juniora-content-mcp__(create|update)-(.+)-tool$")
+TOOL_RE = re.compile(r"^mcp__.*juniora[-_]content[-_]mcp__(create|update)[-_](.+)[-_]tool$")
 
 # Embed prefixes seen in the component catalog and in published courses.
 TOKEN_PREFIXES = (
@@ -174,7 +174,7 @@ def evaluate(event: dict) -> list[str]:
     m = TOOL_RE.match(tool)
     if not m:
         return []
-    model = m.group(2)
+    model = m.group(2).replace("_", "-")
     tool_input = event.get("tool_input") or {}
     errors: list[str] = []
 

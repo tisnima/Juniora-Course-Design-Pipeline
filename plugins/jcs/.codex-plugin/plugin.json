@@ -1,0 +1,21 @@
+{
+  "name": "jcs",
+  "version": "0.10.0",
+  "description": "Juniora Course Studio: spec-driven pipeline to write, review, test and publish Juniora courses through juniora-content-mcp.",
+  "author": {
+    "name": "Juniora content team"
+  },
+  "keywords": [
+    "juniora",
+    "course",
+    "sdd",
+    "mcp",
+    "persian",
+    "microlearning"
+  ],
+  "skills": "./codex-skills",
+  "hooks": "./hooks/codex.json",
+  "interface": {
+    "displayName": "Juniora Course Studio"
+  }
+}

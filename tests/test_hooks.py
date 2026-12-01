@@ -25,6 +25,17 @@ def mcq_data(answers, choices=("الف", "ب", "ج"), is_multi=False):
                              ensure_ascii=False)}
 
 
+def test_codex_tool_names_match_guard_and_ledger(tmp_path):
+    ws = tmp_path / "course"
+    (ws / ".jcs").mkdir(parents=True)
+    (ws / ".jcs/state.json").write_text("{}", encoding="utf-8")
+    event = ev(MCQ.replace("-", "_"), {"data": mcq_data([1])}, ws)
+    assert {e[:2] for e in guard.evaluate(event)} == {"G1", "G5"}
+    event["tool_response"] = {"id": 123}
+    rec = ledger.record(event)
+    assert (rec["model"], rec["id"]) == ("assignment-item-multi-choice-question", 123)
+
+
 @pytest.fixture
 def outside(tmp_path):
     return tmp_path  # no .jcs anywhere above a fresh tmp dir

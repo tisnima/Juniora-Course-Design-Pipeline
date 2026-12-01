@@ -1,0 +1,20 @@
+{
+  "name": "juniora",
+  "interface": {
+    "displayName": "Juniora"
+  },
+  "plugins": [
+    {
+      "name": "jcs",
+      "source": {
+        "source": "local",
+        "path": "./plugins/jcs"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education"
+    }
+  ]
+}
