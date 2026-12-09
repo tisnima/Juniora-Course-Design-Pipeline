@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+- `jcs:new` offers brief, source folder, title and revision paths when called without
+  arguments. New courses use a dedicated local Git repository.
+- Regenerate J-Kit CSS with deployed supplemental tokens and raised buttons. Web
+  previews use the Consolas stack and bundle the Hoosha SVG as their narrator.
+- Juniora assets bundled in `plugins/jcs/assets/` (3.3 MB): logo lockups (fa / en / fa-en,
+  green and dark), track characters, Inko (product-design, 8 moods + 3 views, light/dark;
+  replaces the old PD SVG), site illustrations (SVG) and dotLottie animations.
+  `characters.yaml` points at them (no Desktop paths) and lists the logo; a test checks
+  every path exists. `docs/figma-export-list.fa.md` lists what to export from Figma by hand
+  while the View-seat MCP quota is used up. Tests: 269.
 - Fix: Windows machines whose code page is not UTF-8 (CI's cp1252, Persian cp1256).
   `jcs test` ran lesson code with `python -I`, which ignores PYTHONIOENCODING, so any
   Persian print() failed with UnicodeEncodeError (T-001), cascading into pilot/QA reports.

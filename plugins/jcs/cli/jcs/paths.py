@@ -11,6 +11,7 @@ MCP_RESOURCES_DIR = KNOWLEDGE / "mcp-resources"
 CATALOG_SNAPSHOT = KNOWLEDGE / "catalog.snapshot.json"
 MCP_GAPS = KNOWLEDGE / "mcp-gaps.yaml"
 CHARACTERS = KNOWLEDGE / "characters.yaml"
+ASSETS = PLUGIN_ROOT / "assets"                             # bundled brand/character/illustration/lottie files
 
 WORKSPACE_MARKER = Path(".jcs") / "state.json"
 

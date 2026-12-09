@@ -26,6 +26,8 @@ def test_tokens_css_has_semantic_light_and_dark():
     dark = css.split("prefers-color-scheme: dark")[1]
     assert "--jk-bg-main: #292929;" in dark
     assert "DanaFaNum" in css and "Vazirmatn" not in css
+    assert '--jk-font-code: Consolas, "Courier Prime", "Courier New", monospace;' in css
+    assert "--jk-button-radius-sm: 12px;" in css and "--jk-button-radius-xl: 22px;" in css
 
 
 @pytest.mark.parametrize("tpl", sorted(p.name for p in (KIT / "templates").glob("*.html")))
@@ -54,6 +56,8 @@ def test_build_produces_clean_page(tmp_path):
     out, notes = wp.build(spec, ws)
     html = out.read_text(encoding="utf-8")
     assert "--jk-color-brand-primary-400" in html and "const DATA" in html and "جفت کن" in html
+    hoosha = (PLUGIN / "assets" / "characters" / "hoosha.svg").read_text(encoding="utf-8")
+    assert "const BOT_SVG = " + json.dumps(hoosha) in html
     assert (ws / "web-previews" / "t-match.zip").exists()
     findings = []
     check_previews(ws, findings)

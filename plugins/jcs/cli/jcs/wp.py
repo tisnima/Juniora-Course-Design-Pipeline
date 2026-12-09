@@ -86,8 +86,9 @@ def build(spec_path: Path, ws: Path) -> tuple[Path, list[str]]:
         except ImportError:
             notes.append(f"{len(clips)} 'say' clip(s) but edge-tts is not installed: page built WITHOUT audio "
                          "(pip install edge-tts)")
+    narrator_svg = (paths.ASSETS / "characters" / "hoosha.svg").read_text(encoding="utf-8")
     head = ("const DATA = " + json.dumps(data, ensure_ascii=False) + ";\n"
-            "const BOT_SVG = " + json.dumps((KIT / "narrator.svg").read_text(encoding="utf-8")) + ";\n")
+            "const BOT_SVG = " + json.dumps(narrator_svg) + ";\n")
     css = TOKENS_CSS.read_text(encoding="utf-8") + "\n" + (KIT / "base.css").read_text(encoding="utf-8")
     html = (template.read_text(encoding="utf-8")
             .replace("/*__BASE_CSS__*/", css)

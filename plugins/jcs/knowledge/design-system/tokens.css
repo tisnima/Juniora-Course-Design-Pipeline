@@ -153,6 +153,63 @@
   --jk-effect-secondary: #bee2f9;
   --jk-effect-destructive: #fcccce;
   --jk-effect-shadow-sm: #00000014;
+  --jk-bg-button-destructive-default: #e95961;
+  --jk-bg-button-destructive-hover: #d42e36;
+  --jk-bg-button-destructive-pressed: #b2232a;
+  --jk-bg-button-disabled: #eeeeee;
+  --jk-bg-button-inverse-default: #333333;
+  --jk-bg-button-inverse-hover: #292929;
+  --jk-bg-button-inverse-pressed: #292929;
+  --jk-bg-button-neutral-default: #f7f7f7;
+  --jk-bg-button-neutral-hover: #eeeeee;
+  --jk-bg-button-neutral-pressed: #e3e3e3;
+  --jk-bg-button-primary-default: #a0e747;
+  --jk-bg-button-primary-hover: #8be209;
+  --jk-bg-button-primary-pressed: #8be209;
+  --jk-bg-ghost-hover: #00000008;
+  --jk-bg-ghost-pressed: #0000000f;
+  --jk-bg-input-default: #f7f7f7;
+  --jk-bg-input-disabled: #eeeeee;
+  --jk-divider-button-destructive: #b2232a;
+  --jk-divider-button-disabled: #e3e3e3;
+  --jk-divider-button-inverse: #474747;
+  --jk-divider-button-neutral: #e3e3e3;
+  --jk-divider-button-primary: #48a700;
+  --jk-divider-checkbox-default: #e3e3e3;
+  --jk-divider-checkbox-disabled: #eeeeee;
+  --jk-divider-checkbox-hover: #e3e3e3;
+  --jk-divider-checkbox-pressed: #d1d1d1;
+  --jk-divider-hover: #acacac;
+  --jk-divider-input-default: #e3e3e3;
+  --jk-divider-input-disabled: #e3e3e3;
+  --jk-divider-input-hover: #d1d1d1;
+  --jk-divider-input-pressed: #d1d1d1;
+  --jk-divider-inverse: #474747;
+  --jk-effect-neutral: #e3e3e3;
+  --jk-fg-button-destructive: #ffffff;
+  --jk-fg-button-disabled: #acacac;
+  --jk-fg-button-inverse: #e3e3e3;
+  --jk-fg-button-neutral: #333333;
+  --jk-fg-button-primary: #292929;
+  --jk-fg-button-secondary: #27a0e4;
+  --jk-fg-input-area-vector: #00000029;
+  --jk-fg-input-crest: #131313;
+  --jk-fg-input-disabled: #acacac;
+  --jk-fg-input-filled: #333333;
+  --jk-fg-input-icon: #646464;
+  --jk-fg-input-placeholder: #646464;
+  --jk-fg-inverse-default: #e3e3e3;
+  --jk-fg-inverse-strong: #eeeeee;
+  --jk-fg-link-destructive-default: #e95961;
+  --jk-fg-link-destructive-hover: #d42e36;
+  --jk-fg-link-destructive-pressed: #b2232a;
+  --jk-fg-link-disabled: #acacac;
+  --jk-fg-link-inverse-default: #f7f7f7;
+  --jk-fg-link-inverse-hover: #eeeeee;
+  --jk-fg-link-inverse-pressed: #eeeeee;
+  --jk-fg-link-neutral-default: #333333;
+  --jk-fg-link-neutral-hover: #292929;
+  --jk-fg-link-neutral-pressed: #222222;
   --jk-space-01: 2px;
   --jk-space-02: 4px;
   --jk-space-03: 6px;
@@ -169,6 +226,7 @@
   --jk-space-14: 160px;
   --jk-space-15: 192px;
   --jk-space-16: 256px;
+  --jk-radius-xxsm: 4px;
   --jk-radius-xsm: 8px;
   --jk-radius-sm: 12px;
   --jk-radius-md: 16px;
@@ -183,9 +241,21 @@
   --jk-stroke-thin: 1px;
   --jk-stroke-default: 1.5px;
   --jk-stroke-thick: 2px;
+  --jk-button-height-sm: 32px;
+  --jk-button-radius-sm: 12px;
+  --jk-button-height-md: 38px;
+  --jk-button-radius-md: 16px;
+  --jk-button-height-lg: 46px;
+  --jk-button-radius-lg: 20px;
+  --jk-button-height-xl: 54px;
+  --jk-button-radius-xl: 22px;
+  --jk-button-font: 500 14px/28px var(--jk-font-fa);
+  --jk-button-padding: 8px;
+  --jk-button-raise: 2px;
+  --jk-button-stroke: 1.5px;
   --jk-font-fa: "DanaFaNum", "Dana", Tahoma, "Segoe UI", sans-serif;
   --jk-font-en: "Nunito", "Segoe UI", Arial, sans-serif;
-  --jk-font-code: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --jk-font-code: Consolas, "Courier Prime", "Courier New", monospace;
   --jk-shadow-sm: 0 2px 6px var(--jk-effect-shadow-sm);
 }
 
@@ -236,6 +306,63 @@
     --jk-effect-secondary: #27a0e4;
     --jk-effect-destructive: #e95961;
     --jk-effect-shadow-sm: #ffffff14;
+    --jk-bg-button-destructive-default: #d42e36;
+    --jk-bg-button-destructive-hover: #b2232a;
+    --jk-bg-button-destructive-pressed: #b2232a;
+    --jk-bg-button-disabled: #474747;
+    --jk-bg-button-inverse-default: #f7f7f7;
+    --jk-bg-button-inverse-hover: #eeeeee;
+    --jk-bg-button-inverse-pressed: #e3e3e3;
+    --jk-bg-button-neutral-default: #333333;
+    --jk-bg-button-neutral-hover: #333333;
+    --jk-bg-button-neutral-pressed: #292929;
+    --jk-bg-button-primary-default: #a0e747;
+    --jk-bg-button-primary-hover: #8be209;
+    --jk-bg-button-primary-pressed: #8be209;
+    --jk-bg-ghost-hover: #0000000f;
+    --jk-bg-ghost-pressed: #0000001f;
+    --jk-bg-input-default: #292929;
+    --jk-bg-input-disabled: #474747;
+    --jk-divider-button-destructive: #7b2125;
+    --jk-divider-button-disabled: #515151;
+    --jk-divider-button-inverse: #e3e3e3;
+    --jk-divider-button-neutral: #474747;
+    --jk-divider-button-primary: #48a700;
+    --jk-divider-checkbox-default: #474747;
+    --jk-divider-checkbox-disabled: #515151;
+    --jk-divider-checkbox-hover: #515151;
+    --jk-divider-checkbox-pressed: #474747;
+    --jk-divider-hover: #646464;
+    --jk-divider-input-default: #474747;
+    --jk-divider-input-disabled: #515151;
+    --jk-divider-input-hover: #646464;
+    --jk-divider-input-pressed: #646464;
+    --jk-divider-inverse: #e3e3e3;
+    --jk-effect-neutral: #474747;
+    --jk-fg-button-destructive: #ffffff;
+    --jk-fg-button-disabled: #646464;
+    --jk-fg-button-inverse: #333333;
+    --jk-fg-button-neutral: #d1d1d1;
+    --jk-fg-button-primary: #292929;
+    --jk-fg-button-secondary: #27a0e4;
+    --jk-fg-input-area-vector: #ffffff29;
+    --jk-fg-input-crest: #eeeeee;
+    --jk-fg-input-disabled: #646464;
+    --jk-fg-input-filled: #d1d1d1;
+    --jk-fg-input-icon: #acacac;
+    --jk-fg-input-placeholder: #acacac;
+    --jk-fg-inverse-default: #333333;
+    --jk-fg-inverse-strong: #222222;
+    --jk-fg-link-destructive-default: #f2777d;
+    --jk-fg-link-destructive-hover: #e95961;
+    --jk-fg-link-destructive-pressed: #e95961;
+    --jk-fg-link-disabled: #646464;
+    --jk-fg-link-inverse-default: #333333;
+    --jk-fg-link-inverse-hover: #292929;
+    --jk-fg-link-inverse-pressed: #292929;
+    --jk-fg-link-neutral-default: #e3e3e3;
+    --jk-fg-link-neutral-hover: #d1d1d1;
+    --jk-fg-link-neutral-pressed: #d1d1d1;
   }
 }
 
@@ -276,12 +403,43 @@
 .jk-button-sm { font-size: 14px; line-height: 28px; font-weight: 500; }
 .jk-en .jk-button-sm, .jk-button-sm.jk-en { font-weight: 600; }
 
-/* buttons: pill, dark text on green, darker bottom border on primary (J-Kit Button) */
-.jk-btn { font: inherit; font-weight: 500; font-size: 16px; line-height: 32px; min-height: var(--jk-h-md);
-  padding: 0 var(--jk-space-07); border-radius: var(--jk-radius-rounded); border: 0; cursor: pointer; }
-.jk-btn-primary { background: var(--jk-btn-primary-bg); color: var(--jk-btn-primary-fg);
-  border-bottom: var(--jk-stroke-thick) solid var(--jk-btn-primary-border); }
-.jk-btn-primary:hover { background: var(--jk-btn-primary-bg-hover); }
-.jk-btn-neutral { background: var(--jk-btn-neutral-bg); color: var(--jk-btn-neutral-fg);
-  border: var(--jk-stroke-thin) solid var(--jk-btn-neutral-border); }
-.jk-btn:disabled { background: var(--jk-btn-disabled-bg); color: var(--jk-btn-disabled-fg); cursor: default; }
+/* J-Kit buttons: the front is raised above a separate back layer. */
+:is(.jk-btn, .btn) {
+  --button-face: var(--jk-btn-primary-bg); --button-hover: var(--jk-btn-primary-bg-hover);
+  --button-pressed: var(--jk-bg-button-primary-pressed); --button-back: var(--jk-btn-primary-border);
+  --button-ink: var(--jk-btn-primary-fg); --button-focus: var(--jk-effect-primary);
+  --button-offset: var(--jk-button-raise);
+  --button-height: var(--jk-button-height-sm); --button-radius: var(--jk-button-radius-sm);
+  position: relative; isolation: isolate; min-height: var(--button-height); border: 0;
+  padding: 0 var(--jk-button-padding) var(--button-offset); border-radius: var(--button-radius);
+  font: var(--jk-button-font); cursor: pointer; background: var(--button-back); color: var(--button-ink);
+}
+:is(.jk-btn, .btn)::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--button-face); border: var(--jk-button-stroke) solid var(--button-back);
+  border-radius: inherit; transform: translateY(calc(-1 * var(--button-offset)));
+}
+:is(.jk-btn-neutral, .btn.ghost) {
+  --button-face: var(--jk-btn-neutral-bg); --button-hover: var(--jk-bg-button-neutral-hover);
+  --button-pressed: var(--jk-bg-button-neutral-pressed); --button-back: var(--jk-btn-neutral-border);
+  --button-ink: var(--jk-btn-neutral-fg); --button-focus: var(--jk-effect-neutral);
+}
+.btn.blue {
+  --button-face: var(--jk-color-brand-secondary-500); --button-hover: var(--jk-color-brand-secondary-600);
+  --button-pressed: var(--jk-color-brand-secondary-600); --button-back: var(--jk-color-brand-secondary-700);
+  --button-ink: #fff; --button-focus: var(--jk-effect-secondary);
+}
+:is(.jk-btn, .btn):hover:not(:disabled)::before { background: var(--button-hover); }
+:is(.jk-btn, .btn):active:not(:disabled) { --button-offset: 0px; }
+:is(.jk-btn, .btn):active:not(:disabled)::before { background: var(--button-pressed); }
+:is(.jk-btn, .btn):focus-visible { outline: 0;
+  box-shadow: 0 -1px 0 3px var(--jk-bg-main), 0 -1px 0 6px var(--button-focus); }
+:is(.jk-btn, .btn):disabled {
+  --button-offset: 0px; --button-face: var(--jk-btn-disabled-bg);
+  --button-back: var(--jk-divider-button-disabled); --button-ink: var(--jk-btn-disabled-fg); cursor: default;
+}
+
+.jk-btn-sm { --button-height: var(--jk-button-height-sm); --button-radius: var(--jk-button-radius-sm); }
+.jk-btn-md { --button-height: var(--jk-button-height-md); --button-radius: var(--jk-button-radius-md); }
+.jk-btn-lg { --button-height: var(--jk-button-height-lg); --button-radius: var(--jk-button-radius-lg); }
+.jk-btn-xl { --button-height: var(--jk-button-height-xl); --button-radius: var(--jk-button-radius-xl); }

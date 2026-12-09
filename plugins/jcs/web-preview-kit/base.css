@@ -26,18 +26,15 @@ code,pre,.code{font-family:var(--jk-font-code);direction:ltr;unicode-bidi:isolat
 /* narrator: Hoosha + speech bubble */
 .narrator{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .narrator .bot{width:46px;flex:none}
-.narrator .bot svg{width:46px;height:auto;display:block}
+.narrator .bot svg{width:100%;height:auto;display:block}
+@media (prefers-color-scheme: dark){
+  .narrator .bot{padding:4px;background:var(--jk-color-gray-50);border-radius:var(--jk-radius-xsm)}
+}
 .bubble{position:relative;background:var(--jk-bg-main);border:1.5px solid var(--jk-divider-soft);border-radius:12px;padding:6px 10px;font-size:13px;line-height:1.55;flex:1;min-width:0}
 .bubble:after{content:"";position:absolute;top:50%;margin-top:-6px;right:-7px;border:6px solid transparent;border-left-color:var(--jk-divider-soft)}
 
-/* buttons: J-Kit primary = green with dark text and a darker bottom border */
-.btn{font:inherit;font-weight:500;font-size:14px;border:0;border-bottom:2px solid var(--jk-btn-primary-border);border-radius:var(--jk-radius-rounded);padding:6px 18px;min-height:var(--jk-h-sm);cursor:pointer;background:var(--jk-btn-primary-bg);color:var(--jk-btn-primary-fg);transition:transform .08s,filter .15s}
-.btn:hover{background:var(--jk-btn-primary-bg-hover)}
-.btn:active{transform:scale(.97)}
-.btn.ghost{background:var(--jk-btn-neutral-bg);color:var(--jk-btn-neutral-fg);border:1px solid var(--jk-btn-neutral-border)}
-.btn.blue{background:var(--jk-color-brand-secondary-500);color:#fff;border-bottom-color:var(--jk-color-brand-secondary-700)}
-.btn:disabled{background:var(--jk-btn-disabled-bg);color:var(--jk-btn-disabled-fg);border-bottom-color:transparent;cursor:default}
-.btn.wide{width:100%;padding:8px}
+/* Button states and sizes come from the injected J-Kit CSS. */
+.btn.wide{width:100%;--button-height:var(--jk-button-height-md);--button-radius:var(--jk-button-radius-md)}
 /* speaker + turtle: audio only from these buttons (R23) */
 .sbox{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;flex:none}
 .sound{display:inline-flex;align-items:center;justify-content:center;height:38px;min-width:46px;padding:0 10px;border:2px solid var(--s100);background:var(--s50);border-radius:10px;cursor:pointer;font:inherit;font-size:19px;line-height:1;margin:0}
@@ -53,7 +50,7 @@ code,pre,.code{font-family:var(--jk-font-code);direction:ltr;unicode-bidi:isolat
 .feedback{display:none;margin-top:8px;padding:8px 10px;border-radius:12px;font-weight:600;font-size:13px}
 .feedback.ok{display:block;background:var(--jk-bg-success);color:var(--jk-color-green-700);border:1.5px solid var(--jk-color-green-200)}
 .feedback.bad{display:block;background:var(--jk-bg-destructive);color:var(--jk-color-red-700);border:1.5px solid var(--jk-color-red-100)}
-.feedback .btn{display:block;margin-top:6px;padding:4px 14px}
+.feedback .btn{display:block;margin-top:6px;padding-inline:14px}
 .progress{height:6px;background:var(--jk-bg-tertiary);border-radius:999px;overflow:hidden;margin-bottom:8px}
 .progress>i{display:block;height:100%;width:0;background:var(--jk-color-brand-primary-400);border-radius:999px;transition:width .3s}
 .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-height:38px}

@@ -14,7 +14,7 @@ TOKENS_JSON = paths.KNOWLEDGE / "design-system" / "tokens.json"
 TOKENS_CSS = paths.KNOWLEDGE / "design-system" / "tokens.css"
 FA_STACK = '"DanaFaNum", "Dana", Tahoma, "Segoe UI", sans-serif'
 EN_STACK = '"Nunito", "Segoe UI", Arial, sans-serif'
-CODE_STACK = '"JetBrains Mono", Consolas, "Courier New", monospace'
+CODE_STACK = 'Consolas, "Courier Prime", "Courier New", monospace'
 
 
 def _name(s: str) -> str:
@@ -38,7 +38,16 @@ def build_css(tokens: dict) -> str:
         out.append(f"  --jk-h-{k}: {v}px;")
     for k, v in lay["stroke"].items():
         out.append(f"  --jk-stroke-{k}: {v}px;")
-    out += [f"  --jk-font-fa: {FA_STACK};", f"  --jk-font-en: {EN_STACK};", f"  --jk-font-code: {CODE_STACK};",
+    button = lay["button"]
+    for name, size in button["sizes"].items():
+        out.append(f"  --jk-button-height-{name}: {size['height']}px;")
+        out.append(f"  --jk-button-radius-{name}: {size['radius']}px;")
+    font_size, line_height, weight = button["font"]
+    out += [f"  --jk-button-font: {weight} {font_size}px/{line_height}px var(--jk-font-fa);",
+            f"  --jk-button-padding: {button['padding_inline']}px;",
+            f"  --jk-button-raise: {button['raise']}px;",
+            f"  --jk-button-stroke: {button['stroke']}px;",
+            f"  --jk-font-fa: {FA_STACK};", f"  --jk-font-en: {EN_STACK};", f"  --jk-font-code: {CODE_STACK};",
             "  --jk-shadow-sm: 0 2px 6px var(--jk-effect-shadow-sm);", "}", "",
             "@media (prefers-color-scheme: dark) {", "  :root {"]
     for name, hexv in tokens["semantic"]["dark"].items():
@@ -48,16 +57,46 @@ def build_css(tokens: dict) -> str:
     for name, (size, lh, w) in tokens["typography"]["scale"].items():
         out.append(f".jk-{name} {{ font-size: {size}px; line-height: {lh}px; font-weight: {weights(w, 'fa')}; }}")
         out.append(f".jk-en .jk-{name}, .jk-{name}.jk-en {{ font-weight: {weights(w, 'en')}; }}")
-    out += ["", "/* buttons: pill, dark text on green, darker bottom border on primary (J-Kit Button) */",
-            ".jk-btn { font: inherit; font-weight: 500; font-size: 16px; line-height: 32px; min-height: var(--jk-h-md);",
-            "  padding: 0 var(--jk-space-07); border-radius: var(--jk-radius-rounded); border: 0; cursor: pointer; }",
-            ".jk-btn-primary { background: var(--jk-btn-primary-bg); color: var(--jk-btn-primary-fg);",
-            "  border-bottom: var(--jk-stroke-thick) solid var(--jk-btn-primary-border); }",
-            ".jk-btn-primary:hover { background: var(--jk-btn-primary-bg-hover); }",
-            ".jk-btn-neutral { background: var(--jk-btn-neutral-bg); color: var(--jk-btn-neutral-fg);",
-            "  border: var(--jk-stroke-thin) solid var(--jk-btn-neutral-border); }",
-            ".jk-btn:disabled { background: var(--jk-btn-disabled-bg); color: var(--jk-btn-disabled-fg); cursor: default; }",
+    out += ["", "/* J-Kit buttons: the front is raised above a separate back layer. */",
+            ":is(.jk-btn, .btn) {",
+            "  --button-face: var(--jk-btn-primary-bg); --button-hover: var(--jk-btn-primary-bg-hover);",
+            "  --button-pressed: var(--jk-bg-button-primary-pressed); --button-back: var(--jk-btn-primary-border);",
+            "  --button-ink: var(--jk-btn-primary-fg); --button-focus: var(--jk-effect-primary);",
+            "  --button-offset: var(--jk-button-raise);",
+            "  --button-height: var(--jk-button-height-sm); --button-radius: var(--jk-button-radius-sm);",
+            "  position: relative; isolation: isolate; min-height: var(--button-height); border: 0;",
+            "  padding: 0 var(--jk-button-padding) var(--button-offset); border-radius: var(--button-radius);",
+            "  font: var(--jk-button-font); cursor: pointer; background: var(--button-back); color: var(--button-ink);",
+            "}",
+            ":is(.jk-btn, .btn)::before {",
+            "  content: \"\"; position: absolute; inset: 0; z-index: -1; pointer-events: none;",
+            "  background: var(--button-face); border: var(--jk-button-stroke) solid var(--button-back);",
+            "  border-radius: inherit; transform: translateY(calc(-1 * var(--button-offset)));",
+            "}",
+            ":is(.jk-btn-neutral, .btn.ghost) {",
+            "  --button-face: var(--jk-btn-neutral-bg); --button-hover: var(--jk-bg-button-neutral-hover);",
+            "  --button-pressed: var(--jk-bg-button-neutral-pressed); --button-back: var(--jk-btn-neutral-border);",
+            "  --button-ink: var(--jk-btn-neutral-fg); --button-focus: var(--jk-effect-neutral);",
+            "}",
+            ".btn.blue {",
+            "  --button-face: var(--jk-color-brand-secondary-500); --button-hover: var(--jk-color-brand-secondary-600);",
+            "  --button-pressed: var(--jk-color-brand-secondary-600); --button-back: var(--jk-color-brand-secondary-700);",
+            "  --button-ink: #fff; --button-focus: var(--jk-effect-secondary);",
+            "}",
+            ":is(.jk-btn, .btn):hover:not(:disabled)::before { background: var(--button-hover); }",
+            ":is(.jk-btn, .btn):active:not(:disabled) { --button-offset: 0px; }",
+            ":is(.jk-btn, .btn):active:not(:disabled)::before { background: var(--button-pressed); }",
+            ":is(.jk-btn, .btn):focus-visible { outline: 0;",
+            "  box-shadow: 0 -1px 0 3px var(--jk-bg-main), 0 -1px 0 6px var(--button-focus); }",
+            ":is(.jk-btn, .btn):disabled {",
+            "  --button-offset: 0px; --button-face: var(--jk-btn-disabled-bg);",
+            "  --button-back: var(--jk-divider-button-disabled); --button-ink: var(--jk-btn-disabled-fg); cursor: default;",
+            "}",
             ""]
+    for name in button["sizes"]:
+        out += [f".jk-btn-{name} {{ --button-height: var(--jk-button-height-{name}); "
+                f"--button-radius: var(--jk-button-radius-{name}); }}"]
+    out.append("")
     return "\n".join(out)
 
 
