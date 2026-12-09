@@ -17,9 +17,10 @@ style:
 brand:
   logo:
     # Mark = green cloud on a staircase. Use the real files; never redraw the logo.
-    en: {green: assets/brand/logo-en-green.png, dark: assets/brand/logo-en-dark.png, green_on_dark: assets/brand/logo-en-green-on-dark.jpg}
-    fa: {green: assets/brand/logo-fa-green.png, dark: assets/brand/logo-fa-dark.png}
+    en: {green: assets/brand/logo-en-green.png, dark: assets/brand/logo-en-dark.png, green_on_dark: assets/brand/logo-en-green-on-dark.jpg, dark_svg: assets/brand/logo-en.svg}
+    fa: {green: assets/brand/logo-fa-green.png, dark: assets/brand/logo-fa-dark.png, dark_svg: assets/brand/logo-fa.svg}
     fa_en: {green: assets/brand/logo-fa-en-green.png, dark: assets/brand/logo-fa-en-dark.png}
+    mark_svg: assets/brand/logo-mark.svg
     rule: Green #a0e747 on dark or white backgrounds; dark #303030 on green or light. Persian lessons use the fa lockup.
 
 characters:
@@ -30,6 +31,7 @@ characters:
     track_id: 9
     track_fa: کدبات
     file: assets/characters/codebot-light.svg
+    file_dark: assets/characters/codebot-dark.svg
   - id: blocky
     figma_name: Blocky
     looks: pixel dinosaur with a cap and skateboard
@@ -37,6 +39,7 @@ characters:
     track_id: 2
     track_fa: بلوک‌آپ
     file: assets/characters/blocky-light.svg
+    file_dark: assets/characters/blocky-dark.svg
   - id: python
     figma_name: Python
     looks: two snakes with glasses
@@ -44,6 +47,7 @@ characters:
     track_id: 1
     track_fa: کدآپ
     file: assets/characters/python-light.svg
+    file_dark: assets/characters/python-dark.svg
   - id: jb
     figma_name: JB
     looks: fluffy cloud-like creature
@@ -51,6 +55,7 @@ characters:
     track_id: 7
     track_fa: کدپلاس
     file: assets/characters/jb-light.svg
+    file_dark: assets/characters/jb-dark.svg
   - id: web
     figma_name: Web
     looks: round creature with two eyes
@@ -58,6 +63,7 @@ characters:
     track_id: 10
     track_fa: وب‌آپ
     file: assets/characters/web-light.svg
+    file_dark: assets/characters/web-dark.svg
   - id: inko
     figma_name: PD          # J-Kit still calls the product-design character "PD"; Inko is its new version
     name_fa: اینکو
@@ -103,5 +109,5 @@ characters:
     figma_name: In The Making
     looks: blurred pixel placeholder
     track_slug: null
-    file: null
+    file: assets/characters/in-the-making.svg
     note: Use for tracks without a character (effective-communication, english, …).

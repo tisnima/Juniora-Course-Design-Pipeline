@@ -18,3 +18,6 @@ web previews use [`tokens.css`](tokens.css) and the web-preview kit.
 Use the Figma Courses screenshots to verify overall arrangement, feedback screens and
 end-of-chapter or end-of-course states. The web preview's exact inline mobile height
 is still open.
+
+The [Figma export index](../../../../docs/figma-export-list.fa.md) links to the seven
+reference images stored in the repository.
