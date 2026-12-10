@@ -148,6 +148,14 @@ def m024(bp, spec):
     bp["pilot"] = ["c09/l09"]
 
 
+def m025(bp, spec):                      # «می‌سازی» but only multiple choice in the lesson
+    le = bp["chapters"][0]["lessons"][0]
+    for se in le["sections"]:
+        for st in se["steps"]:
+            if isinstance(st.get("component"), dict):
+                st["component"]["type"] = "multi_choice"
+
+
 CASES = [
     ("BP-001", "error", m001), ("BP-002", "error", m002), ("BP-003", "warning", m003),
     ("BP-004", "error", m004), ("BP-005", "warning", m005), ("BP-006", "error", m006),
@@ -157,6 +165,7 @@ CASES = [
     ("BP-016", "warning", m016), ("BP-017", "warning", m017), ("BP-018", "error", m018),
     ("BP-019", "error", m019), ("BP-020", "warning", m020), ("BP-021", "warning", m021),
     ("BP-022", "error", m022), ("BP-023", "warning", m023), ("BP-024", "error", m024),
+    ("BP-025", "warning", m025),
 ]
 
 

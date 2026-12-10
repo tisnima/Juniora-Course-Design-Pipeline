@@ -30,7 +30,7 @@ CLI = `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" … --path <ws>`
    and earlier lessons when it needs them. It never reads other critics' files, the
    writer's responses, or earlier rounds (no anchoring).
 3. Each critic writes `reviews/c01-l02/rN/<critic>.yaml` (format below) and nothing else.
-4. `CLI review status --lesson c01/l02` → `NEEDS_RESPONSES`: the **writer** (lesson-writer for
+4. `CLI review status c01/l02` → `NEEDS_RESPONSES`: the **writer** (lesson-writer for
    text, component-builder for components) fixes the lesson and writes
    `responses.yaml`, one entry per issue (minor ones too, ideally).
 5. Rejected issues → `NEEDS_ARBITER`: `qa-arbiter` writes `arbiter.yaml`

@@ -32,3 +32,7 @@ Inputs from the caller: the workspace path (spec.yaml there is lint-clean).
 Return in at most 15 lines: lint result, steps total vs target, lessons with their
 one-line goals, component counts, the pilot lessons (and whether the human chose them),
 where each embedded input went, and the plan questions you wrote to `.jcs/questions.yaml`.
+
+A lesson goal that says «می‌سازی» needs a step where the learner really builds or tries something
+(web preview, chatbot, code, interactive); otherwise write «می‌بینی / یاد می‌گیری». `blueprint lint` warns
+(BP-025); fix it before the plan gate, because the plan gate is where the human can still change it.

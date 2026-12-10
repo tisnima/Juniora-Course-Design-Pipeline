@@ -75,7 +75,7 @@ def test_plan_writes_reports_and_blocks_problems(ws):
     assert "c01/l01/s1/s1-01" in blocked and "comp:code_completion:t-cc1" in blocked
     assert (ws / "reports/sync-plan.md").exists()
     manual = (ws / "reports/manual-steps.md").read_text(encoding="utf-8")
-    assert "J-Box" in manual and "دکمه‌های تلهٔ چندتایی" in manual and "`course`" in manual
+    assert "J-Box" in manual and "دکمه‌های تلهٔ چندتایی" in manual and "خود دوره" in manual
 
 
 def test_next_refuses_before_gate3(ws):

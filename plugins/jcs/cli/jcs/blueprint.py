@@ -41,6 +41,7 @@ RULES = {
     "BP-022": "media.source is not an embeddable spec input",
     "BP-023": "audio inside a lesson: embed form not confirmed",
     "BP-024": "pilot list names an unknown lesson or is too long",
+    "BP-025": "goal says the learner builds, but the lesson has no hands-on component",
 }
 PILOT_MAX = 3
 
@@ -425,7 +426,23 @@ def check(bp: dict, spec: dict | None = None) -> list[Finding]:
             if checkable < 3:
                 ctx.add("BP-016", "warning", f"{cid}/{le.get('id')}",
                         f"project has {checkable} checkable steps; split into 3-5 (R13)")
+
+    # ---- a goal that promises building needs a step where the learner builds (trial 2026-12-10)
+    for cid, le in all_lessons:
+        if "می‌سازی" not in str(le.get("goal") or ""):
+            continue
+        types = {st["component"].get("type") for se in _list(le.get("sections")) if isinstance(se, dict)
+                 for st in _list(se.get("steps"))
+                 if isinstance(st, dict) and isinstance(st.get("component"), dict)}
+        if not types & HANDS_ON:
+            ctx.add("BP-025", "warning", f"{cid}/{le.get('id')}",
+                    "goal says «می‌سازی» but the learner only answers questions here; add a hands-on step "
+                    "(web preview, chatbot, code, interactive) or reword the goal («می‌بینی»، «یاد می‌گیری»)")
     return ctx.findings
+
+
+HANDS_ON = {"web_preview", "chatbot", "code_completion", "interactive", "problem", "py_editor", "block_py_editor",
+            "completion"}
 
 
 # ---------------------------------------------------------------------------
@@ -572,8 +589,7 @@ def render_plan(bp: dict, spec: dict | None, findings: list[Finding], ws: Path |
     lines += ["## درس نمونه", "",
               "اول فقط " + "، ".join(gp.lesson_label(bp, k) for k in pilot)
               + " ساخته می‌شه تا شکل و لحن درس‌ها رو ببینی؛ بقیه بعد از تأیید اون ساخته می‌شن. "
-              + ("(انتخاب خودت)" if bp.get("pilot") else "(پیش‌فرض: درس اول)")
-              + " برای عوض کردنش بگو کدوم درس.", "",
+              + "اگه می‌خوای درس دیگه‌ای نمونه باشه، بگو کدوم درس.", "",
               "## بقیهٔ چیزها", "",
               f"- {gp.findings_line(findings)}",
               "- جدول کامل (هدف‌ها و سؤال‌هایی که می‌سنجنشون، مفهوم‌ها، صفحه‌های پرریسک، پیام‌های یادآوری) و "

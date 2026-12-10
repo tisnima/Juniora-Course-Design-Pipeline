@@ -155,7 +155,8 @@ def test_judges(ws: Path, findings):
 
 def test_web_previews(ws: Path, findings, budget_kb: int = 300):
     root = ws / "web-previews"
-    for d in sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []:
+    # folders starting with "_" (e.g. _specs, the JSON specs of `jcs wp build`) are not previews
+    for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith("_")) if root.is_dir() else []:
         f = d / "index.html"
         if not f.is_file():
             findings.append(Finding("T-005", "error", d.as_posix(), "index.html missing"))

@@ -141,3 +141,15 @@ def test_manual_steps_keep_a_playground_course_disabled(ws):
     assert is_playground(ws)
     md = write_manual_steps(ws, plan).read_text(encoding="utf-8")
     assert "فعال نکن" in md and "غیرفعال بمونه" in md
+
+
+def test_web_preview_spec_folder_is_not_a_preview(ws):
+    from jcs.testrun import test_workspace
+    (ws / "web-previews" / "_specs").mkdir(parents=True)
+    assert not any(f.rule == "T-005" and "_specs" in f.path for f in test_workspace(ws))
+
+
+def test_publish_page_speaks_persian(ws):
+    from jcs.gatepage import key_label, msg_fa
+    assert key_label({}, "course") == "خود دوره"
+    assert "J-Box" in msg_fa("placeholder left: IMAGE_PLACEHOLDER")

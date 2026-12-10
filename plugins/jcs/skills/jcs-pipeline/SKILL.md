@@ -88,12 +88,15 @@ publish: []
 | product-fit | subagent `course-architect` | `blueprint.yaml` has a complete `fit` block |
 | blueprint | subagent `course-architect` | `CLI blueprint lint` exits 0, `.jcs/questions.yaml` has the plan questions, and `CLI blueprint render` wrote blueprint.md + reports/plan-details.md → **plan gate** |
 | pilot | subagents `lesson-writer`, then `component-builder` and `media-designer` (parallel) for the PILOT lessons only (blueprint `pilot`, default the first lesson) | `CLI lint --lesson <key>` and `CLI test --lesson <key>` have no errors for every pilot lesson and `CLI report pilot` wrote reports/qa-pilot.md and reports/preview/ → **sample gate** |
-| production | one `lesson-writer` + one `component-builder` per remaining lesson, in parallel (background) | every lesson lint/test clean, `CLI preview` rebuilt |
+| production | one `lesson-writer` + one `component-builder` per remaining lesson, in parallel (background) | every lesson lint/test clean, `CLI lint` (whole course) has no LC-003 (answer positions: writers work lesson by lesson, so only you can balance them; tell each builder which index to use), `CLI preview` rebuilt |
 | review | for every lesson (in parallel across lessons): the loop of skill `qa-review` (critics in parallel → writer responses → arbiter), max 3 rounds | `CLI review status` shows PASS or ESCALATE for every lesson |
 | course-qa | you | `CLI lint` (course checks LX) and `CLI test` without errors, `CLI report qa` wrote reports/qa.md, `CLI preview` rebuilt |
 | sync-plan | you (skill `sync-publish`) | `CLI sync plan` wrote reports/sync-plan.md and manual-steps.md → **publish gate** |
 | apply-verify | subagent `publisher` | every op done, `CLI sync verify` clean, manual steps handed to the human |
 | retro | you (`/jcs:retro`) | lessons-learned.md written; house-rule proposals shown to the human |
+
+When writers run in parallel, give them every fact one lesson decides for another (a bug, a name, a
+definition): parallel writers invent different ones (trial 2026-12-10).
 
 Run each stage, verify its "done when" yourself (run the command; do not trust a
 subagent's claim), then `set-stage` to the next one. Spawn `spec-author` and

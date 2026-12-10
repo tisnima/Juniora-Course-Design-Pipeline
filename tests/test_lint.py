@@ -149,7 +149,7 @@ def test_every_lint_rule_has_a_case():
     assert {c[0] for c in LINT_CASES} == set(LINT_RULES)
 
 
-@pytest.mark.parametrize("word", ["میز", "میوه", "میانگین", "میلیون"])
+@pytest.mark.parametrize("word", ["میز", "میوه", "میانگین", "میلیون", "میکروسکوپ"])
 def test_mi_nouns_are_not_flagged(ws, word):
     edit_step(ws, "s1-02", "حالا ببینیم", f"حالا {word} رو ببینیم")
     assert ("LL-002", "error") not in rules(ws)

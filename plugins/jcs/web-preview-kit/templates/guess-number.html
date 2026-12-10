@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+/*__BASE_CSS__*/
+/* guess-number: a tiny number-guessing game ("made by an AI"), with an optional
+   tappable checklist on top so the learner can test the game line by line.
+   DATA keys: title, intro, min, max, button, placeholder, higher, lower, win,
+   invalid (optional: when set, a guess outside min..max shows this message; when absent,
+   any number is accepted and just gets a hint, like a game with no range check),
+   swap_hints (true = the higher/lower hints are swapped on purpose: a planted bug),
+   checklist_title, checklist (list of short lines, optional). */
+h1{font-size:20px;line-height:1.5;margin:0 0 6px;color:var(--jk-fg-strong)}
+.check{list-style:none;margin:0 0 8px;padding:6px 8px;background:var(--jk-bg-main);border:1.5px solid var(--jk-divider-main);border-radius:12px}
+.check .head{font-size:12px;color:var(--jk-fg-soft);margin-bottom:2px}
+.check li{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.6;padding:2px 0;cursor:pointer;user-select:none}
+.tick{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--jk-color-gray-300);background:var(--jk-bg-variant);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:transparent;padding:0;font-family:inherit;cursor:pointer}
+.check li.on .tick{background:var(--jk-color-brand-primary-400);border-color:var(--jk-color-brand-primary-600);color:var(--jk-fg-strong)}
+.check li.on span{color:var(--jk-fg-soft)}
+.game{background:var(--jk-bg-main);border:1.5px solid var(--jk-divider-main);border-radius:16px;padding:8px 10px;text-align:center}
+.game .intro{font-size:14px;margin-bottom:6px}
+.row{display:flex;gap:8px;justify-content:center;align-items:center}
+.row input{width:76px;min-width:0;height:40px;border:2px solid var(--jk-color-gray-300);border-radius:12px;background:var(--jk-bg-variant);color:var(--jk-fg-strong);font-family:inherit;font-size:18px;text-align:center}
+.row input:focus{outline:none;border-color:var(--jk-color-brand-secondary-400)}
+.msg{min-height:32px;margin-top:6px;font-size:16px;font-weight:700;color:var(--jk-fg-strong)}
+.msg.win{color:var(--jk-color-green-700)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/*__BASE_JS__*/
+const app = $("#app");
+const fa = n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+// Persian and Arabic digits typed on a phone keyboard become 0-9
+const toLatin = s => s.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+
+app.appendChild(el("h1", "", esc(DATA.title)));
+
+// optional checklist: each line toggles a tick when tapped
+if (DATA.checklist && DATA.checklist.length) {
+  const list = el("ul", "check");
+  if (DATA.checklist_title) list.appendChild(el("li", "head", esc(DATA.checklist_title)));
+  DATA.checklist.forEach(line => {
+    const li = el("li", "", `<button type="button" class="tick" aria-label="تیک">✓</button><span>${esc(line)}</span>`);
+    li.onclick = () => li.classList.toggle("on");
+    list.appendChild(li);
+  });
+  app.appendChild(list);
+}
+
+// the game itself
+const game = el("div", "game");
+game.appendChild(el("div", "intro", esc(DATA.intro)));
+const row = el("div", "row");
+const input = el("input");
+input.type = "text"; input.inputMode = "numeric"; input.placeholder = DATA.placeholder || "";
+input.setAttribute("aria-label", "حدس تو");
+const go = el("button", "btn", esc(DATA.button));
+go.type = "button";
+row.append(input, go);
+const msg = el("div", "msg");
+msg.setAttribute("aria-live", "polite");
+game.append(row, msg);
+app.appendChild(game);
+
+const secret = DATA.min + Math.floor(Math.random() * (DATA.max - DATA.min + 1));
+
+function guess() {
+  const n = parseInt(toLatin(input.value.trim()), 10);
+  msg.className = "msg";
+  if (isNaN(n)) { msg.textContent = ""; return; }  // not a number: nothing happens
+  if (DATA.invalid && (n < DATA.min || n > DATA.max)) { msg.textContent = DATA.invalid; return; }
+  let text;
+  if (n === secret) { text = DATA.win; msg.classList.add("win"); tone(true); }
+  else if (n < secret) text = DATA.swap_hints ? DATA.lower : DATA.higher;
+  else text = DATA.swap_hints ? DATA.higher : DATA.lower;
+  msg.textContent = text;
+  msg.classList.remove("pop"); void msg.offsetWidth; msg.classList.add("pop");
+  input.select();
+}
+go.onclick = guess;
+input.onkeydown = e => { if (e.key === "Enter") guess(); };
+</script>
+</body>
+</html>
