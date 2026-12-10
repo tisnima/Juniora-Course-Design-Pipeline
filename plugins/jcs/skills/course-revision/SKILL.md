@@ -24,8 +24,10 @@ ledger with every site id and hash, so `sync plan` at this moment shows **no cha
 That property is what makes a revision safe: from now on, only what you edit is sent.
 
 ## Audit (`CLI report audit`)
-- EX-002 = an MCQ whose answers are stored as a list: the site marks the FIRST choice
-  correct for every student. Always in scope, whatever the request says.
+- EX-002 = an MCQ whose answers are stored as a list of indices (`[2]`): the site marks the
+  FIRST choice correct for every student. Always in scope, whatever the request says.
+  `[true]` or `[true, true]` in raw data is not this bug: it is how the site returns
+  `{"0": true}` and `{"0": true, "1": true}`.
 - lint/test findings on the live content (old courses predate the rules: expect many LL
   warnings; do not put cosmetic rewrites in scope unless asked).
 - Metabase (`course-analytics`): steps losing ≥ 30 % (R11, probable bug), questions with

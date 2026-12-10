@@ -50,7 +50,7 @@ Spawn `exporter` with the workspace path and the site course id: it loops
 `CLI export next --course <id>` → read tools → saves raw JSON under `.jcs/export/raw/`, then
 `CLI export build --course <id>`: content/, a structure-only blueprint.yaml, ledger keys
 with site ids and hashes (so an immediate `sync plan` shows no change), `reports/export.md`
-(EX-001 component missing on the site, EX-002 MCQ answers stored as a list = the live
+(EX-001 component missing on the site, EX-002 MCQ answers stored as an index list = the live
 first-choice bug, EX-003 classic lesson page).
 
 ## Known site behaviour

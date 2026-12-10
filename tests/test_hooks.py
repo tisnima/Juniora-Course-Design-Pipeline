@@ -47,6 +47,11 @@ def test_mcq_array_answers_blocked(outside):
     assert any(e.startswith("G1") and "list" in e for e in errs)
 
 
+def test_mcq_true_list_blocked_with_the_right_map(outside):
+    errs = guard.evaluate(ev(MCQ, {"slug": "q1", "data": mcq_data([True, True], is_multi=True)}, outside))
+    assert errs and '{"0": true, "1": true}' in errs[0]
+
+
 def test_mcq_map_answers_allowed(outside):
     assert guard.evaluate(ev(MCQ, {"slug": "q1", "data": mcq_data({"2": True})}, outside)) == []
 

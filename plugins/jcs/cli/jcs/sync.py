@@ -272,6 +272,9 @@ def compare(local: dict, remote: dict) -> list[str]:
                 want_j, got_j = _norm_json(want), _norm_json(got)
                 if isinstance(want_j, dict) and isinstance(got_j, dict):
                     for sub in ("choices", "answers", "contents"):
+                        if sub == "answers" and sub in want_j and sub in got_j \
+                                and payloads.mcq_correct(want_j[sub]) == payloads.mcq_correct(got_j[sub]):
+                            continue        # the site returns {"0": true} as [true]
                         if sub in want_j and want_j.get(sub) != got_j.get(sub):
                             diffs.append(f"data.{sub}: site {got_j.get(sub)!r} ≠ local {want_j.get(sub)!r}")
                     continue

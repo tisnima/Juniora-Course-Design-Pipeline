@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Fix: healthy MCQs were reported as EX-002 and exported with the wrong answer. The site
+  returns {"0": true} as [true]; export read `true` as index 1, and `sync verify` saw a
+  difference. Both now use `payloads.mcq_correct`; only index lists ([2]) are EX-002.
+  On web-1 this removes all 34 EX-002 findings.
+- Fix: `export build` crashed when a field's Persian translation is null ({"fa": null}).
+  Tests: 283.
 - `jcs:new` offers brief, source folder, title and revision paths when called without
   arguments. New courses use a dedicated local Git repository.
 - Regenerate J-Kit CSS with deployed supplemental tokens and raised buttons. Web
