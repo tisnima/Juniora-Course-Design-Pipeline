@@ -12,7 +12,7 @@ from . import paths
 
 TOKENS_JSON = paths.KNOWLEDGE / "design-system" / "tokens.json"
 TOKENS_CSS = paths.KNOWLEDGE / "design-system" / "tokens.css"
-FA_STACK = '"DanaFaNum", "Dana", Tahoma, "Segoe UI", sans-serif'
+FA_STACK = '"DanaFaNum", "Dana-FaNum", "Dana", Tahoma, "Segoe UI", sans-serif'
 EN_STACK = '"Nunito", "Segoe UI", Arial, sans-serif'
 CODE_STACK = 'Consolas, "Courier Prime", "Courier New", monospace'
 

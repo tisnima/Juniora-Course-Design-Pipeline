@@ -86,3 +86,71 @@ def test_markdown_subset():
     out = markdown("## سر\n\n- یک\n- دو\n\n```python\nprint('<b>')\n```\n\n> هوشا: سلام", lambda *a, **k: "")
     assert "<h3>سر</h3>" in out and "<ul><li>یک</li><li>دو</li></ul>" in out
     assert "print(&#x27;&lt;b&gt;&#x27;)" in out and "<blockquote>" in out
+
+
+# --- preview by sections (0.12.1) ---------------------------------------------------
+
+def test_preview_groups_subsections_into_sections(tmp_path):
+    from jcs.preview import build
+    from conftest import PLUGIN
+    demo = tmp_path / "demo"
+    shutil.copytree(PLUGIN / "examples" / "component-demo", demo, ignore=shutil.ignore_patterns("reports"))
+    build(demo, embed_font=False)
+    page = (demo / "reports" / "preview" / "c01-l01.html").read_text(encoding="utf-8")
+    assert page.count('<section class="sec"') == 3            # three بخش, plus the end screen
+    assert page.count('class="sub"') == 11 + 1                 # every زیربخش inside its بخش
+    assert "بخش 2: حالا نوبت توئه" in page
+    for kind in ("mcq", "cc", "completion", "interactive", "chatbot"):
+        assert f'class="q {kind}"' in page
+    assert 'class="wp"' in page and "data-html=" in page        # web preview + web CC result
+    assert "جزئیات امتیاز" in page and 'class="ph video"' not in page
+
+
+def test_font_css_prefers_copied_file_then_installed_names():
+    from jcs.preview import _font_css
+    css = _font_css({400: "files/fonts/Dana-FaNum-Regular.ttf"})
+    assert 'url("files/fonts/Dana-FaNum-Regular.ttf") format("truetype")' in css
+    assert 'local("Dana-FaNum-Bold")' in css and css.count("@font-face") == 6
+
+
+# --- agent-playground ------------------------------------------------------------------
+
+def _playground(ws):
+    spec = ws / "spec.yaml"
+    text = spec.read_text(encoding="utf-8") if spec.exists() else "meta:\n  track_slug: code-up\n"
+    spec.write_text(re.sub(r"track_slug: *\S+", "track_slug: agent-playground", text), encoding="utf-8")
+    bp = ws / "blueprint.yaml"
+    if bp.exists():
+        bp.write_text(re.sub(r"track_slug: *\S+", "track_slug: agent-playground", bp.read_text(encoding="utf-8")),
+                      encoding="utf-8")
+
+
+def test_playground_track_is_in_the_catalog():
+    from jcs.snapshots import load_catalog
+    assert any(t["id"] == 22 and t["slug"] == "agent-playground" for t in load_catalog()["tracks"])
+
+
+def test_manual_steps_keep_a_playground_course_disabled(ws):
+    from jcs.paths import is_playground
+    from jcs.sync import write_manual_steps
+    plan = {"ops": [{"op": "create", "kind": "course", "key": "course", "title": "دورهٔ آزمایشی", "blocked": []}], "manual": [], "orphans": []}
+    (ws / "reports").mkdir(exist_ok=True)
+    normal = write_manual_steps(ws, plan).read_text(encoding="utf-8")
+    assert "فعال کردن" in normal
+    _playground(ws)
+    assert is_playground(ws)
+    md = write_manual_steps(ws, plan).read_text(encoding="utf-8")
+    assert "فعال نکن" in md and "غیرفعال بمونه" in md
+
+
+def test_guard_blocks_enabling_in_playground(ws):
+    import importlib.util
+    from conftest import PLUGIN
+    spec = importlib.util.spec_from_file_location("guard", PLUGIN / "hooks" / "guard_mcp_write.py")
+    guard = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(guard)
+    ev = {"tool_name": "mcp__juniora-content-mcp__update-course-tool", "cwd": str(ws),
+          "tool_input": {"id": 1, "is_enabled": True}}
+    assert not any(e.startswith("G7") for e in guard.evaluate(ev))
+    _playground(ws)
+    assert any(e.startswith("G7") for e in guard.evaluate(ev))

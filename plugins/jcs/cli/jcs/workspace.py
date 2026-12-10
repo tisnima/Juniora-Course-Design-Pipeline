@@ -318,6 +318,8 @@ def init_workspace(path: Path, mode: str = "new", title: str = "",
         spec.write_text(_render_spec_template(mode, title, course_id), encoding="utf-8")
     (ws / ".gitignore").write_text(
         ".jcs/cache/\n__pycache__/\n*.zip\n"
+        "# the phone preview is rebuilt by `jcs preview`; it may hold copies of licensed fonts\n"
+        "reports/preview/\n"
         "# heavy files the human handed over stay on disk, not in git\n"
         + "\n".join(inputs.gitignore_lines()) + "\n", encoding="utf-8")
     if git and not (ws / ".git").exists():

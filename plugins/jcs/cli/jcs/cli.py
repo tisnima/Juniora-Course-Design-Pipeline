@@ -173,7 +173,10 @@ def cmd_report(args) -> int:
 
 def cmd_preview(args) -> int:
     from .preview import build
-    index = build(_ws(args), args.lessons or None)
+    # a course workspace, or any folder with content/ (e.g. plugins/jcs/examples/component-demo)
+    folder = Path(args.path)
+    ws = folder.resolve() if (folder / "content").is_dir() else _ws(args)
+    index = build(ws, args.lessons or None, embed_font=not args.no_font)
     print(f"wrote {index}")
     print("open it in a browser; the folder reports/preview/ is self-contained (can be published as one page)")
     return 0
@@ -504,6 +507,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("preview", help="lessons as a learner sees them on a phone: reports/preview/index.html")
     s.add_argument("lessons", nargs="*", help="c01/l01 … (default: every written lesson)")
+    s.add_argument("--no-font", action="store_true", help="do not copy the installed Dana font into the folder")
     s.add_argument("--path", default=".")
     s.set_defaults(func=cmd_preview)
 

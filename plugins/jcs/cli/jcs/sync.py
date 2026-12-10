@@ -19,7 +19,7 @@ import datetime as dt
 import json
 from pathlib import Path
 
-from . import payloads
+from . import paths, payloads
 from .spec_lint import Finding
 from .workspace import StateError, load_state
 
@@ -104,6 +104,9 @@ def write_plan_report(ws: Path, plan: dict) -> Path:
            + (f"؛ **{gp.fa(len(blocked) + len(plan['machine_errors']))} مشکل جلوی انتشار رو گرفته** (پایین)"
               if blocked or plan["machine_errors"] else "")
            + f". بعدش {gp.fa(len(plan['manual']))} کار دستی در پنل می‌مونه (`reports/manual-steps.md`).", ""]
+    if paths.is_playground(ws):
+        out += ["این دوره توی مسیر آزمایشی ایجنت (`agent-playground`) است و **غیرفعال می‌مونه**: "
+                "یادگیرنده‌ها نمی‌بیننش، ولی تو با حساب ادمین می‌تونی ببینیش.", ""]
     out += gp.questions_block(ws, "publish")
     out += ["## جزئیات", "",
            f"- ساختنی: {creates} · به‌روزرسانی: {updates} · بدون تغییر: {plan['unchanged']} · "
@@ -136,10 +139,19 @@ def write_manual_steps(ws: Path, plan: dict) -> Path:
     led = load_ledger(ws)
     out = ["# کارهای دستی در پنل جونیورا", "",
            "MCP این کارها رو نمی‌تونه انجام بده (`knowledge/mcp-gaps.yaml`). بعد از هر کار تیکش رو بزن.", ""]
-    out += ["## ۱. فعال کردن (mcp-gaps #9)", "",
-            "رکوردهای ساخته‌شده با MCP غیرفعالن. بعد از بررسی نهایی، این‌ها رو در پنل فعال کن:", ""]
     struct = [o for o in plan["ops"] if o["op"] == "create" and o["kind"] in ("course", "chapter", "lesson")]
-    out += [f"- [ ] `{o['key']}` {o['title']}" for o in struct] or ["- (چیز تازه‌ای ساخته نمی‌شه)"]
+    if paths.is_playground(ws):
+        out += ["## ۱. فعال نکن: دورهٔ مسیر آزمایشی", "",
+                f"این دوره توی مسیر `{paths.PLAYGROUND_TRACK}` است و **خود دوره باید غیرفعال بمونه**. "
+                "غیرفعال یعنی یادگیرنده‌ها نمی‌بیننش، ولی ادمین‌ها می‌بیننش و آمارش توی Metabase هست.", "",
+                "- [ ] دوره رو با حساب ادمین باز کن و ببین (روی گوشی هم).",
+                "- [ ] فقط اگه برای دیدن لازم شد، فصل‌ها و درس‌های داخلش رو فعال کن؛ خود دوره هرگز.", ""]
+        out += [f"- `{o['key']}` {o['title']}" + (" ← **غیرفعال بمونه**" if o["kind"] == "course" else "")
+                for o in struct] or ["- (چیز تازه‌ای ساخته نمی‌شه)"]
+    else:
+        out += ["## ۱. فعال کردن (mcp-gaps #9)", "",
+                "رکوردهای ساخته‌شده با MCP غیرفعالن. بعد از بررسی نهایی، این‌ها رو در پنل فعال کن:", ""]
+        out += [f"- [ ] `{o['key']}` {o['title']}" for o in struct] or ["- (چیز تازه‌ای ساخته نمی‌شه)"]
     groups: dict[str, list[dict]] = {}
     for m in plan["manual"]:
         kind = "web" if "web preview" in m["why"] else ("ex" if m["why"].startswith("exercise") else "other")

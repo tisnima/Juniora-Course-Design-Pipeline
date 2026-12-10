@@ -11,7 +11,7 @@ K = PLUGIN / "knowledge"
 
 def test_catalog_complete():
     cat = load_catalog()
-    assert len(cat["tracks"]) == 21
+    assert len(cat["tracks"]) == 22                 # + agent-playground (2026-12-10)
     assert len(cat["courses"]) == 186
     assert len({c["id"] for c in cat["courses"]}) == 186
     track_ids = {t["id"] for t in cat["tracks"]}

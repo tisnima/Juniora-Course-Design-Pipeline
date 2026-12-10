@@ -253,7 +253,7 @@
   --jk-button-padding: 8px;
   --jk-button-raise: 2px;
   --jk-button-stroke: 1.5px;
-  --jk-font-fa: "DanaFaNum", "Dana", Tahoma, "Segoe UI", sans-serif;
+  --jk-font-fa: "DanaFaNum", "Dana-FaNum", "Dana", Tahoma, "Segoe UI", sans-serif;
   --jk-font-en: "Nunito", "Segoe UI", Arial, sans-serif;
   --jk-font-code: Consolas, "Courier Prime", "Courier New", monospace;
   --jk-shadow-sm: 0 2px 6px var(--jk-effect-shadow-sm);

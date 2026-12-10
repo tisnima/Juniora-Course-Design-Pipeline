@@ -11,3 +11,6 @@ __pycache__/
 
 # VS Code workspace files (personal)
 *.code-workspace
+
+# previews built from the bundled examples
+plugins/jcs/examples/*/reports/

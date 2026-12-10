@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- Preview follows the site: one blue progress bar per section (بخش); subsections (زیربخش)
+  appear one by one with «ادامه»; «همه در یک صفحه» shows section headers. Question cards,
+  completion pills, web code-completion and the web-preview bar look like the site.
+- Preview uses the Dana font: copies installed Dana-FaNum files into the preview (private
+  use only; `--no-font` to skip) and falls back to the installed names.
+- `examples/component-demo`: one lesson with every component, for checking the preview.
+- Trial track `agent-playground` (id 22): every course in it stays disabled. Manual steps
+  say «فعال نکن», and guard G7 blocks `is_enabled: true` in a playground workspace.
+  Disabled courses still show in Metabase, so playground data is excluded from evidence.
 
 ## 0.12.0 (2026-12-10), three gates, plain-Persian gate pages, phone preview
 Feedback from the first trial (vibe-coding): the spec and blueprint pages were long, full of

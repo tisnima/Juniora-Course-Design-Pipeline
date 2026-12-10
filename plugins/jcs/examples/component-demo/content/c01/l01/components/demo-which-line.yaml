@@ -1,0 +1,15 @@
+type: multi_choice
+slug: demo-which-line
+outcome: O1
+assesses: [print]
+title: "کدوم خط، جملهٔ «سلام!» رو روی صفحه نشون می‌ده؟"
+choices:
+- 'print("سلام!")'
+- 'print(سلام!)'
+- 'show("سلام!")'
+correct: [0]
+is_multi: false
+force_ltr_choices: true
+description: "دستور نشون دادن print است و متن باید بین دو تا گیومه باشه. بدون گیومه، پایتون فکر می‌کنه «سلام» اسم یه چیزیه و خطا می‌ده."
+correct_answer_text: "آفرین! هم print درسته، هم گیومه‌ها."
+wrong_answer_text: "دوباره نگاه کن: اسم دستور چیه؟ متن بین چی نوشته می‌شه؟"

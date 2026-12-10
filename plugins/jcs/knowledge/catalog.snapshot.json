@@ -1,7 +1,7 @@
 {
   "taken_at": "2026-11-29",
   "source": "juniora-content-mcp list-tracks-tool + list-courses-tool (via Claude MCP connection)",
-  "visible_tracks_note": "Tracks with is_visible=true are the live product: code-up, block-up, code-plus, ai, web, product-design, hack-1, Financial-Literacy (+ ai-teachers for teachers). Track 8 'playground' is hidden and is the safe place for test courses.",
+  "visible_tracks_note": "Tracks with is_visible=true are the live product: code-up, block-up, code-plus, ai, web, product-design, hack-1, Financial-Literacy (+ ai-teachers for teachers). Track 22 'agent-playground' (added 2026-12-10, title empty on the site) is where courses built with the jcs agents are tried: every course there stays disabled. Track 8 'playground' is the older hidden test track.",
   "track_fields": ["id", "slug", "title_fa", "is_visible", "show_in_landing", "student", "teacher", "school", "parent"],
   "track_rows": [
     [1, "code-up", "کدآپ", true, true, true, false, false, false],
@@ -24,7 +24,8 @@
     [18, "hack-1", "هک و امنیت", true, true, true, false, false, false],
     [19, "Financial-Literacy", "سواد مالی", true, true, true, false, false, false],
     [20, "effective-communication", "فن بیان", false, true, true, true, true, true],
-    [21, "english", "زبان انگلیسی", false, false, true, false, false, false]
+    [21, "english", "زبان انگلیسی", false, false, true, false, false, false],
+    [22, "agent-playground", "مسیر آزمایشی ایجنت", false, false, true, true, true, true]
   ],
   "course_fields": ["id", "slug", "title_fa", "track_id", "level", "is_enabled"],
   "course_rows": [

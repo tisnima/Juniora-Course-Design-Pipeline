@@ -4,6 +4,12 @@ Dated decisions from people. They override every skill default. Newest first.
 Format: `- YYYY-MM-DD [source] rule (why)`. When a rule can be checked by a
 machine, turn it into a lint/guard rule and note the rule id here.
 
+- 2026-12-10 [user] Courses built with the agents are tried in track `agent-playground`
+  (id 22) and every course there stays **disabled**. Tech team: a disabled course is hidden
+  from learners but is on the site, visible to admins (also on a phone) and counted in
+  Metabase. Enforced: manual-steps.md, guard G7.
+- 2026-12-10 [user] Lesson previews use the site font Dana (DanaFaNum); `jcs preview` copies
+  the installed font into the private preview folder.
 - 2026-12-10 [user] Three gates: «طرح دوره» (spec + blueprint on one page, blueprint.md),
   «درس نمونه» (with the phone preview), «انتشار». Replaces the 2026-11-30 four-gate rule
   (spec and blueprint were reviewed twice). Plan and sample can be approved by a chat reply;
