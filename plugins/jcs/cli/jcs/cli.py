@@ -44,7 +44,7 @@ def cmd_state(args) -> int:
     elif args.action == "set-stage":
         _print(set_stage(ws, args.value), True)
     elif args.action == "approve":
-        _print(approve_gate(ws, args.value, note=args.note or ""), True)
+        _print(approve_gate(ws, args.value, note=args.note or "", via=args.via), True)
     elif args.action == "reopen":
         state, built_on = reopen_gate(ws, args.value, reason=args.note or "")
         print(f"Gate {args.value} reopened; course is back at stage '{state['stage']}'.")
@@ -80,8 +80,12 @@ def cmd_blueprint(args) -> int:
         bp = blueprint.load(bp_path)
         spec = yaml.safe_load(spec_path.read_text(encoding="utf-8")) if spec_path.exists() else None
         out = bp_path.with_suffix(".md")
-        out.write_text(blueprint.render_markdown(bp, spec, findings), encoding="utf-8")
-        print(f"wrote {out}")
+        ws = bp_path.resolve().parent
+        out.write_text(blueprint.render_plan(bp, spec, findings, ws), encoding="utf-8")
+        details = ws / "reports" / "plan-details.md"
+        details.parent.mkdir(exist_ok=True)
+        details.write_text(blueprint.render_markdown(bp, spec, findings), encoding="utf-8")
+        print(f"wrote {out} (plan gate page) and {details}")
     elif args.json:
         _print([f.as_dict() for f in findings], True)
     else:
@@ -164,6 +168,14 @@ def cmd_report(args) -> int:
         print(f"wrote {audit_report(_ws(args))}")
     else:
         print(f"wrote {pilot_report(_ws(args), args.lessons or None)}")
+    return 0
+
+
+def cmd_preview(args) -> int:
+    from .preview import build
+    index = build(_ws(args), args.lessons or None)
+    print(f"wrote {index}")
+    print("open it in a browser; the folder reports/preview/ is self-contained (can be published as one page)")
     return 0
 
 
@@ -393,6 +405,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("action", choices=["show", "set-stage", "approve", "reopen", "production"])
     s.add_argument("value", nargs="?")
     s.add_argument("--note", help="approval note, or the reason for reopen")
+    s.add_argument("--via", choices=["command", "chat"], default="command",
+                   help="approve: how the human approved (chat replies count only for plan and pilot)")
     s.add_argument("--by", choices=["lesson", "phase"], help="production: lesson by lesson, or phase by phase")
     s.add_argument("--order", help='production: e.g. "web_preview, text, components+media" (, = then, + = together)')
     s.add_argument("--reset", action="store_true", help="production: back to the default order")
@@ -487,6 +501,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("lessons", nargs="*", help="c01/l01 … (default: blueprint `pilot`, else the first lesson)")
     s.add_argument("--path", default=".")
     s.set_defaults(func=cmd_report)
+
+    s = sub.add_parser("preview", help="lessons as a learner sees them on a phone: reports/preview/index.html")
+    s.add_argument("lessons", nargs="*", help="c01/l01 … (default: every written lesson)")
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_preview)
 
     s = sub.add_parser("design", help="regenerate knowledge/design-system/tokens.css from tokens.json")
     s.add_argument("action", choices=["css"])

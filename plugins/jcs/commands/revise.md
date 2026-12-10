@@ -1,5 +1,5 @@
 ---
-description: Revise an existing Juniora course (by site id or slug) with a change request; exports it, audits it with lint/test and Metabase, writes a change-spec, and runs to gate 0.
+description: Revise an existing Juniora course (by site id or slug) with a change request; exports it, audits it with lint/test and Metabase, writes a change-spec, and runs to the plan gate.
 argument-hint: "<course id | slug> \"<what should change>\""
 ---
 
@@ -21,5 +21,7 @@ CLI = `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py"`.
    «revise mode: fill meta from the exported course, the `revise` block from
    reports/audit.md and inputs/brief.md, smallest scope that answers the request».
    `CLI spec lint` clean → `CLI spec render`.
-6. Commit the workspace, present gate 0 (skill `jcs-pipeline`), with the top audit
-   findings next to the proposed scope, and **stop**.
+6. Go on to product-fit and the blueprint (skill `jcs-pipeline`). Put the scope of the
+   change as the first plan-gate question in `.jcs/questions.yaml` («این‌ها رو عوض کنم و
+   بقیه دست‌نخورده بمونه؟»), with the top 3 audit findings as its `why`. Render, commit
+   the workspace, present the plan gate and **stop**.

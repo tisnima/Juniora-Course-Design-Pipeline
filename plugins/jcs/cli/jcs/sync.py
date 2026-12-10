@@ -98,7 +98,14 @@ def write_plan_report(ws: Path, plan: dict) -> Path:
     creates = sum(o["op"] == "create" for o in ops)
     updates = sum(o["op"] == "update" for o in ops)
     blocked = [o for o in ops if o["blocked"]]
-    out = ["# برنامهٔ انتشار (sync plan)", "",
+    from . import gatepage as gp
+    out = ["# انتشار روی سایت", "",
+           f"قراره {gp.fa(creates)} چیز روی سایت ساخته و {gp.fa(updates)} چیز به‌روز بشه"
+           + (f"؛ **{gp.fa(len(blocked) + len(plan['machine_errors']))} مشکل جلوی انتشار رو گرفته** (پایین)"
+              if blocked or plan["machine_errors"] else "")
+           + f". بعدش {gp.fa(len(plan['manual']))} کار دستی در پنل می‌مونه (`reports/manual-steps.md`).", ""]
+    out += gp.questions_block(ws, "publish")
+    out += ["## جزئیات", "",
            f"- ساختنی: {creates} · به‌روزرسانی: {updates} · بدون تغییر: {plan['unchanged']} · "
            f"کار دستی: {len(plan['manual'])}",
            f"- مسدود: {len(blocked)} · خطای lint/test: {len(plan['machine_errors'])}", "",

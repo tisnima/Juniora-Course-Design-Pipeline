@@ -54,12 +54,13 @@ verbatim in `<workspace>/inputs/` (usually `inputs/brief.md`) and is never edite
 1. **The brief wins.** Every statement in it becomes the matching spec field, keeping the
    human's wording in Persian values. Do not «improve» a choice the brief made, even if a
    default differs; if it breaks a playbook rule (e.g. 60 steps in a starter), keep it and
-   flag it as a question for gate 0 instead of changing it.
+   flag it as a question for the plan gate instead of changing it.
 2. **Vague → number, but say so.** «چند تا درس کوتاه» becomes a number; log it as
    `- YYYY-MM-DD spec: brief said «چند تا درس کوتاه» → 6 lessons × 12 min (why)`.
 3. **Gaps** are filled exactly as in «From a title only», each logged in decisions.md as
-   `- YYYY-MM-DD spec: (not in brief) <decision> (why)`. Gate 0 shows these lines, so the
-   human sees exactly what they did not decide.
+   `- YYYY-MM-DD spec: (not in brief) <decision> (چون …)`. A gap that changes the course a lot
+   (track, audience, size, final project) also becomes a plan-gate question in
+   `.jcs/questions.yaml`, so the human decides it instead of reading about it.
 4. Anything in the brief that has no spec field (tone notes, links, people to ask) goes
    into the closest free-text field, or else into decisions.md as
    `- YYYY-MM-DD spec: (brief note) …` so later agents read it. Nothing is dropped.
@@ -84,11 +85,11 @@ kind, size and (with ffprobe) duration. Spec `inputs` must list **every** file (
   (SPEC-028): suggest cutting it in decisions.md, never edit the file.
 - `placement` only if the human gave one; the blueprint decides otherwise.
 - `url` if the brief says it is already on J-Box/Aparat.
-- Word/PowerPoint you cannot open: `reference`, and ask for a PDF at gate 0 if it matters.
+- Word/PowerPoint you cannot open: `reference`, and ask for a PDF at the plan gate if it matters.
 
 ## Pilot lessons
 
-`structure.pilot` records the lessons the human wants built first and reviewed at gate 2,
+`structure.pilot` records the lessons the human wants built first and reviewed at the sample gate,
 in their words («درس اول»، «درس پروژهٔ فصل ۲») or as keys (`c01/l03`). Fill it only from
 the brief or the human; otherwise leave `[]` and the course-architect chooses.
 

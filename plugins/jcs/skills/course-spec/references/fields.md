@@ -32,7 +32,7 @@ Keys are English; values may be Persian. "R#" refers to skill `retention-playboo
 `chapters` (int), `lessons_per_chapter` (list, length = chapters),
 `minutes_per_lesson` (10-15, R15), `microlearning` (must be true, R3),
 `max_subsections_per_section` (≤ 8, R2), `certificate_rule` (`complete-100`), `pilot`
-(list of lessons the human wants built first for gate 2, as text or `c01/l03`; `[]` =
+(list of lessons the human wants built first for the sample gate, as text or `c01/l03`; `[]` =
 the course-architect chooses).
 
 ## narrative_engagement

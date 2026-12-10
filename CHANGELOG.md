@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+## 0.12.0 (2026-12-10), three gates, plain-Persian gate pages, phone preview
+Feedback from the first trial (vibe-coding): the spec and blueprint pages were long, full of
+English decision logs and internal codes, and the human could not tell what to approve;
+lessons could only be read as raw Markdown.
+- Three gates instead of four: `plan` (طرح دوره: spec + blueprint on one page, decided at
+  stage blueprint), `pilot` (درس نمونه), `publish` (انتشار). The spec stage flows straight
+  into the blueprint. Old names (`spec`, `blueprint`) and Persian names are aliases; old
+  four-gate state files are migrated (`blueprint` approval becomes `plan`).
+- Plan and pilot can be approved with an ordinary chat reply (`state approve --via chat`);
+  the CLI refuses that for `publish`, which still needs `/jcs:approve publish`.
+- Gate pages open with the questions only the human can answer (`.jcs/questions.yaml`, each
+  with a recommendation and why) and how to answer; then one screen of summary in plain
+  Persian (no R/SPEC/BP codes, no O1 or c01/l03, Persian digits, lessons as «فصل ۱، درس ۳»).
+  The full tables moved to `reports/plan-details.md`; spec.md is a details file.
+  The risk table drops rows whose only reason is «section start», true of every section.
+- `jcs preview` / `/jcs:preview`: every written lesson as a 360 px phone page (J-Kit tokens,
+  Figma lesson and question screens): one زیربخش per screen with progress bar, working MCQ,
+  code-completion and completion questions with the right/wrong feedback, web previews in
+  their frame, finished SVGs from media.md, yellow boxes for images not made yet. The folder
+  is self-contained, so it can be published as one private page for a phone. `report pilot`
+  builds it and the sample gate points to it first.
+- Agents write decisions.md as one plain-Persian line per decision and put open choices in
+  questions.yaml. House rule 2026-11-30 «four gates» replaced. Tests: 292.
+
 ## 0.11.0 (2026-12-10), Codex support, brand assets, MCQ answer keys
 - Codex plugin support (`.codex-plugin`, `codex-skills`) next to Claude Code.
 - Fix: healthy MCQs were reported as EX-002 and exported with the wrong answer. The site

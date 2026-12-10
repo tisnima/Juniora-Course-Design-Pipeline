@@ -50,6 +50,15 @@ def render_component(c: dict) -> str:
     return f"> **{t}** `{c.get('slug')}`"
 
 
+def _rel(ws: Path, path) -> str:
+    """Workspace-relative path for a finding (absolute paths are noise on a gate page)."""
+    text = str(path).replace("\\", "/")
+    for root in {str(ws).replace("\\", "/"), str(ws.resolve()).replace("\\", "/")}:
+        if text.lower().startswith(root.lower() + "/"):
+            return text[len(root) + 1:]
+    return text
+
+
 def _lesson_page(ws: Path, bp: dict, lesson_key: str, level: int) -> tuple[list[str], int, int]:
     h = "#" * level
     lessons = load_lessons(ws, lesson_key)
@@ -68,16 +77,18 @@ def _lesson_page(ws: Path, bp: dict, lesson_key: str, level: int) -> tuple[list[
     for c in comps:
         by_type[c.get("type")] = by_type.get(c.get("type"), 0) + 1
 
-    out = [f"{h} درس pilot: {lesson.meta.get('title', lesson_key)}", "",
-           f"- درس: `{lesson_key}` · هدف: {lesson.meta.get('goal', '-')}",
+    from .gatepage import lesson_label
+    out = [f"{h} {lesson_label(bp, lesson_key)}", "",
+           f"- هدف: {lesson.meta.get('goal', '-')}",
            f"- زیربخش‌ها: {len(lesson.steps)} (blueprint: {len(plan)}) · کامپوننت‌ها: "
            + (", ".join(f"{k}×{v}" for k, v in sorted(by_type.items())) or "-"),
            f"- قلاب درس بعد: {bpmod.next_hook(lesson.meta) or '-'}", "",
            f"{h}# QA: {len(errors)} خطا، {len(warns)} هشدار", ""]
-    out += [f"- `{f.rule}` {f.severity} `{f.path}`: {f.message}" for f in errors + warns] or ["- همه سبز ✅"]
-    out += ["", f"{h}# زیربخش‌های پرریسک این درس (playbook)", ""]
-    out += [f"- {score} `{path}`: {why}" for score, path, why in risk] or ["- -"]
-    out += ["", f"{h}# متن کامل درس", ""]
+    out += [f"- `{f.rule}` {f.severity} `{_rel(ws, f.path)}`: {f.message}" for f in errors + warns] or ["- همه سبز ✅"]
+    out += ["", f"{h}# زیربخش‌های حساس این درس (تخمین از آمار ریزش)", ""]
+    out += [f"- {score} `{path}`: {'، '.join(bpmod.RISK_FA.get(w, w) for w in why.split(', '))}"
+            for score, path, why in risk] or ["- -"]
+    out += ["", f"{h}# متن کامل درس (همون چیزی که در پیش‌نمایش هست، به‌صورت متن)", ""]
     sections = {s.get("id"): s.get("title") for s in lesson.meta.get("sections", [])}
     current = None
     for st in plan or []:
@@ -110,14 +121,18 @@ def pilot_report(ws: Path, lesson_keys: str | list[str] | None = None) -> Path:
     keys = list(lesson_keys or bpmod.pilot_lessons(bp))
     if not keys:
         raise ValueError("no pilot lesson: give one, or set `pilot:` in blueprint.yaml")
-    if len(keys) == 1:
-        out, _, _ = _lesson_page(ws, bp, keys[0], 1)
-    else:
-        pages = [(k, *_lesson_page(ws, bp, k, 2)) for k in keys]
-        out = [f"# pilot: {len(keys)} درس", "", "| درس | خطا | هشدار |", "|---|---|---|"]
-        out += [f"| `{k}` | {e} | {w} |" for k, _, e, w in pages]
-        for _, page, _, _ in pages:
-            out += ["", "---", ""] + page
+    from . import gatepage as gp
+    from .preview import build as build_preview
+    build_preview(ws, keys)
+    pages = [(k, *_lesson_page(ws, bp, k, 2)) for k in keys]
+    out = ["# درس نمونه", "",
+           "**اول پیش‌نمایش رو باز کن:** `reports/preview/index.html` (با مرورگر؛ شبیه گوشی). "
+           "سؤال‌ها رو جواب بده و وب‌پریوی‌ها رو امتحان کن. کادر زرد یعنی تصویری که هنوز ساخته نشده.", ""]
+    out += gp.questions_block(ws, "pilot")
+    out += ["## وضعیت", "", "| درس | خطا | هشدار |", "|---|---|---|"]
+    out += [f"| {gp.lesson_label(bp, k)} | {gp.fa(e)} | {gp.fa(w)} |" for k, _, e, w in pages]
+    for _, page, _, _ in pages:
+        out += ["", "---", ""] + page
     report = ws / "reports" / "qa-pilot.md"
     report.parent.mkdir(exist_ok=True)
     report.write_text("\n".join(out) + "\n", encoding="utf-8")
@@ -177,7 +192,7 @@ def qa_report(ws: Path) -> Path:
     out += ["", "## سؤال‌هایی با first-try پیش‌بینی‌شدهٔ زیر ۵۰٪ (R8)", ""]
     out += [f"- `{slug}` در `{lesson}`: {v:.0%} برای {persona}" for v, lesson, slug, persona in sorted(low)] or ["- هیچ"]
     out += ["", "## خطاهای lint و test", ""]
-    out += [f"- `{f.rule}` {f.severity} `{f.path}`: {f.message}" for f in errors + warns] or ["- همه سبز ✅"]
+    out += [f"- `{f.rule}` {f.severity} `{_rel(ws, f.path)}`: {f.message}" for f in errors + warns] or ["- همه سبز ✅"]
     out += ["", "## ۱۰ زیربخش پرریسک (تخمین playbook)", ""]
     out += [f"- {score} `{path}`: {why}" for score, path, why in bpmod.churn_risk(bp or {})[:10]] or ["- -"]
     report = ws / "reports" / "qa.md"

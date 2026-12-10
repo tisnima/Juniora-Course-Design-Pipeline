@@ -2,7 +2,7 @@
 
 Template: `${CLAUDE_PLUGIN_ROOT}/templates/blueprint.yaml`. Lint:
 `cli/run.py blueprint lint blueprint.yaml` (reads `spec.yaml` next to it).
-Render for gate 1: `cli/run.py blueprint render blueprint.yaml` → `blueprint.md`.
+Render for the plan gate: `cli/run.py blueprint render blueprint.yaml` → `blueprint.md`.
 
 ```yaml
 blueprint_version: 1
@@ -14,7 +14,7 @@ fit:
   leads_to: ""                               # optional; only if spec conversion names a course
   nudges: [{day: 1, channel: bale|sms|push, text}]   # days 1-3 (R16)
 narrative: {arc, learner_role, final_project}
-pilot: [c01/l01]                             # lessons built first for gate 2 (1-3); default: the first lesson
+pilot: [c01/l01]                             # lessons built first for the sample gate (1-3); default: the first lesson
 concepts:                                    # glossary, in teaching order
   - {id: print, fa: "دستور print"}
 chapters:

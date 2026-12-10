@@ -26,7 +26,7 @@ Plugin root below is `${CLAUDE_PLUGIN_ROOT}` (= `plugins/jcs` in the repo).
    track 8 (`playground`, زمین بازی) and keep records disabled.
 3. **New records are DISABLED** and the MCP cannot enable them (gap #9). Enabling is
    a manual step in the staff panel; list it in `reports/manual-steps.md`.
-4. **Inside a course workspace, write only after gate 3.** The PreToolUse hook
+4. **Inside a course workspace, write only after the publish gate.** The PreToolUse hook
    (`hooks/guard_mcp_write.py`) blocks writes when `.jcs/state.json` has no approved
    `publish` gate. Do not try to get around it; run `/jcs:publish`.
 5. **Read the model reference before writing a model.** The 19 server resources are

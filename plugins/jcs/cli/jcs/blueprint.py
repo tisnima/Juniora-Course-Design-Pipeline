@@ -503,13 +503,91 @@ def _course_label(slug) -> str:
     return course_label(slug)
 
 
+RISK_FA = {"section start": "اول بخش", "first 10%": "اول دوره", "short section": "بخش کوتاه",
+           "problem": "تمرین کدی", "video": "ویدیو", "external_game": "بازی بیرونی"}
+
+
+def _strip(text, prefix: str) -> str:
+    text = str(text or "").strip()
+    return text[len(prefix):] if text.startswith(prefix) else text
+
+
+def render_plan(bp: dict, spec: dict | None, findings: list[Finding], ws: Path | None = None) -> str:
+    """The plan gate page (blueprint.md): what the human decides, then the course on one screen.
+    Plain Persian, no ids or rule codes; the full tables are in reports/plan-details.md."""
+    from . import gatepage as gp
+    spec = spec or {}
+    meta, aud = spec.get("meta") or {}, spec.get("audience") or {}
+    outs = spec.get("outcomes") or {}
+    course, fit, nar = bp.get("course") or {}, bp.get("fit") or {}, bp.get("narrative") or {}
+    steps = walk(bp)
+    chapters = [c for c in _list(bp.get("chapters")) if isinstance(c, dict)]
+    lessons = [le for c in chapters for le in _list(c.get("lessons")) if isinstance(le, dict)]
+    minutes = [le.get("minutes") for le in lessons if isinstance(le.get("minutes"), (int, float))]
+    lines = [f"# طرح دوره: {course.get('title') or meta.get('title', '')}", ""]
+    lines += gp.questions_block(ws, "plan") if ws else []
+    level = meta.get("level")
+    where = gp.track_label(course.get("track_slug") or meta.get("track_slug"))
+    if level is not None:
+        where += f"، سطح {gp.fa(level)}"
+    if meta.get("role"):
+        where += f"، {gp.ROLE_FA.get(meta['role'], meta['role'])}"
+    prior = "، ".join(str(x) for x in _list(aud.get("prior_knowledge"))) or "چیزی لازم نیست"
+    lines += ["## دوره در یه نگاه", "",
+              f"- **برای کی:** {gp.fa(aud.get('age_min', '?'))} تا {gp.fa(aud.get('age_max', '?'))} ساله؛ "
+              f"از قبل: {prior}",
+              f"- **کجای سایت:** {where}",
+              f"- **اندازه:** {gp.fa(len(chapters))} فصل، {gp.fa(len(lessons))} درس، هر درس حدود "
+              f"{gp.fa(round(sum(minutes) / len(minutes))) if minutes else '?'} دقیقه "
+              f"(روی هم {gp.fa(len(steps))} زیربخش؛ هر زیربخش یه صفحه‌ست)",
+              f"- **چرا یادگیرنده شروعش می‌کنه:** {aud.get('motivation', '-')}",
+              f"- **داستان دوره:** {nar.get('arc') or (spec.get('narrative_engagement') or {}).get('theme', '-')}",
+              f"- **پروژهٔ آخر:** {nar.get('final_project') or outs.get('final_project', '-')}",
+              "- **دورهٔ بعدی:** " + (_course_label(fit.get("leads_to")) if fit.get("leads_to")
+                                       else "پیشنهاد نمی‌شه"),
+              "", "**بعد از این دوره می‌تونه:**", ""]
+    lines += [f"- {_strip(o.get('text'), 'می‌تونه ')}" for o in _list(outs.get("abilities"))
+              if isinstance(o, dict)] or ["- -"]
+    files = [e for e in _list(spec.get("inputs")) if isinstance(e, dict) and e.get("file")]
+    if files:
+        use_fa = {"embed": "توی دوره میاد", "reference": "فقط منبع نوشتن", "ignore": "استفاده نمی‌شه"}
+        lines += ["", "**فایل‌هایی که دادی:**", ""]
+        lines += [f"- {Path(str(e['file'])).name}: {use_fa.get(e.get('use'), e.get('use') or '-')}"
+                  + (f" ({e['about']})" if e.get("about") else "") for e in files]
+    oos = _list(outs.get("out_of_scope"))
+    if oos:
+        lines += ["", "**عمداً توی دوره نیست:** " + "، ".join(str(x) for x in oos)]
+    pilot = pilot_lessons(bp)
+    lines += ["", "## درس‌ها", ""]
+    for ci, ch in enumerate(chapters, 1):
+        lines += [f"**فصل {gp.fa(ci)}: {ch.get('title', '')}**", ""]
+        for li, le in enumerate([x for x in _list(ch.get("lessons")) if isinstance(x, dict)], 1):
+            lsteps = [x for x in steps if x.chapter == ch.get("id") and x.lesson == le.get("id")]
+            comps = [x.component.get("type") for x in lsteps if x.component]
+            mark = " ⭐ درس نمونه" if f"{ch.get('id')}/{le.get('id')}" in pilot else ""
+            kind = " (پروژه)" if le.get("kind") == "project" else ""
+            lines.append(f"{gp.fa(li)}. **{le.get('title', '')}**{kind}{mark}: {_strip(le.get('goal'), 'تو این درس می‌سازی: ')}  \n"
+                         f"   {gp.fa(le.get('minutes', '?'))} دقیقه · {gp.count_types(comps)}")
+        lines.append("")
+    lines += ["## درس نمونه", "",
+              "اول فقط " + "، ".join(gp.lesson_label(bp, k) for k in pilot)
+              + " ساخته می‌شه تا شکل و لحن درس‌ها رو ببینی؛ بقیه بعد از تأیید اون ساخته می‌شن. "
+              + ("(انتخاب خودت)" if bp.get("pilot") else "(پیش‌فرض: درس اول)")
+              + " برای عوض کردنش بگو کدوم درس.", "",
+              "## بقیهٔ چیزها", "",
+              f"- {gp.findings_line(findings)}",
+              "- جدول کامل (هدف‌ها و سؤال‌هایی که می‌سنجنشون، مفهوم‌ها، صفحه‌های پرریسک، پیام‌های یادآوری) و "
+              "همهٔ تصمیم‌های ریز: `reports/plan-details.md`. لازم نیست بخونیش.", ""]
+    return "\n".join(lines)
+
+
 def render_markdown(bp: dict, spec: dict | None, findings: list[Finding]) -> str:
-    """Human view for gate 1 (Persian headings; data as in the YAML)."""
+    """Details of the plan (reports/plan-details.md): every table, for whoever wants them."""
     steps = walk(bp)
     course = bp.get("course", {})
     fit = bp.get("fit", {})
     nar = bp.get("narrative", {})
-    lines = [f"# Blueprint: {course.get('title', '')}", "",
+    lines = [f"# جزئیات طرح: {course.get('title', '')}", "",
              f"- مسیر: `{course.get('track_slug', '')}` · slug: `{course.get('slug', '')}`",
              f"- جایگاه: {fit.get('position', '')}",
              "- دورهٔ بعدی: " + (_course_label(fit.get("leads_to")) if fit.get("leads_to")
@@ -518,9 +596,8 @@ def render_markdown(bp: dict, spec: dict | None, findings: list[Finding]) -> str
              f"- قوس روایی: {nar.get('arc', '')}",
              f"- پروژهٔ نهایی: {nar.get('final_project', '')}",
              f"- تعداد زیربخش‌ها: **{len(steps)}**",
-             f"- درس‌های pilot (اول ساخته می‌شن، گیت ۲): **{'، '.join(pilot_lessons(bp)) or '-'}**"
-             + ("" if bp.get("pilot") else " (پیش‌فرض: درس اول)"),
-             "  برای عوض کردن: در یادداشت تأیید بنویس `pilot: c01/l03, c02/l01`", ""]
+             f"- درس‌های نمونه (اول ساخته می‌شن): **{'، '.join(pilot_lessons(bp)) or '-'}**"
+             + ("" if bp.get("pilot") else " (پیش‌فرض: درس اول)"), ""]
     errors = [f for f in findings if f.severity == "error"]
     warns = [f for f in findings if f.severity == "warning"]
     lines += [f"## وضعیت lint: {len(errors)} خطا، {len(warns)} هشدار", ""]
@@ -550,11 +627,17 @@ def render_markdown(bp: dict, spec: dict | None, findings: list[Finding]) -> str
     for o in outcomes or [{"id": k, "text": ""} for k in sorted(by_outcome)]:
         where = ", ".join(by_outcome.get(o.get("id"), [])) or "**هیچ‌جا**"
         lines.append(f"| {o.get('id')} {o.get('text', '')} | {where} |")
-    lines += ["", "## ۱۰ زیربخش پرریسک (تخمین playbook)", "", "| ریسک | زیربخش | دلیل |", "|---|---|---|"]
-    for score, path, why in churn_risk(bp)[:10]:
-        lines.append(f"| {score} | `{path}` | {why} |")
+    # «section start» alone is true of every section; list only steps with a further reason
+    risky = [r for r in churn_risk(bp) if set(r[2].split(", ")) - {"section start", "first 10%", "-"}][:10]
+    lines += ["", "## زیربخش‌های پرریسک (تخمین از روی آمار ریزش)", ""]
+    if risky:
+        lines += ["| ریسک | زیربخش | دلیل |", "|---|---|---|"]
+        for score, path, why in risky:
+            lines.append(f"| {score} | `{path}` | {'، '.join(RISK_FA.get(w, w) for w in why.split(', '))} |")
+    else:
+        lines.append("- ریسک خاصی نیست؛ فقط شروع هر بخش و اول دوره که همیشه حساس‌ترن.")
     nudges = _list(fit.get("nudges"))
     if nudges:
-        lines += ["", "## پیشنهاد nudge (R16)", ""]
+        lines += ["", "## پیام‌های یادآوری", ""]
         lines += [f"- روز {n.get('day')} ({n.get('channel')}): {n.get('text')}" for n in nudges if isinstance(n, dict)]
     return "\n".join(lines) + "\n"

@@ -3,7 +3,7 @@ name: sync-publish
 description: >
   Publishing a Juniora course workspace to the site through juniora-content-mcp,
   deterministically: `jcs sync plan` (ordered create/update ops with exact payloads,
-  blockers, manual panel steps), gate 3, the publisher loop (`sync next` → MCP call →
+  blockers, manual panel steps), the publish gate, the publisher loop (`sync next` → MCP call →
   `sync done`), `sync verify` against fresh get-*-full reads, the ledger (local key →
   site id, hash, Rewind version), `sync link` for existing records, and export of a live
   course (`jcs export`) for revise mode. Use at sync-plan / apply-verify, for /jcs:publish,
@@ -14,7 +14,7 @@ description: >
 
 The CLI never talks to the site (OAuth-only MCP). It plans and checks; the `publisher`
 agent makes the calls. Rules that never bend:
-- **No write before gate 3** (`sync next` refuses; the guard hook blocks too).
+- **No write before the publish gate** (`sync next` refuses; the guard hook blocks too).
 - The publisher sends the printed `arguments` unchanged; payload shapes live in
   `cli/jcs/payloads.py` (read from the live tool schemas, 2026-11-30).
 - Every create makes a **disabled** record; nothing is deleted (MCP has no delete).
@@ -26,7 +26,7 @@ A record whose payload hash equals the ledger hash is unchanged and skipped. An 
 site record (e.g. a course shell the team made) is linked with
 `CLI sync link --key course --id 52`; the next plan updates it instead of creating one.
 
-## Plan (stage sync-plan → gate 3)
+## Plan (stage sync-plan → the publish gate)
 `CLI sync plan --path <ws>` (exit 1 while anything blocks):
 - order: components first (the subsection embeds their tokens), then course → chapters
   (assignment) → lessons (assignment-item) → sections → steps (subsection);
@@ -36,7 +36,7 @@ site record (e.g. a course shell the team made) is linked with
 - `reports/sync-plan.md` (what changes, warnings: CC updates change `codes_hash` and void
   earlier submissions) and `reports/manual-steps.md` (enable records #9, web previews #3,
   judges #1, J-Box uploads #2, unsupported components, orphans).
-Present gate 3 with: counts, blockers, warnings, and the manual steps. Stop.
+Present the publish gate with: counts, blockers, warnings, and the manual steps. Stop.
 
 ## Apply and verify (after `/jcs:approve publish`)
 Spawn `publisher` with the workspace path. It loops `sync next` → tool → `sync done`, then

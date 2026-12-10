@@ -138,7 +138,7 @@ def test_pilot_choice_is_valid_and_rendered():
     spec = good()
     spec["structure"]["pilot"] = ["درس اول", "c02/l01"]
     assert check(spec, CATALOG, CHARACTERS) == []
-    assert "درس‌های pilot (گیت ۲): درس اول، c02/l01" in spec_lint.render_markdown(spec, [])
+    assert "درس نمونه: درس اول، c02/l01" in spec_lint.render_markdown(spec, [])
 
 
 def test_no_next_course_is_clean_even_for_a_starter():

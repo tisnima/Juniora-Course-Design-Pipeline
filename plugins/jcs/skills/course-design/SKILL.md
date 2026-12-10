@@ -14,7 +14,7 @@ description: >
 
 Input: a lint-clean `spec.yaml`. Output: `blueprint.yaml` that passes
 `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" blueprint lint blueprint.yaml`
-with zero errors, rendered to `blueprint.md` for gate 1. Format and rule list:
+with zero errors, rendered to `blueprint.md` for the plan gate. Format and rule list:
 `references/blueprint-format.md`. Retention rules (R#): skill `retention-playbook`.
 
 ## 1. Product fit (stage product-fit)
@@ -70,7 +70,7 @@ Mark each step that needs media: `svg`/`diagram` (the agent draws them), `illust
 or `video` (brief for a human). Track character only on its own track; the narrator
 is Hoosha (`knowledge/characters.yaml`).
 
-## 7. Before gate 1
+## 7. Before the plan gate
 Run lint until no errors; fix warnings or justify each in `.jcs/decisions.md`. Render
 `blueprint.md`; it shows the per-lesson table, the outcome→assessment matrix, the
 10 riskiest steps by the playbook score, and the nudges.

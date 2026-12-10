@@ -92,7 +92,7 @@ and house rules beat opinions; when in doubt about a learner's experience, uphol
 `CLI lint` (no `--lesson`: adds course checks LX-001…003) and `CLI test`, then
 `CLI report qa` → `reports/qa.md`: lint/test totals, every lesson's review verdict and open
 issues, predicted first-try below 50 % (R8), the churn-risk top 10. ESCALATE lessons and
-open blockers are listed first; they go to the human at gate 3.
+open blockers are listed first; they go to the human at the publish gate.
 
 ## Keeping critics honest (calibration, M5)
 `CLI calibrate plant` copies a lesson and plants known errors; critics review the copy;

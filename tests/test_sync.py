@@ -26,7 +26,7 @@ def ws(tmp_path):
 
 
 def to_gate3(ws):
-    for stage, gate in (("spec", "spec"), ("blueprint", "blueprint"), ("pilot", "pilot"), ("sync-plan", "publish")):
+    for stage, gate in (("blueprint", "plan"), ("pilot", "pilot"), ("sync-plan", "publish")):
         set_stage(ws, stage)
         approve_gate(ws, gate)
 

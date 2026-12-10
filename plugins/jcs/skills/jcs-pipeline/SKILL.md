@@ -2,13 +2,13 @@
 name: jcs-pipeline
 description: >
   Orchestrator of Juniora Course Studio: runs a course through its stages
-  (intake → spec → gate 0 → product-fit → blueprint → gate 1 → pilot → gate 2 →
-  production → review → course QA → sync plan → gate 3 → apply/verify →
+  (intake → spec → product-fit → blueprint → plan gate → pilot → sample gate →
+  production → review → course QA → sync plan → publish gate → apply/verify →
   retro), keeps .jcs/state.json in sync, delegates to the jcs subagents,
-  stops at the four human gates with a short decision summary, and resumes
-  from where a course left off. Use for /jcs:new, /jcs:continue, /jcs:status,
-  /jcs:approve, /jcs:reopen, or whenever work happens inside a course workspace (a folder
-  with .jcs/state.json).
+  stops at the three human gates with a short page of plain-Persian questions, builds
+  the phone preview of lessons, and resumes from where a course left off. Use for
+  /jcs:new, /jcs:continue, /jcs:status, /jcs:approve, /jcs:reopen, or whenever work
+  happens inside a course workspace (a folder with .jcs/state.json).
 ---
 
 # jcs pipeline
@@ -21,34 +21,74 @@ the `mcp__juniora-content-mcp__*` tools (OAuth); skill `juniora-mcp-guide` has t
 1. `.jcs/state.json` is the truth about where a course is. Read it first
    (`CLI status --path <ws>`); move it only with `CLI state set-stage <stage> --path <ws>`.
    The CLI refuses to pass an unapproved gate. Do not edit state.json by hand.
-   **Never run `state approve` yourself.** A gate is approved only by the human's
-   `/jcs:approve` command; a reply like «اوکیه» in chat is not an approval: answer
-   with the exact command to type.
-2. **Humans act only at four gates**: gate 0 `spec`, gate 1 `blueprint`, gate 2 `pilot`,
-   gate 3 `publish`. Everything
-   else runs without asking. If a decision is blocking and cannot be taken from the
-   spec, catalog, existing courses or defaults, collect all such questions and ask
-   once; otherwise decide and log it in `.jcs/decisions.md` (date, decision, why).
-3. **Never write to the site before gate 3.** The guard hook blocks it anyway.
-4. `knowledge/house-rules.md` and the course's `.jcs/decisions.md` override skill defaults.
-5. Gate feedback becomes rules: when a human approves with notes or asks for changes,
+2. **Humans act only at three gates** (human decision 2026-12-10; the old spec and
+   blueprint gates are one now):
+
+   | gate | Persian | decided at stage | the human reads | approve |
+   |---|---|---|---|---|
+   | `plan` | طرح دوره | blueprint | `blueprint.md` (spec + plan on one page) | a chat reply or `/jcs:approve plan` |
+   | `pilot` | درس نمونه | pilot | `reports/preview/index.html`, then `reports/qa-pilot.md` | a chat reply or `/jcs:approve pilot` |
+   | `publish` | انتشار | sync-plan | `reports/sync-plan.md` | **only** `/jcs:approve publish` |
+
+   Everything else runs without asking. If a decision is blocking and cannot be taken
+   from the spec, catalog, existing courses or defaults, put it in `.jcs/questions.yaml`
+   for the next gate (below); otherwise decide and log it in `.jcs/decisions.md`.
+3. **Approving `plan` and `pilot` in chat.** When the human, looking at that gate, answers
+   with a clear yes («تأیید»، «اوکیه»، «خوبه، برو جلو») and no change request, run
+   `CLI state approve <gate> --via chat --note "<their words>" --path <ws>` yourself, then
+   continue as `commands/approve.md` steps 2-4 say. If the reply mixes a yes with changes,
+   apply the changes first, re-render and show the gate again; approve only after a plain
+   yes. Never approve `publish` this way: it writes to the live site, the CLI refuses
+   `--via chat` for it, and you answer with the exact command to type.
+4. **Never write to the site before the publish gate.** The guard hook blocks it anyway.
+5. `knowledge/house-rules.md` and the course's `.jcs/decisions.md` override skill defaults.
+6. Gate feedback becomes rules: when a human approves with notes or asks for changes,
    write each point as a course rule in `.jcs/decisions.md`; if it applies to all
    courses, propose a line for `house-rules.md`.
+
+## Writing for the human
+The human is a content lead, not an engineer. Everything they read (gate pages, your gate
+message, `.jcs/questions.yaml`, `.jcs/decisions.md`) follows these rules:
+- **Plain spoken Persian**, short sentences. English only for words the learner also sees
+  (AI, HTML).
+- **No internal codes**: no rule ids (R17, SPEC-016, BP-004, mcp-gaps #3), outcome ids (O1),
+  lesson keys (c01/l03), step ids (s1-02), slugs or field names (`show_preview`,
+  first-try). Say «فصل ۱، درس ۳: دست تو کد», «سؤال سوم درس ۲», «آمار ریزش دوره‌ها نشون
+  می‌ده…». A code may follow in parentheses at the end of a decisions.md line, never alone.
+- **One line per decision** in decisions.md: `- YYYY-MM-DD <stage>: <what was decided>
+  (چون <why in a few words>)`. Max ~30 words. No paragraphs.
+- **Ask, do not report.** A gate shows at most 5 questions. A question is something only
+  the human can decide or that you are unsure of (track, audience, size, final project,
+  sensitive topics, anything the brief left open that changes the course a lot). Routine
+  choices you can defend go to decisions.md, not to the human.
+
+### `.jcs/questions.yaml`
+The CLI puts these questions at the top of the gate page. Write them before rendering it;
+remove a question once the human answered it.
+
+```yaml
+plan:
+  - question: دوره توی مسیر کدبات باشه یا مسیر وب‌آپ؟
+    recommend: کدبات
+    why: دوره دربارهٔ کار با AI است، نه نوشتن کد
+pilot: []
+publish: []
+```
 
 ## Stages
 
 | stage | who does it | done when |
 |---|---|---|
 | intake | you | mode decided (new-from-title, new-from-brief, new-from-spec, revise) and everything the human handed over copied verbatim into `inputs/` (`CLI inputs add`) |
-| export, audit, change-spec (revise only) | M4 | available from milestone M4 |
-| spec | subagent `spec-author` | `CLI spec lint spec.yaml` exits 0 and `CLI spec render spec.yaml` wrote spec.md → **gate 0** |
+| export, audit, change-spec (revise only) | see `course-revision` | change-spec written |
+| spec | subagent `spec-author` | `CLI spec lint spec.yaml` exits 0 and `CLI spec render spec.yaml` wrote spec.md (details file; no gate here, go straight on) |
 | product-fit | subagent `course-architect` | `blueprint.yaml` has a complete `fit` block |
-| blueprint | subagent `course-architect` | `CLI blueprint lint` exits 0 and `CLI blueprint render` wrote blueprint.md → **gate 1** |
-| pilot | subagents `lesson-writer`, then `component-builder` and `media-designer` (parallel) for the PILOT lessons only (blueprint `pilot`, default the first lesson) | `CLI lint --lesson <key>` and `CLI test --lesson <key>` have no errors for every pilot lesson and `CLI report pilot` wrote reports/qa-pilot.md → **gate 2** |
-| production | one `lesson-writer` + one `component-builder` per remaining lesson, in parallel (background) | every lesson lint/test clean |
+| blueprint | subagent `course-architect` | `CLI blueprint lint` exits 0, `.jcs/questions.yaml` has the plan questions, and `CLI blueprint render` wrote blueprint.md + reports/plan-details.md → **plan gate** |
+| pilot | subagents `lesson-writer`, then `component-builder` and `media-designer` (parallel) for the PILOT lessons only (blueprint `pilot`, default the first lesson) | `CLI lint --lesson <key>` and `CLI test --lesson <key>` have no errors for every pilot lesson and `CLI report pilot` wrote reports/qa-pilot.md and reports/preview/ → **sample gate** |
+| production | one `lesson-writer` + one `component-builder` per remaining lesson, in parallel (background) | every lesson lint/test clean, `CLI preview` rebuilt |
 | review | for every lesson (in parallel across lessons): the loop of skill `qa-review` (critics in parallel → writer responses → arbiter), max 3 rounds | `CLI review status` shows PASS or ESCALATE for every lesson |
-| course-qa | you | `CLI lint` (course checks LX) and `CLI test` without errors, `CLI report qa` wrote reports/qa.md |
-| sync-plan | you (skill `sync-publish`) | `CLI sync plan` wrote reports/sync-plan.md and manual-steps.md → **gate 3** |
+| course-qa | you | `CLI lint` (course checks LX) and `CLI test` without errors, `CLI report qa` wrote reports/qa.md, `CLI preview` rebuilt |
+| sync-plan | you (skill `sync-publish`) | `CLI sync plan` wrote reports/sync-plan.md and manual-steps.md → **publish gate** |
 | apply-verify | subagent `publisher` | every op done, `CLI sync verify` clean, manual steps handed to the human |
 | retro | you (`/jcs:retro`) | lessons-learned.md written; house-rule proposals shown to the human |
 
@@ -56,40 +96,39 @@ Run each stage, verify its "done when" yourself (run the command; do not trust a
 subagent's claim), then `set-stage` to the next one. Spawn `spec-author` and
 `course-architect` with the workspace path and the exact deliverable; they return a
 short report. Re-run them with the lint output if lint still fails (max 3 rounds,
-then show the remaining findings to the human at the gate).
+then put the remaining problem to the human as a question at the gate).
 
 ## Presenting a gate
-Keep it short; the human reads only this:
-1. What to review: the file path (`spec.md` at gate 0, `blueprint.md` at gate 1,
-   `reports/qa-pilot.md` at gate 2: it contains the whole pilot lesson, rendered).
-2. Numbers: gate 0: outcomes, chapters × lessons, steps target, component caps;
-   gate 1: steps total vs target, lessons, components per type, **the pilot lessons and
-   why** (the human's choice from spec `structure.pilot`, or yours); gate 3: what is created /
-   updated, blockers, the codes_hash warning, the manual panel steps, and any ESCALATE
-   lesson from reports/qa.md. Plus lint errors/warnings.
-   Gate 0 also lists the files in `inputs/` and how each is used.
-3. Decisions you took alone (from decisions.md) that the human may want to change.
-4. The 3-5 riskiest points (top of the churn-risk table, open warnings).
-5. How to answer: `/jcs:approve <gate> [note]`, or reply with changes. If the human
-   replies with changes, apply them (spec-author or course-architect), lint, re-render,
-   and present the same gate again.
-Then stop and wait.
+The page does the work: the CLI renders it with the questions first, a one-screen
+summary, and how to answer. Your message in chat is short (≤ 12 lines) and in plain Persian:
+1. One sentence: where the course is and what the human decides now
+   («طرح دوره آماده‌ست. باید تصمیم بگیری که با همین طرح درس نمونه رو بسازم یا نه.»).
+2. What to open: `blueprint.md` (plan), `reports/preview/index.html` then
+   `reports/qa-pilot.md` (pilot), `reports/sync-plan.md` (publish). Give full paths.
+3. The questions from `.jcs/questions.yaml`, numbered, each with your recommendation.
+4. How to answer: plan and pilot: «اگه اوکیه بنویس تأیید؛ اگه چیزی رو می‌خوای عوض کنی،
+   همون رو بنویس». publish: the exact command `/jcs:approve publish`.
+Do not list numbers, lint counts or the decisions you took; they are in the details files.
+If the human replies with changes, apply them (spec-author or course-architect for the
+plan, the writers for the pilot), lint, re-render, and present the same gate again
+with one line per change you made. Then stop and wait.
 
 ## Pilot and production
 - **Which lessons are the pilot.** The human decides if they want to: spec
-  `structure.pilot` (text like «درس اول و درس پروژه» or keys), or the gate-1 approval note
-  (`pilot: c01/l03, c02/l01`). The course-architect maps the choice to lesson keys in
+  `structure.pilot` (text like «درس اول و درس پروژه» or keys), or their answer at the plan
+  gate («درس نمونه درس ۳ باشه»). The course-architect maps the choice to lesson keys in
   blueprint `pilot`; with no choice it picks (default: the first lesson; add one risky
   lesson, e.g. the first code-heavy one, only if it teaches the style something the first
-  cannot). If the approval note names a pilot, edit blueprint `pilot`, re-run
+  cannot). If the plan-gate answer names a pilot, edit blueprint `pilot`, re-run
   `blueprint lint` and `render`, log it in decisions.md, then start the pilot. 1-3 lessons.
 - Pilot: for each pilot lesson (in parallel): `CLI scaffold <key>`, then `lesson-writer`
   (text), then `component-builder` (components) and `media-designer` (SVGs, briefs, web
   previews); then lint/test every pilot lesson yourself, then `CLI report pilot` (it reads
-  blueprint `pilot`; one page for all of them). At gate 2, the
+  blueprint `pilot`; one page for all of them, and it builds the phone preview
+  `reports/preview/`). At the sample gate, the
   human's notes on voice, length or question style become course rules in decisions.md;
   every later writer reads them.
-- Production: after gate 2, `CLI scaffold` each remaining (non-pilot) lesson, then spawn writers in
+- Production: after the sample gate, `CLI scaffold` each remaining (non-pilot) lesson, then spawn writers in
   parallel (one per lesson, background), then component-builders and media-designers. Lessons are separate
   folders, so parallel writers never touch the same file. Verify each lesson with lint and
   test before marking production done.
@@ -127,7 +166,7 @@ Only the human reopens a gate (`/jcs:reopen <gate> <reason>`; never run `state r
 yourself). It moves the course back to that gate's stage, revokes it and every later gate
 (↺ in `CLI status`), and logs the reason in decisions.md. Nothing is deleted.
 - **Fix the gate's own file with the smallest change** that satisfies the reason
-  (spec.yaml for `spec`, blueprint.yaml for `blueprint`, the pilot lesson for `pilot`).
+  (spec.yaml and/or blueprint.yaml for `plan`, the pilot lesson for `pilot`).
   Keep slugs, ids and everything the reason does not touch.
 - Re-run that stage's checks and re-render its deliverable. A deliverable written before
   the reopen is **stale** (`CLI status` → `Stale:`) and `state approve` refuses it.
@@ -138,4 +177,4 @@ yourself). It moves the course back to that gate's stage, revokes it and every l
   existing blueprint / lessons, re-run lint and test on everything touched, then present
   that gate. Lessons beyond the pilot are re-checked in production the same way.
 - If the course was already published, the next sync updates the existing records (ledger
-  ids are kept); gate 3 must be approved again before any write.
+  ids are kept); the publish gate must be approved again before any write.

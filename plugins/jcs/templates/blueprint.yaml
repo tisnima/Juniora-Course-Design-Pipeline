@@ -1,6 +1,6 @@
 # Blueprint دوره. فرمت کامل: skills/course-design/references/blueprint-format.md
 # بررسی:  python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" blueprint lint blueprint.yaml
-# رندر برای گیت ۱:  ... blueprint render blueprint.yaml  → blueprint.md
+# رندر برای گیت «طرح دوره»:  ... blueprint render blueprint.yaml  → blueprint.md
 blueprint_version: 1
 course:
   slug: TODO
@@ -17,7 +17,7 @@ narrative:
   arc: TODO
   learner_role: TODO
   final_project: TODO
-pilot: [c01/l01]          # درس(هایی) که اول ساخته و در گیت ۲ بررسی می‌شن (۱ تا ۳)
+pilot: [c01/l01]          # درس(هایی) که اول ساخته و در گیت «درس نمونه» بررسی می‌شن (۱ تا ۳)
 concepts:                 # به ترتیب آموزش
   - {id: concept-1, fa: TODO}
 chapters:

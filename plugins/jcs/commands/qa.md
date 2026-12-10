@@ -18,4 +18,4 @@ Follow skill `qa-review` (and `jcs-pipeline` for the stage). CLI = `python "${CL
 4. Commit the workspace (`git add -A && git commit -m "jcs: QA"`).
 5. Report in at most 10 lines: PASS / ESCALATE per lesson, open blockers, and the path
    `reports/qa.md`. If the course stage is `review` or `course-qa` and everything passed,
-   move on as `/jcs:continue` would (sync plan → gate 3).
+   move on as `/jcs:continue` would (sync plan → publish gate).

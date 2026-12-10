@@ -1,4 +1,4 @@
-"""Course workspace: layout, .jcs/state.json state machine, and the 4 human gates."""
+"""Course workspace: layout, .jcs/state.json state machine, and the 3 human gates."""
 from __future__ import annotations
 
 import datetime as dt
@@ -15,16 +15,32 @@ STAGES_NEW = ["intake", "spec", "product-fit", "blueprint", "pilot", "production
 STAGES_REVISE = ["intake", "export", "audit", "change-spec", "spec", "product-fit", "blueprint",
                  "pilot", "production", "review", "course-qa", "sync-plan", "apply-verify", "retro"]
 
-# gate name -> stage where it is decided
-GATES = {"spec": "spec", "blueprint": "blueprint", "pilot": "pilot", "publish": "sync-plan"}
+# gate name -> stage where it is decided. Three gates (0.12): the course plan (spec + blueprint
+# on one page), the sample (pilot) lessons, and publishing.
+GATES = {"plan": "blueprint", "pilot": "pilot", "publish": "sync-plan"}
+# other names the human may use for a gate (old gate names and Persian words)
+GATE_ALIASES = {"spec": "plan", "blueprint": "plan", "طرح": "plan", "plan": "plan",
+                "نمونه": "pilot", "pilot": "pilot", "انتشار": "publish", "publish": "publish"}
+GATE_FA = {"plan": "طرح دوره", "pilot": "درس نمونه", "publish": "انتشار"}
+# gates the human may approve with an ordinary chat reply (they can be reopened later);
+# publishing writes to the live site, so it needs the explicit command
+CHAT_APPROVABLE = {"plan", "pilot"}
 # what the human reviews at each gate
-GATE_DELIVERABLE = {"spec": "spec.md", "blueprint": "blueprint.md", "pilot": "reports/qa-pilot.md",
+GATE_DELIVERABLE = {"plan": "blueprint.md", "pilot": "reports/qa-pilot.md",
                     "publish": "reports/sync-plan.md"}
 # stage -> gate that must be approved before entering it
-REQUIRES = {"product-fit": "spec", "pilot": "blueprint", "production": "pilot", "apply-verify": "publish"}
+REQUIRES = {"pilot": "plan", "production": "pilot", "apply-verify": "publish"}
 # files a gate's decision feeds into (re-checked after the gate is reopened)
-BUILT_AFTER = {"spec": ["spec.md"], "blueprint": ["blueprint.yaml", "blueprint.md"],
+BUILT_AFTER = {"plan": ["spec.md", "blueprint.yaml", "blueprint.md"],
                "pilot": ["content", "reports/qa-pilot.md"], "publish": ["reports/sync-plan.md"]}
+
+
+def gate_name(name: str) -> str:
+    """Canonical gate key for a name the human typed (plan/pilot/publish, old names, Persian)."""
+    key = GATE_ALIASES.get((name or "").strip().lower())
+    if key is None:
+        raise StateError(f"Unknown gate '{name}'. Gates: plan (طرح), pilot (نمونه), publish (انتشار)")
+    return key
 
 
 class StateError(RuntimeError):
@@ -115,8 +131,11 @@ def new_state(mode: str, title: str, course_id: int | None) -> dict:
 
 def load_state(ws: Path) -> dict:
     state = json.loads(_state_path(ws).read_text(encoding="utf-8"))
-    # workspaces created before the spec gate existed (v0.2) get it added, unapproved
-    old = state.get("gates", {})
+    old = dict(state.get("gates", {}))
+    # before 0.12 there were four gates: `spec` and `blueprint` are now the one `plan` gate,
+    # decided where `blueprint` was
+    if "plan" not in old and "blueprint" in old:
+        old["plan"] = old["blueprint"]
     state["gates"] = {g: old.get(g, {"approved": False, "at": None, "note": ""}) for g in GATES}
     return state
 
@@ -143,16 +162,20 @@ def set_stage(ws: Path, stage: str) -> dict:
     for s in order[cur + 1: nxt + 1]:
         gate = REQUIRES.get(s)
         if gate and not state["gates"][gate]["approved"]:
-            raise StateError(f"Cannot enter '{s}': gate '{gate}' is not approved (/jcs:approve {gate}).")
+            raise StateError(f"Cannot enter '{s}': gate '{gate}' ({GATE_FA[gate]}) is not approved.")
     state["stage"] = stage
     state["history"].append({"at": _now(), "event": "stage", "stage": stage})
     save_state(ws, state)
     return state
 
 
-def approve_gate(ws: Path, gate: str, note: str = "") -> dict:
-    if gate not in GATES:
-        raise StateError(f"Unknown gate '{gate}'. Gates: {', '.join(GATES)}")
+def approve_gate(ws: Path, gate: str, note: str = "", via: str = "command") -> dict:
+    """Approve a gate. `via` is how the human said it: `command` (/jcs:approve) or `chat`
+    (an ordinary reply, allowed only for CHAT_APPROVABLE gates)."""
+    gate = gate_name(gate)
+    if via == "chat" and gate not in CHAT_APPROVABLE:
+        raise StateError(f"Gate '{gate}' writes to the live site; the human approves it only with "
+                         f"/jcs:approve {gate}.")
     state = load_state(ws)
     if state["stage"] != GATES[gate]:
         raise StateError(f"Gate '{gate}' is decided at stage '{GATES[gate]}', but the course is at "
@@ -160,11 +183,12 @@ def approve_gate(ws: Path, gate: str, note: str = "") -> dict:
     if gate in stale_gates(ws, state):
         raise StateError(f"{GATE_DELIVERABLE[gate]} is older than the reopen of gate '{gate}'; "
                          "update it to the new decision before approving.")
-    state["gates"][gate] = {"approved": True, "at": _now(), "note": note}
-    state["history"].append({"at": _now(), "event": "approve", "gate": gate, "note": note})
+    state["gates"][gate] = {"approved": True, "at": _now(), "note": note, "via": via}
+    state["history"].append({"at": _now(), "event": "approve", "gate": gate, "note": note, "via": via})
     save_state(ws, state)
+    how = "با دستور" if via == "command" else "در گفت‌وگو"
     with (ws / ".jcs" / "decisions.md").open("a", encoding="utf-8") as f:
-        f.write(f"\n## {_now()} gate `{gate}` approved\n\n{note or '(no note)'}\n")
+        f.write(f"\n## {_now()} گیت «{GATE_FA[gate]}» تأیید شد ({how})\n\n{note or '(بدون یادداشت)'}\n")
     return state
 
 
@@ -175,8 +199,7 @@ def reopen_gate(ws: Path, gate: str, reason: str) -> tuple[dict, list[str]]:
     again after this moment (see stale_gates); approve_gate refuses a stale deliverable.
     Returns (state, existing files that were built on the old decision).
     """
-    if gate not in GATES:
-        raise StateError(f"Unknown gate '{gate}'. Gates: {', '.join(GATES)}")
+    gate = gate_name(gate)
     if not reason.strip():
         raise StateError("Give a reason for reopening (it goes into decisions.md).")
     state = load_state(ws)
@@ -199,9 +222,9 @@ def reopen_gate(ws: Path, gate: str, reason: str) -> tuple[dict, list[str]]:
     save_state(ws, state)
     built_on = [p for g in revoked for p in BUILT_AFTER[g] if (ws / p).exists()]
     with (ws / ".jcs" / "decisions.md").open("a", encoding="utf-8") as f:
-        f.write(f"\n## {now} gate `{gate}` reopened\n\n{reason}\n\n"
-                f"Revoked: {', '.join(revoked)}. Built on the old decision: "
-                f"{', '.join(built_on) or 'nothing yet'}.\n")
+        f.write(f"\n## {now} گیت «{GATE_FA[gate]}» دوباره باز شد\n\n{reason}\n\n"
+                f"لغوشده: {'، '.join(GATE_FA[g] for g in revoked)}. ساخته‌شده روی تصمیم قبلی: "
+                f"{'، '.join(built_on) or 'هنوز هیچ'}.\n")
     return state, built_on
 
 
@@ -222,14 +245,14 @@ NEXT = {
     "export": ("agent", "Export the live course (subagent exporter: export next → reads → export build)."),
     "audit": ("agent", "Analyst pulls Metabase cards, then `report audit` writes reports/audit.md."),
     "change-spec": ("agent", "Write the revise block of spec.yaml from the audit."),
-    "spec": ("human", "Gate 0: review spec.md, then /jcs:approve spec [note]."),
+    "spec": ("agent", "Write spec.yaml until spec lint is clean, then go on to the blueprint."),
     "product-fit": ("agent", "Place the course in its track: overlaps, prerequisites (blueprint.fit)."),
-    "blueprint": ("human", "Gate 1: review blueprint.md, then /jcs:approve blueprint [note]."),
-    "pilot": ("human", "Gate 2: review lesson 1 and its QA report, then /jcs:approve pilot [note]."),
+    "blueprint": ("human", "Plan gate: read blueprint.md (spec + plan on one page) and answer its questions."),
+    "pilot": ("human", "Sample gate: open reports/preview/index.html and read reports/qa-pilot.md."),
     "production": ("agent", "Write every remaining lesson in parallel."),
     "review": ("agent", "Run critics on every lesson; fix until thresholds pass."),
     "course-qa": ("agent", "Run jcs lint + jcs test on the whole course."),
-    "sync-plan": ("human", "Gate 3: review reports/sync-plan.md, then /jcs:approve publish."),
+    "sync-plan": ("human", "Publish gate: review reports/sync-plan.md, then /jcs:approve publish."),
     "apply-verify": ("agent", "Write to the site in order, verify, then list manual panel steps."),
     "retro": ("agent", "After launch: /jcs:analyze, then /jcs:retro."),
 }
@@ -253,7 +276,7 @@ def status_text(ws: Path) -> str:
              f"Folder: {ws}",
              "Stages: " + " → ".join(f"[{s}]" if s == st["stage"] else s for s in order),
              "Gates:  " + ", ".join(
-                 f"{g} {'✔' if v['approved'] else ('↺' if v.get('reopened_at') else '…')}"
+                 f"{g} ({GATE_FA[g]}) {'✔' if v['approved'] else ('↺' if v.get('reopened_at') else '…')}"
                  for g, v in st["gates"].items())]
     if stale:
         lines.append("Stale:  " + ", ".join(GATE_DELIVERABLE[g] for g in stale)
@@ -288,8 +311,8 @@ def init_workspace(path: Path, mode: str = "new", title: str = "",
     save_state(ws, new_state(mode, title, course_id))
     (ws / ".jcs" / "ledger.json").write_text('{\n  "records": []\n}\n', encoding="utf-8")
     (ws / ".jcs" / "decisions.md").write_text(
-        f"# Decisions: {title or ws.name}\n\nCourse-specific rules from gate feedback. "
-        "These override general skill defaults for this course only.\n", encoding="utf-8")
+        f"# تصمیم‌ها: {title or ws.name}\n\nقاعده‌ها و تصمیم‌های همین دوره. هر خط یه جملهٔ فارسی ساده: "
+        "چی تصمیم گرفته شد و چرا. این‌ها بر پیش‌فرض‌های skillها مقدمن.\n", encoding="utf-8")
     spec = ws / "spec.yaml"
     if not spec.exists():
         spec.write_text(_render_spec_template(mode, title, course_id), encoding="utf-8")

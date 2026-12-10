@@ -10,7 +10,7 @@ Resume a Juniora course. Folder: "$ARGUMENTS" (if empty, the current directory).
    gate marked ↺, the human reopened a gate: follow «Reopened gates» in `jcs-pipeline`.
 2. Follow skill `jcs-pipeline` from the current stage: if it is a gate whose
    deliverable exists and is not approved, re-present the gate and stop. If a gate is
-   approved, `state set-stage` to the next stage first (after gate 0 that is
-   product-fit, then course-architect builds the blueprint up to gate 1). Otherwise run
+   approved, `state set-stage` to the next stage first (after the plan gate that is
+   pilot). Otherwise run
    the next unfinished stage and continue until the next gate or until a stage that
    is not implemented yet in this plugin version (say which milestone adds it).
