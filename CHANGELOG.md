@@ -2,6 +2,8 @@
 
 ## 0.12.1 (2026-12-10), first trial course (vibe-coding-playground, 4 lessons)
 Findings from running a whole course through the three gates:
+- `sync verify` no longer compares `order` numbers: the site gives new records its own running
+  numbers, so verify checks only that siblings keep their local order (new SV-003).
 - `blueprint lint` BP-025: a lesson goal that says «می‌سازی» while the learner only answers
   questions is flagged before the plan gate (three critics found it only in review).
 - Pipeline: production is done only when the whole-course `lint` has no LC-003 (answer

@@ -329,6 +329,8 @@ def compare(local: dict, remote: dict) -> list[str]:
     for k, v in local.items():
         if isinstance(v, str) and v.startswith("$ref:"):
             continue
+        if k == "order":
+            continue                # the site renumbers; verify checks sibling order instead
         if isinstance(v, dict) and "fa" in v:
             got = (trans.get(k) or {}).get("fa")
             if got is None:
@@ -358,9 +360,27 @@ def compare(local: dict, remote: dict) -> list[str]:
     return diffs
 
 
+def _order_findings(siblings: dict[str, list[tuple]]) -> list[Finding]:
+    """The site gives new records its own running order numbers, so only the
+    relative order of siblings (same parent) has to match the local order."""
+    out = []
+    for group in siblings.values():
+        group.sort(key=lambda x: x[0])
+        for (_, a, ka), (_, b, kb) in zip(group, group[1:]):
+            try:
+                ok = a is not None and b is not None and float(a) < float(b)
+            except (TypeError, ValueError):
+                ok = False
+            if not ok:
+                out.append(Finding("SV-003", "error", kb,
+                                   f"order: on the site it does not come after `{ka}` (site {a!r} then {b!r})"))
+    return out
+
+
 def verify(ws: Path) -> tuple[list[Finding], Path]:
     records = {r.key: r for r in payloads.build_records(ws)}
     findings: list[Finding] = []
+    siblings: dict[str, list[tuple]] = {}
     for item in fetch_list(ws):
         path = ws / item["save_as"]
         rec = records.get(item["key"])
@@ -372,6 +392,11 @@ def verify(ws: Path) -> tuple[list[Finding], Path]:
         remote = json.loads(path.read_text(encoding="utf-8"))
         for d in compare(rec.payload, remote):
             findings.append(Finding("SV-002", "error", item["key"], d))
+        if "order" in rec.payload:
+            parent = next((v for v in rec.payload.values() if isinstance(v, str) and v.startswith("$ref:")), "")
+            got = (remote.get("attributes") or {}).get("order")
+            siblings.setdefault(parent, []).append((rec.payload["order"], got, item["key"]))
+    findings += _order_findings(siblings)
     out = ["# بررسی بعد از انتشار (sync verify)", "",
            f"- رکوردهای بررسی‌شده: {len(fetch_list(ws))} · اختلاف: {len(findings)}", ""]
     out += [f"- `{f.path}`: {f.message}" for f in findings] or ["- همه با نسخهٔ محلی یکی‌ان ✅"]
