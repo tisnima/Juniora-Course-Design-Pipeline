@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+- Guard G3 accepts typed `((answer))` blanks as well as `[[button]]` blanks in code-completion
+  `codes` (issue #4); documented in the `comp-code-completion` skill.
+- Plugin problems can be recorded in one step (issue #5): `jcs problem add|list|issue|link` keeps
+  `.jcs/plugin-problems.yaml` (course folder or current folder), text is scrubbed of emails and
+  tokens, `/jcs:report-problem` drafts a GitHub issue (existing-issue check, human's yes, `gh` or a
+  prefilled `issues/new` link). The guard's block message points to it, `jcs-pipeline` invariant 8
+  tells agents to record first, and `retro stats` lists entries without an issue.
+
 ## 0.12.1 (2026-12-10), first trial course (vibe-coding-playground, 4 lessons)
 Findings from running a whole course through the three gates:
 - `sync verify` no longer compares `order` numbers: the site gives new records its own running

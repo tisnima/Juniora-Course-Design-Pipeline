@@ -49,6 +49,13 @@ the `mcp__juniora-content-mcp__*` tools (OAuth); skill `juniora-mcp-guide` has t
    write each point as a course rule in `.jcs/decisions.md`; if it applies to all
    courses, propose a line for `house-rules.md`.
 
+8. **Plugin problems are recorded first.** When a guard, lint rule, skill, agent or CLI command
+   of this plugin gets in the way and you work around it, run
+   `CLI problem add --component <hook|lint-rule|skill|agent|command|cli|other> --what "…"
+   [--expected … --steps … --workaround …] --path <ws>` (one step, then continue the course).
+   No names, learner data or tokens in the text. Turning an entry into a GitHub issue is
+   `/jcs:report-problem`, and only after the human agrees.
+
 ## Writing for the human
 The human is a content lead, not an engineer. Everything they read (gate pages, your gate
 message, `.jcs/questions.yaml`, `.jcs/decisions.md`) follows these rules:

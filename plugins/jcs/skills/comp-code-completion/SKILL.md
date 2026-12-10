@@ -32,6 +32,10 @@ common_mistakes: [show]      # what kids really pick; used by cc-breaker and the
 `[[x]]` is a blank whose correct button is `x`. The learner fills blanks by tapping
 buttons (the correct ones + `extra_buttons`), in any order they like.
 
+`((x))` is a typed blank: the learner types the answer instead of tapping a button
+(e.g. `<((h1))>Hello</h1>`). The site supports both; a question may use only one kind or mix them.
+The write guard (G3) accepts either, so do not rewrite typed blanks as buttons just to pass it.
+
 ## Rules (lint LC-004, test T-002/T-003)
 1. **Trap rule** (Nima, 2026-10-13): 3+ blanks → no trap; 1-2 blanks → exactly one trap.
    A per-question exception needs `trap_override: <reason>` and a line in decisions.md.

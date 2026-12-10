@@ -255,6 +255,30 @@ def cmd_retro(args) -> int:
     return 0
 
 
+def cmd_problem(args) -> int:
+    from . import problems
+    start = Path(args.path)
+    try:
+        if args.action == "add":
+            e = problems.add(start, component=args.component, what=args.what, expected=args.expected,
+                             steps=args.steps, workaround=args.workaround)
+            print(f"recorded plugin problem #{e['id']} in {problems.log_path(start)}")
+        elif args.action == "list":
+            print(problems.format_list(problems.entries(start, only_unfiled=args.open)))
+        elif args.action == "issue":
+            d = problems.draft(start, args.id)
+            print(f"TITLE: {d['title']}\n\n{d['body']}\nCheck for an existing issue first:\n  {d['search']}\n"
+                  f"Create it only after the human agrees (gh issue create --repo {d['repo']}), or give them:\n"
+                  f"  {d['url']}")
+        else:
+            e = problems.link(start, args.id, issue=args.issue, status=args.status)
+            print(f"#{e['id']} is now {e['status']}" + (f" ({e['issue']})" if e.get("issue") else ""))
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def cmd_calibrate(args) -> int:
     from . import maint
     ws = _ws(args)
@@ -484,6 +508,20 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("action", choices=["stats"])
     s.add_argument("--path", default=".")
     s.set_defaults(func=cmd_retro)
+
+    s = sub.add_parser("problem", help="record plugin problems (add, list, issue draft, link); sends nothing")
+    s.add_argument("action", choices=["add", "list", "issue", "link"])
+    s.add_argument("id", nargs="?", type=int, help="issue/link: the entry number")
+    s.add_argument("--component", default="other", help="hook, lint-rule, skill, agent, command, cli, other")
+    s.add_argument("--what", default="", help="what happened")
+    s.add_argument("--expected", default="")
+    s.add_argument("--steps", default="", help="steps to reproduce")
+    s.add_argument("--workaround", default="")
+    s.add_argument("--open", action="store_true", help="list: only entries with no issue yet")
+    s.add_argument("--issue", help="link: GitHub issue number or url")
+    s.add_argument("--status", choices=["open", "filed", "resolved"])
+    s.add_argument("--path", default=".")
+    s.set_defaults(func=cmd_problem)
 
     s = sub.add_parser("calibrate", help="critic calibration: plant errors in a lesson copy, score recall")
     s.add_argument("action", choices=["plant", "score"])
