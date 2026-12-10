@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+
+## 0.11.0 (2026-12-10), Codex support, brand assets, MCQ answer keys
+- Codex plugin support (`.codex-plugin`, `codex-skills`) next to Claude Code.
 - Fix: healthy MCQs were reported as EX-002 and exported with the wrong answer. The site
   returns {"0": true} as [true]; export read `true` as index 1, and `sync verify` saw a
   difference. Both now use `payloads.mcq_correct`; only index lists ([2]) are EX-002.
