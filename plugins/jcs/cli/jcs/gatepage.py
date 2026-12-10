@@ -112,3 +112,43 @@ def findings_line(findings) -> str:
     if warns:
         parts.append(f"{fa(len(warns))} هشدار")
     return "بررسی خودکار: " + " و ".join(parts) + " (فهرستش در فایل جزئیات؛ ایجنت باید خطاها رو قبل از تأیید رفع کنه)"
+
+
+STEP_RE = __import__("re").compile(r"^(c\d+/l\d+)/(s\d+)/s(\d+)-(\d+)$")
+
+
+def key_label(bp: dict, key: str) -> str:
+    """Plain Persian place for a sync/lint key: «فصل ۱، درس ۲: …، زیربخش ۳» (key itself if unknown)."""
+    if key == "course":
+        return "خود دوره"
+    if key.startswith("comp:"):
+        parts = key.split(":")
+        return TYPE_FA.get(parts[1], parts[1]) if len(parts) >= 3 else key
+    m = STEP_RE.match(key)
+    if m:
+        return f"{lesson_label(bp, m.group(1))}، بخش {fa(int(m.group(3)))}، زیربخش {fa(int(m.group(4)))}"
+    if key.count("/") == 2:                     # c01/l01/s1: a section
+        lesson, sec = key.rsplit("/", 1)
+        return f"{lesson_label(bp, lesson)}، بخش {fa(sec.lstrip('s'))}"
+    if "/" in key:
+        return lesson_label(bp, key)
+    for ci, ch in enumerate(bp.get("chapters") or [], 1):
+        if isinstance(ch, dict) and ch.get("id") == key:
+            return f"فصل {fa(ci)}: {ch.get('title', '')}".rstrip(": ")
+    return key
+
+
+# machine messages the human sees at a gate, in plain Persian (rule id goes last, in parentheses)
+MSG_FA = [
+    ("IMAGE_PLACEHOLDER", "جای تصویر خالیه: اول تصویر رو تو J-Box آپلود کن و لینکش رو بذار"),
+    ("VIDEO_PLACEHOLDER", "جای ویدیو خالیه: اول ویدیو رو آپلود کن و لینکش رو بذار"),
+    ("placeholder left", "یه جای خالی (تصویر یا ویدیو) هنوز پر نشده"),
+    ("trap button", "دکمه‌های تلهٔ چندتایی رو باید دستی تو پنل گذاشت"),
+]
+
+
+def msg_fa(message: str) -> str:
+    for needle, text in MSG_FA:
+        if needle in message:
+            return text
+    return message

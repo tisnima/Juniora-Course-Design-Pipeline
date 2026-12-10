@@ -20,7 +20,7 @@ def render_component(c: dict) -> str:
     t = c.get("type")
     if t == "multi_choice":
         correct = set(c.get("correct") or [])
-        lines = [f"> **سؤال چندگزینه‌ای** `{c.get('slug')}`: {c.get('title')}"]
+        lines = [f"> **سؤال چندگزینه‌ای**: {c.get('title')}"]
         lines += [f"> - {'✅' if i in correct else '⬜'} {ch}" for i, ch in enumerate(c.get("choices") or [])]
         lines += [f"> - توضیح: {c.get('description') or '-'}",
                   f"> - بازخورد درست: {c.get('correct_answer_text') or '-'}",
@@ -59,6 +59,18 @@ def _rel(ws: Path, path) -> str:
     return text
 
 
+def _finding_where(ws: Path, bp: dict, lesson_key: str, f) -> str:
+    """«زیربخش ۳» for a step file, «سؤال «…»» for a component file, else the relative path."""
+    from . import gatepage as gp
+    rel = _rel(ws, f.path)
+    m = re.search(r"/(s\d+)-(\d+)\.md", rel)
+    if m:
+        return f"زیربخش {gp.fa(int(m.group(2)))}"
+    if "/components/" in rel:
+        return "یکی از سؤال‌ها (" + rel.rsplit("/", 1)[-1].split(":")[0] + ")"
+    return rel
+
+
 def _lesson_page(ws: Path, bp: dict, lesson_key: str, level: int) -> tuple[list[str], int, int]:
     h = "#" * level
     lessons = load_lessons(ws, lesson_key)
@@ -77,17 +89,19 @@ def _lesson_page(ws: Path, bp: dict, lesson_key: str, level: int) -> tuple[list[
     for c in comps:
         by_type[c.get("type")] = by_type.get(c.get("type"), 0) + 1
 
-    from .gatepage import lesson_label
-    out = [f"{h} {lesson_label(bp, lesson_key)}", "",
+    from . import gatepage as gp
+    types = [t for t, n in by_type.items() for _ in range(n)]
+    out = [f"{h} {gp.lesson_label(bp, lesson_key)}", "",
            f"- هدف: {lesson.meta.get('goal', '-')}",
-           f"- زیربخش‌ها: {len(lesson.steps)} (blueprint: {len(plan)}) · کامپوننت‌ها: "
-           + (", ".join(f"{k}×{v}" for k, v in sorted(by_type.items())) or "-"),
-           f"- قلاب درس بعد: {bpmod.next_hook(lesson.meta) or '-'}", "",
-           f"{h}# QA: {len(errors)} خطا، {len(warns)} هشدار", ""]
-    out += [f"- `{f.rule}` {f.severity} `{_rel(ws, f.path)}`: {f.message}" for f in errors + warns] or ["- همه سبز ✅"]
-    out += ["", f"{h}# زیربخش‌های حساس این درس (تخمین از آمار ریزش)", ""]
-    out += [f"- {score} `{path}`: {'، '.join(bpmod.RISK_FA.get(w, w) for w in why.split(', '))}"
-            for score, path, why in risk] or ["- -"]
+           f"- زیربخش‌ها: {gp.fa(len(lesson.steps))} · سؤال‌ها و کامپوننت‌ها: {gp.count_types(types)}",
+           f"- جملهٔ آخر درس برای درس بعد: {bpmod.next_hook(lesson.meta) or '-'}", "",
+           f"{h}# بررسی خودکار: {gp.fa(len(errors))} خطا، {gp.fa(len(warns))} هشدار", ""]
+    out += [f"- {_finding_where(ws, bp, lesson_key, f)}: {gp.msg_fa(f.message)} ({f.rule})"
+            for f in errors + warns] or ["- همه سبز ✅"]
+    out += ["", f"{h}# زیربخش‌هایی که احتمال ریزش توشون بیشتره (تخمین از آمار)", ""]
+    out += [f"- زیربخش {gp.fa(int(path.rsplit('-', 1)[-1]))}: "
+            f"{'، '.join(bpmod.RISK_FA.get(w, w) for w in why.split(', '))}"
+            for score, path, why in risk if why and why != "-"] or ["- چیز خاصی نیست"]
     out += ["", f"{h}# متن کامل درس (همون چیزی که در پیش‌نمایش هست، به‌صورت متن)", ""]
     sections = {s.get("id"): s.get("title") for s in lesson.meta.get("sections", [])}
     current = None
@@ -95,9 +109,9 @@ def _lesson_page(ws: Path, bp: dict, lesson_key: str, level: int) -> tuple[list[
         sid = st.data.get("id")
         if st.section != current:
             current = st.section
-            out += [f"{h}## بخش {current}: {sections.get(current, '')}", ""]
+            out += [f"{h}## بخش {gp.fa(str(current).lstrip('s'))}: {sections.get(current, '')}", ""]
         sf = lesson.steps.get(sid)
-        out += [f"{h}### زیربخش `{sid}`: {st.data.get('title')}", ""]
+        out += [f"{h}### زیربخش {gp.fa(str(sid).split('-')[-1].lstrip('0') or '0')}: {st.data.get('title')}", ""]
         if sf is None:
             out += ["**(فایل این زیربخش نوشته نشده)**", ""]
             continue
@@ -173,7 +187,9 @@ def qa_report(ws: Path) -> Path:
         for s in escalated:
             out.append(f"### `{s.lesson}` (بعد از {s.round} دور)")
             out += [f"- **{i['severity']}** `{i['checklist']}` {i['where']}: {i['evidence']} ({i['state']})"
-                    for i in s.open_issues if i["severity"] in ("blocker", "major")] or ["- (فقط امتیاز rubric پایینه)"]
+                    for i in s.open_issues if i["severity"] in ("blocker", "major")] \
+                or [f"- فقط {sum(i['severity'] == 'minor' for i in s.open_issues)} ایراد ریز باز مونده"
+                    if s.open_issues else "- (فقط امتیاز rubric پایینه)"]
             out.append("")
     out += ["## وضعیت ریویو هر درس‌نامه", "",
             "| درس‌نامه | دور | وضعیت | blocker/major باز | کمترین امتیاز | خطای lint/test | منتقد جامانده |",

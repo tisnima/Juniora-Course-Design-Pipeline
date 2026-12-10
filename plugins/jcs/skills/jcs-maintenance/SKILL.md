@@ -36,6 +36,9 @@ Patterns to act on:
 - prediction errors (analytics) → playbook weights in `blueprint.churn_risk` or the
   learner-simulator prompt.
 Adopt nothing without the human's OK.
+`retro stats` also lists plugin problems (`CLI problem add`) that have no GitHub issue yet;
+each one is either turned into an issue with `/jcs:report-problem` or marked resolved
+(`CLI problem link <id> --status resolved`).
 
 ## When the MCP changes (`/jcs:mcp-changed`)
 `mcp diff --from <tools.json>` and `mcp resources --dir <saved>`; for each change:

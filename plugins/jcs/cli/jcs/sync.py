@@ -19,6 +19,8 @@ import datetime as dt
 import json
 from pathlib import Path
 
+import yaml
+
 from . import paths, payloads
 from .spec_lint import Finding
 from .workspace import StateError, load_state
@@ -99,6 +101,8 @@ def write_plan_report(ws: Path, plan: dict) -> Path:
     updates = sum(o["op"] == "update" for o in ops)
     blocked = [o for o in ops if o["blocked"]]
     from . import gatepage as gp
+    bp_path = ws / "blueprint.yaml"
+    bp = yaml.safe_load(bp_path.read_text(encoding="utf-8")) if bp_path.exists() else {}
     out = ["# انتشار روی سایت", "",
            f"قراره {gp.fa(creates)} چیز روی سایت ساخته و {gp.fa(updates)} چیز به‌روز بشه"
            + (f"؛ **{gp.fa(len(blocked) + len(plan['machine_errors']))} مشکل جلوی انتشار رو گرفته** (پایین)"
@@ -108,24 +112,27 @@ def write_plan_report(ws: Path, plan: dict) -> Path:
         out += ["این دوره توی مسیر آزمایشی ایجنت (`agent-playground`) است و **غیرفعال می‌مونه**: "
                 "یادگیرنده‌ها نمی‌بیننش، ولی تو با حساب ادمین می‌تونی ببینیش.", ""]
     out += gp.questions_block(ws, "publish")
+    out += _escalated_block(ws, bp)
     out += ["## جزئیات", "",
-           f"- ساختنی: {creates} · به‌روزرسانی: {updates} · بدون تغییر: {plan['unchanged']} · "
-           f"کار دستی: {len(plan['manual'])}",
-           f"- مسدود: {len(blocked)} · خطای lint/test: {len(plan['machine_errors'])}", "",
+           f"- ساختنی: {gp.fa(creates)} · به‌روزرسانی: {gp.fa(updates)} · بدون تغییر: {gp.fa(plan['unchanged'])} · "
+           f"کار دستی: {gp.fa(len(plan['manual']))}",
+           f"- مسدود: {gp.fa(len(blocked))} · خطای بررسی خودکار: {gp.fa(len(plan['machine_errors']))}", "",
            "همهٔ رکوردهای تازه روی سایت **غیرفعال** ساخته می‌شن. هر به‌روزرسانی یه نسخه می‌سازه که از "
-           "پنل قابل برگشته. MCP حذف نداره.", ""]
+           "پنل قابل برگشته. ابزار جونیورا چیزی رو حذف نمی‌کنه.", ""]
     if plan["machine_errors"] or blocked:
         out += ["## باید قبل از انتشار رفع بشه", ""]
         out += [f"- {e}" for e in plan["machine_errors"]]
-        out += [f"- `{o['key']}`: {'؛ '.join(o['blocked'])}" for o in blocked]
+        out += [f"- {gp.key_label(bp, o['key'])}: {'؛ '.join(dict.fromkeys(gp.msg_fa(b) for b in o['blocked']))}"
+                for o in blocked]
         out.append("")
     cc_updates = [o for o in ops if o["op"] == "update" and o["model"].endswith("code-completion-question")]
     if cc_updates:
         out += ["## هشدار", "", "به‌روزرسانی این سؤال‌های تکمیل کد `codes_hash` رو عوض می‌کنه و جواب‌های قبلی "
                 "شاگردها باطل می‌شه:", ""] + [f"- `{o['key']}`" for o in cc_updates] + [""]
-    out += ["## ترتیب کارها", "", "| # | کار | رکورد | عنوان |", "|---|---|---|---|"]
+    out += ["## ترتیب کارها", "", "| # | کار | کجا | عنوان |", "|---|---|---|---|"]
+    op_fa = {"create": "ساختن", "update": "به‌روزرسانی"}
     for o in ops:
-        out.append(f"| {o['n']} | {o['op']} | `{o['key']}` | {o['title']} |")
+        out.append(f"| {gp.fa(o['n'])} | {op_fa.get(o['op'], o['op'])} | {gp.key_label(bp, o['key'])} | {o['title']} |")
     if plan["orphans"]:
         out += ["", "## روی سایت هست ولی دیگه در دوره نیست", ""]
         out += [f"- `{k}` (حذف با MCP ممکن نیست؛ در manual-steps.md)" for k in plan["orphans"]]
@@ -135,44 +142,84 @@ def write_plan_report(ws: Path, plan: dict) -> Path:
     return p
 
 
+def _escalated_block(ws: Path, bp: dict) -> list[str]:
+    """Lessons whose review loop stopped after the last round with issues still open (the human decides)."""
+    try:
+        from .report import lesson_statuses
+        sts = [s for s in lesson_statuses(ws) if s.verdict == "ESCALATE"]
+    except Exception:                                    # no reviews yet, or a broken review file
+        return []
+    if not sts:
+        return []
+    from . import gatepage as gp
+    sev = {"blocker": "جدی", "major": "متوسط", "minor": "ریز"}
+    out = ["## ایرادهایی که بعد از بازبینی مونده", "",
+           "بازبینی خودکار این درس‌ها رو بعد از آخرین دور کامل قبول نکرد. اگه با همین ایرادها منتشر بشه اشکال "
+           "نداره، تأیید کن؛ وگرنه بگو کدومش درست بشه. جزئیات: `reports/qa.md`.", ""]
+    for s in sts:
+        counts = {}
+        for i in s.open_issues:
+            counts[i["severity"]] = counts.get(i["severity"], 0) + 1
+        what = "، ".join(f"{gp.fa(n)} ایراد {sev.get(k, k)}" for k, n in counts.items()) or "امتیاز پایین"
+        out.append(f"- {gp.lesson_label(bp, s.lesson)}: {what}")
+    return out + [""]
+
+
 def write_manual_steps(ws: Path, plan: dict) -> Path:
+    from . import gatepage as gp
     led = load_ledger(ws)
+    bp_path = ws / "blueprint.yaml"
+    bp = yaml.safe_load(bp_path.read_text(encoding="utf-8")) if bp_path.exists() else {}
+    def where(o: dict) -> str:
+        label = gp.key_label(bp, o["key"])
+        return label if o.get("kind") in ("chapter", "lesson") and label != o["key"] else f"{label}: {o['title']}"
     out = ["# کارهای دستی در پنل جونیورا", "",
-           "MCP این کارها رو نمی‌تونه انجام بده (`knowledge/mcp-gaps.yaml`). بعد از هر کار تیکش رو بزن.", ""]
+           "ابزار جونیورا این کارها رو نمی‌تونه انجام بده. بعد از هر کار تیکش رو بزن.", ""]
     struct = [o for o in plan["ops"] if o["op"] == "create" and o["kind"] in ("course", "chapter", "lesson")]
     if paths.is_playground(ws):
-        out += ["## ۱. فعال نکن: دورهٔ مسیر آزمایشی", "",
+        out += ["## {N}فعال نکن: دورهٔ مسیر آزمایشی", "",
                 f"این دوره توی مسیر `{paths.PLAYGROUND_TRACK}` است و **خود دوره باید غیرفعال بمونه**. "
                 "غیرفعال یعنی یادگیرنده‌ها نمی‌بیننش، ولی ادمین‌ها می‌بیننش و آمارش توی Metabase هست.", "",
                 "- [ ] دوره رو با حساب ادمین باز کن و ببین (روی گوشی هم).",
                 "- [ ] فقط اگه برای دیدن لازم شد، فصل‌ها و درس‌های داخلش رو فعال کن؛ خود دوره هرگز.", ""]
-        out += [f"- `{o['key']}` {o['title']}" + (" ← **غیرفعال بمونه**" if o["kind"] == "course" else "")
+        out += [f"- {where(o)}" + (" ← **غیرفعال بمونه**" if o["kind"] == "course" else "")
                 for o in struct] or ["- (چیز تازه‌ای ساخته نمی‌شه)"]
     else:
-        out += ["## ۱. فعال کردن (mcp-gaps #9)", "",
-                "رکوردهای ساخته‌شده با MCP غیرفعالن. بعد از بررسی نهایی، این‌ها رو در پنل فعال کن:", ""]
-        out += [f"- [ ] `{o['key']}` {o['title']}" for o in struct] or ["- (چیز تازه‌ای ساخته نمی‌شه)"]
+        out += ["## {N}فعال کردن", "",
+                "هر چیزی که ابزار جونیورا می‌سازه غیرفعاله. بعد از بررسی نهایی، این‌ها رو در پنل فعال کن:", ""]
+        out += [f"- [ ] {where(o)}" for o in struct] or ["- (چیز تازه‌ای ساخته نمی‌شه)"]
     groups: dict[str, list[dict]] = {}
     for m in plan["manual"]:
         kind = "web" if "web preview" in m["why"] else ("ex" if m["why"].startswith("exercise") else "other")
         groups.setdefault(kind, []).append(m)
-    titles = {"web": "## ۲. web-preview‌ها (mcp-gaps #3)", "ex": "## ۳. تمرین‌ها و جاج (mcp-gaps #1)",
-              "other": "## ۴. کامپوننت‌هایی که ابزار MCP ندارن"}
-    for kind in ("web", "ex", "other"):
-        if groups.get(kind):
-            out += ["", titles[kind], ""] + [f"- [ ] `{m['key']}`: {m['why']}" for m in groups[kind]]
+    if groups.get("web"):
+        out += ["", "## {N}ساختن وب‌پریوی‌ها", ""]
+        for m in groups["web"]:
+            slug = m["key"].split(":")[-1]
+            out.append(f"- [ ] «{m['title']}»: تو پنل یه وب‌پریوی با شناسهٔ `{slug}` بساز و فایل "
+                       f"`web-previews/{slug}.zip` رو براش آپلود کن.")
+    if groups.get("ex"):
+        out += ["", "## {N}تمرین‌ها و جاج", ""] + [f"- [ ] «{m['title']}»: {m['why']}" for m in groups["ex"]]
+    if groups.get("other"):
+        out += ["", "## {N}کامپوننت‌هایی که ابزار جونیورا نمی‌سازه", ""]
+        out += [f"- [ ] «{m['title']}» (`{m['key']}`): {m['why']}" for m in groups["other"]]
     uploads = [o for o in plan["ops"] for b in o["blocked"] if "IMAGE_PLACEHOLDER" in b]
-    out += ["", "## ۵. آپلود تصویر و ویدیو در J-Box (mcp-gaps #2)", ""]
-    out += [f"- [ ] `{o['key']}`: فایل رو آپلود کن و لینکش رو به‌جای placeholder بذار" for o in uploads] \
-        or ["- (placeholder باقی نمونده)"]
+    out += ["", "## {N}آپلود تصویر و ویدیو در J-Box", ""]
+    out += [f"- [ ] {gp.key_label(bp, o['key'])}: فایل رو آپلود کن و لینکش رو جای تصویر خالی بذار"
+            for o in dict((o["key"], o) for o in uploads).values()] or ["- (جای خالی‌ای نمونده)"]
     multi = [o for o in plan["ops"] for b in o["blocked"] if "trap button" in b]
     if multi:
-        out += ["", "## ۶. دکمه‌های تلهٔ چندتایی", ""] + [f"- [ ] `{o['key']}`: دکمه‌های تله رو در پنل بذار"
-                                                      for o in multi]
+        out += ["", "## {N}دکمه‌های تلهٔ چندتایی", ""] + [f"- [ ] {where(o)}: دکمه‌های تله رو در پنل بذار"
+                                                       for o in multi]
     if plan["orphans"]:
-        out += ["", "## ۷. رکوردهای قدیمی (mcp-gaps x-no-delete)", ""]
+        out += ["", "## {N}رکوردهای قدیمی (ابزار جونیورا حذف نداره)", ""]
         for k in plan["orphans"]:
             out.append(f"- [ ] `{k}` (id {led['keys'][k].get('id')}): در پنل غیرفعال یا حذفش کن")
+    n = 0
+    for i, line in enumerate(out):
+        if line.startswith("## {N}"):
+            n += 1
+            out[i] = f"## {gp.fa(n)}. " + line[len("## {N}"):]
     p = ws / "reports" / "manual-steps.md"
     p.write_text("\n".join(out) + "\n", encoding="utf-8")
     return p
@@ -282,6 +329,8 @@ def compare(local: dict, remote: dict) -> list[str]:
     for k, v in local.items():
         if isinstance(v, str) and v.startswith("$ref:"):
             continue
+        if k == "order":
+            continue                # the site renumbers; verify checks sibling order instead
         if isinstance(v, dict) and "fa" in v:
             got = (trans.get(k) or {}).get("fa")
             if got is None:
@@ -311,9 +360,27 @@ def compare(local: dict, remote: dict) -> list[str]:
     return diffs
 
 
+def _order_findings(siblings: dict[str, list[tuple]]) -> list[Finding]:
+    """The site gives new records its own running order numbers, so only the
+    relative order of siblings (same parent) has to match the local order."""
+    out = []
+    for group in siblings.values():
+        group.sort(key=lambda x: x[0])
+        for (_, a, ka), (_, b, kb) in zip(group, group[1:]):
+            try:
+                ok = a is not None and b is not None and float(a) < float(b)
+            except (TypeError, ValueError):
+                ok = False
+            if not ok:
+                out.append(Finding("SV-003", "error", kb,
+                                   f"order: on the site it does not come after `{ka}` (site {a!r} then {b!r})"))
+    return out
+
+
 def verify(ws: Path) -> tuple[list[Finding], Path]:
     records = {r.key: r for r in payloads.build_records(ws)}
     findings: list[Finding] = []
+    siblings: dict[str, list[tuple]] = {}
     for item in fetch_list(ws):
         path = ws / item["save_as"]
         rec = records.get(item["key"])
@@ -325,6 +392,11 @@ def verify(ws: Path) -> tuple[list[Finding], Path]:
         remote = json.loads(path.read_text(encoding="utf-8"))
         for d in compare(rec.payload, remote):
             findings.append(Finding("SV-002", "error", item["key"], d))
+        if "order" in rec.payload:
+            parent = next((v for v in rec.payload.values() if isinstance(v, str) and v.startswith("$ref:")), "")
+            got = (remote.get("attributes") or {}).get("order")
+            siblings.setdefault(parent, []).append((rec.payload["order"], got, item["key"]))
+    findings += _order_findings(siblings)
     out = ["# بررسی بعد از انتشار (sync verify)", "",
            f"- رکوردهای بررسی‌شده: {len(fetch_list(ws))} · اختلاف: {len(findings)}", ""]
     out += [f"- `{f.path}`: {f.message}" for f in findings] or ["- همه با نسخهٔ محلی یکی‌ان ✅"]

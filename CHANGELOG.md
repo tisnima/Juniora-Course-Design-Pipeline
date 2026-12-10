@@ -1,6 +1,30 @@
 # Changelog
 
 ## Unreleased
+- Guard G3 accepts typed `((answer))` blanks as well as `[[button]]` blanks in code-completion
+  `codes` (issue #4); documented in the `comp-code-completion` skill.
+- Plugin problems can be recorded in one step (issue #5): `jcs problem add|list|issue|link` keeps
+  `.jcs/plugin-problems.yaml` (course folder or current folder), text is scrubbed of emails and
+  tokens, `/jcs:report-problem` drafts a GitHub issue (existing-issue check, human's yes, `gh` or a
+  prefilled `issues/new` link). The guard's block message points to it, `jcs-pipeline` invariant 8
+  tells agents to record first, and `retro stats` lists entries without an issue.
+
+## 0.12.1 (2026-12-10), first trial course (vibe-coding-playground, 4 lessons)
+Findings from running a whole course through the three gates:
+- `sync verify` no longer compares `order` numbers: the site gives new records its own running
+  numbers, so verify checks only that siblings keep their local order (new SV-003).
+- `blueprint lint` BP-025: a lesson goal that says «می‌سازی» while the learner only answers
+  questions is flagged before the plan gate (three critics found it only in review).
+- Pipeline: production is done only when the whole-course `lint` has no LC-003 (answer
+  positions); parallel writers get every fact one lesson decides for another.
+- Publish page and manual steps in plain Persian: places as «فصل ۱، درس ۲، زیربخش ۳», blocked
+  items explained, lessons that ended review with open issues listed for the human,
+  manual steps numbered in order, web preview step spelled out.
+- Sample lesson report: no step ids, rule codes only in parentheses, plain counts.
+- Plan page no longer claims the human chose the sample lesson.
+- LL-002 no longer flags «میکروسکوپ»; `test` skips `web-previews/_specs`; new web preview
+  template `guess-number`; qa-review skill shows the real `review status` syntax.
+Also in this release (after 0.12.0):
 - Preview follows the site: one blue progress bar per section (بخش); subsections (زیربخش)
   appear one by one with «ادامه»; «همه در یک صفحه» shows section headers. Question cards,
   completion pills, web code-completion and the web-preview bar look like the site.

@@ -41,7 +41,8 @@ Present the publish gate with: counts, blockers, warnings, and the manual steps.
 ## Apply and verify (after `/jcs:approve publish`)
 Spawn `publisher` with the workspace path. It loops `sync next` → tool → `sync done`, then
 `sync fetch-list` → get-*-full → `sync verify` (`reports/sync-verify.md`, SV-001 missing
-remote copy, SV-002 difference). Differences are reported, never "fixed" by re-sending
+remote copy, SV-002 difference, SV-003 sibling order). The site gives new records its own
+running `order` numbers; only the relative order of siblings is checked. Differences are reported, never "fixed" by re-sending
 blindly: find out why (server normalisation, a bug, a manual panel edit) first.
 Hand `reports/manual-steps.md` to the human: it is their checklist in the panel.
 

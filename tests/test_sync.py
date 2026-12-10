@@ -75,7 +75,7 @@ def test_plan_writes_reports_and_blocks_problems(ws):
     assert "c01/l01/s1/s1-01" in blocked and "comp:code_completion:t-cc1" in blocked
     assert (ws / "reports/sync-plan.md").exists()
     manual = (ws / "reports/manual-steps.md").read_text(encoding="utf-8")
-    assert "J-Box" in manual and "دکمه‌های تلهٔ چندتایی" in manual and "`course`" in manual
+    assert "J-Box" in manual and "دکمه‌های تلهٔ چندتایی" in manual and "خود دوره" in manual
 
 
 def test_next_refuses_before_gate3(ws):
@@ -145,6 +145,33 @@ def test_verify_compares_remote_copies(ws):
     (ws / bad["save_as"]).write_text(json.dumps(remote), encoding="utf-8")
     msgs = [f.message for f in sync.verify(ws)[0]]
     assert any("data.answers" in m for m in msgs) and q.exists()
+
+
+def test_verify_checks_relative_order_only(ws):
+    sync.make_plan(ws)
+    to_gate3(ws)
+    apply_all(ws)
+    recs = {r.key: r for r in payloads.build_records(ws)}
+    items = sync.fetch_list(ws)
+    for item in items:                                   # the site renumbers: 9000 + local order
+        payload = dict(recs[item["key"]].payload)
+        if "order" in payload:
+            payload["order"] = 9000 + payload["order"]
+        path = ws / item["save_as"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(site_full("x", item["arguments"]["id"], payload), ensure_ascii=False),
+                        encoding="utf-8")
+    assert sync.verify(ws)[0] == []
+    one = next(k for k in recs if k.count("/") == 3)
+    parent = next(v for v in recs[one].payload.values() if isinstance(v, str) and v.startswith("$ref:"))
+    steps = sorted((k for k in recs if k.count("/") == 3 and parent in recs[k].payload.values()),
+                   key=lambda k: recs[k].payload["order"])
+    first = next(i for i in items if i["key"] == steps[0])
+    remote = json.loads((ws / first["save_as"]).read_text(encoding="utf-8"))
+    remote["attributes"]["order"] = 99999                # the first step now comes last on the site
+    (ws / first["save_as"]).write_text(json.dumps(remote), encoding="utf-8")
+    found = sync.verify(ws)[0]
+    assert [f.rule for f in found] == ["SV-003"] and found[0].path == steps[1]
 
 
 def test_cli_sync_link_and_plan(ws, capsys):

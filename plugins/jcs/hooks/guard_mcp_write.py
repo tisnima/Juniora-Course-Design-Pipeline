@@ -7,7 +7,7 @@ Always checked:
   G1  multi-choice: data.<locale> must decode to {"choices": [...], "answers": {"<i>": true}}
       (answers as a list marks choice 0 correct on the site; mcp-gaps #4)
   G2  chatbot: initial_message must not be sent (SQL error; x-chatbot-initial-message)
-  G3  code-completion: codes must be a JSON object string {"file": "code with [[blank]]"}
+  G3  code-completion: codes must be a JSON object string {"file": "code with [[blank]] or ((typed))"}
   G4  subsection: every %token% must use a known component prefix
 
 Checked only inside a course workspace (a folder with .jcs/state.json):
@@ -96,6 +96,12 @@ def check_chatbot(tool_input: dict) -> list[str]:
     return []
 
 
+# [[x]] is a button blank, ((x)) a typed blank. A typed blank is a closed pair on one line that
+# does not start with a space, so ordinary code like print((1 + 2) * 3) does not count.
+BUTTON_BLANK = re.compile(r"\[\[.+?\]\]")
+TYPED_BLANK = re.compile(r"\(\((?!\s)[^()\n]+\)\)")
+
+
 def check_code_completion(tool_input: dict) -> list[str]:
     codes = tool_input.get("codes")
     if codes is None:
@@ -108,8 +114,9 @@ def check_code_completion(tool_input: dict) -> list[str]:
         return [f"G3 codes is not valid JSON: {e}"]
     if not isinstance(obj, dict) or not obj or not all(isinstance(v, str) for v in obj.values()):
         return ["G3 codes must map file names to code strings"]
-    if not any("[[" in v and "]]" in v for v in obj.values()):
-        return ["G3 codes has no [[blank]]; a code-completion question needs at least one"]
+    if not any(BUTTON_BLANK.search(v) or TYPED_BLANK.search(v) for v in obj.values()):
+        return ["G3 codes has no blank; a code-completion question needs at least one "
+                "[[button]] or typed ((answer)) blank"]
     return []
 
 
@@ -204,7 +211,9 @@ def main() -> int:
         return 0  # never break the session on malformed hook input
     errors = evaluate(event)
     if errors:
-        sys.stderr.write("jcs guard blocked this juniora-content-mcp write:\n- " + "\n- ".join(errors) + "\n")
+        sys.stderr.write("jcs guard blocked this juniora-content-mcp write:\n- " + "\n- ".join(errors) + "\n"
+                         "If the block is wrong (the site accepts this), record it with /jcs:report-problem "
+                         "and carry on with the course.\n")
         return 2
     return 0
 

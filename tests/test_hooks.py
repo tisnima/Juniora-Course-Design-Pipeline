@@ -85,6 +85,9 @@ def test_chatbot_ok(outside):
     (json.dumps({"main.py": '[[print]]("hi")'}), True),
     ('[[print]]("hi")', False),
     (json.dumps({"main.py": 'print("hi")'}), False),
+    (json.dumps({"index.html": "<((h1))>Hello</h1>"}), True),
+    (json.dumps({"main.py": 'print([[1]], ((2)))'}), True),
+    (json.dumps({"main.py": "print((1 + 2) * 3)"}), False),
     ("{not json", False),
 ])
 def test_cc_codes(outside, codes, ok):
@@ -213,3 +216,12 @@ def test_guard_reads_raw_utf8_persian_input(outside):
     r = subprocess.run([sys.executable, str(PLUGIN / "hooks" / "guard_mcp_write.py")],
                        input=raw, capture_output=True)
     assert r.returncode == 2 and b"G1" in r.stderr
+
+
+# ---- plugin problems (issue #5) ---------------------------------------------------
+def test_guard_block_message_points_to_report_problem(outside, capsys, monkeypatch):
+    import io
+    event = ev(CC, {"slug": "cc", "type": "python", "codes": "{not json"}, outside)
+    monkeypatch.setattr(guard.sys, "stdin", type("S", (), {"buffer": io.BytesIO(json.dumps(event).encode())})())
+    assert guard.main() == 2
+    assert "/jcs:report-problem" in capsys.readouterr().err

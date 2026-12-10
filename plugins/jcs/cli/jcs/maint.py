@@ -128,6 +128,12 @@ def retro_stats(ws: Path) -> Path:
     out += [f"- `{k}`: {v}" for k, v in checklist.most_common(10)] or ["- -"]
     out += ["", "## issue به تفکیک منتقد", ""] + ([f"- {k}: {v}" for k, v in critics.most_common()] or ["- -"])
     out += ["", "## دلیل بازکردن گیت‌ها", ""] + ([f"- {h.get('gate')}: {h.get('reason')}" for h in reopens] or ["- -"])
+    from . import problems
+    unfiled = problems.entries(ws, only_unfiled=True)
+    out += ["", "## مشکل‌های پلاگین که هنوز issue ندارن", ""]
+    out += [f"- #{i['id']} ({i['component']}): {i['what'].splitlines()[0]}" for i in unfiled] or ["- -"]
+    if unfiled:
+        out += ["", "برای هرکدوم `/jcs:report-problem` رو بزن تا پیش‌نویس issue رو ببینی."]
     out += ["", "آیتمی که در چند درس‌نامه تکرار شده، نامزد یه قاعدهٔ lint یا house rule است."]
     p = ws / "reports" / "retro-stats.md"
     p.parent.mkdir(exist_ok=True)
