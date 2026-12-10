@@ -80,7 +80,9 @@ gaps:
     status: open
     problem: >
       Tool docs and the component catalog describe `answers` as an index array ([2]).
-      The site reads it as a map, so an array marks the FIRST choice correct, silently.
+      The site reads it as a map, so an index array marks the FIRST choice correct, silently.
+      Reading is different: the site returns a map whose keys run 0..n as a list of true, so
+      [true] = {"0": true} and is healthy (web-1, checked on the site 2026-12-10).
     workaround: "Always send answers as a map: {\"2\": true}. See skills/comp-multi-choice."
     guard: "hooks/guard_mcp_write.py blocks any multi-choice create/update whose data.answers is a list."
     affected_known:

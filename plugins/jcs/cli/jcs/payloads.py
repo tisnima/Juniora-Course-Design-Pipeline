@@ -65,6 +65,21 @@ def _codes_hash(codes: str) -> str:
     return hashlib.sha256(codes.encode("utf-8")).hexdigest()[:32]
 
 
+def mcq_correct(answers) -> tuple[list[int], bool]:
+    """(correct 0-based indices, broken) from the `answers` the site returns.
+
+    The site is PHP: a map whose keys run 0..n comes back as a list, so {"0": true} is read
+    as [true] and {"0": true, "1": true} as [true, true]. Those are healthy. Only a list of
+    indices ([2]) is broken: the site marks the first choice correct (mcp-gaps #4).
+    """
+    if isinstance(answers, dict):
+        return sorted(int(k) for k, v in answers.items() if v), False
+    answers = answers or []
+    if all(isinstance(x, bool) for x in answers):
+        return [i for i, x in enumerate(answers) if x], False
+    return [int(x) for x in answers], True
+
+
 def component_payload(c: dict) -> tuple[dict, list[str]]:
     """(payload, blocking problems) for one local component YAML."""
     t, slug, blocked = c.get("type"), c.get("slug"), []

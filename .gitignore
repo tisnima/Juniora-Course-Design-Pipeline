@@ -8,3 +8,6 @@ __pycache__/
 .claude/settings.local.json
 2026-12-09-124018-this-session-is-being-continued-from-a-previous-c.txt
 2026-12-09-124225-asset.txt
+
+# VS Code workspace files (personal)
+*.code-workspace

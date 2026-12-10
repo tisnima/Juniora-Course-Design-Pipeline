@@ -17,6 +17,7 @@ from pathlib import Path
 
 import yaml
 
+from .payloads import mcq_correct
 from .spec_lint import Finding
 
 RAW = Path(".jcs") / "export" / "raw"
@@ -75,7 +76,7 @@ def tr(rec: dict, field: str) -> str:
         val = json.loads(raw) if isinstance(raw, str) else raw
     except json.JSONDecodeError:
         return raw or ""
-    return (val or {}).get("fa", "") if isinstance(val, dict) else (raw or "")
+    return val.get("fa") or "" if isinstance(val, dict) else (raw or "")
 
 
 def walk(ws: Path, course_id: int) -> tuple[list[dict], dict]:
@@ -151,14 +152,12 @@ def component_from_site(ttype: str, slug: str, rec: dict) -> dict:
     fb = {k: tr(rec, k) for k in ("correct_answer_text", "wrong_answer_text") if tr(rec, k)}
     if t == "multi_choice":
         data = json.loads(tr(rec, "data") or "{}")
-        answers = data.get("answers") or {}
-        correct = sorted(int(k) for k, v in answers.items() if v) if isinstance(answers, dict) \
-            else [int(x) for x in answers]
+        correct, broken = mcq_correct(data.get("answers"))
         out |= {"title": tr(rec, "title"), "choices": data.get("choices") or [], "correct": correct,
                 "is_multi": bool(data.get("is_multi", data.get("is_multiple", False))),
                 "force_ltr_choices": bool(a.get("force_ltr_choices")), "description": tr(rec, "description"), **fb}
-        if isinstance(answers, list):
-            out["_site_answers_was_list"] = True        # the mcp-gaps #4 bug on the live site
+        if broken:
+            out["_site_answers_index_list"] = True      # the mcp-gaps #4 bug on the live site
     elif t == "code_completion":
         codes = a.get("codes")
         out |= {"cc_type": a.get("type") or "python", "codes": json.loads(codes) if isinstance(codes, str) else codes,
@@ -239,9 +238,9 @@ def build(ws: Path, course_id: int) -> tuple[list[Finding], Path]:
                             continue
                         ids[f"comp:{local_t}:{slug}"] = rec["id"]
                         comp = component_from_site(ttype, slug, rec)
-                        if comp.pop("_site_answers_was_list", False):
+                        if comp.pop("_site_answers_index_list", False):
                             findings.append(Finding("EX-002", "error", f"comp:{slug}",
-                                                    "MCQ answers stored as a list on the site: the site marks the "
+                                                    "MCQ answers stored as an index list on the site: the site marks the "
                                                     "first choice correct (mcp-gaps #4)"))
                         (d / "components" / f"{slug}.yaml").write_text(
                             yaml.safe_dump(comp, allow_unicode=True, sort_keys=False), encoding="utf-8")

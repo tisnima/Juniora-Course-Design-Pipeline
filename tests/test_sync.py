@@ -227,3 +227,37 @@ def test_export_flags_mcq_answers_stored_as_list(site):
     raw(site, "comp-multi_choice_question-6489", rec(6489, title="t", description="d", data=data))
     findings, _ = export.build(site, 72)
     assert any(f.rule == "EX-002" for f in findings)
+
+
+@pytest.mark.parametrize("answers, correct, broken", [
+    ({"2": True}, [2], False), ({"0": True, "3": True}, [0, 3], False), ({"0": True, "1": False}, [0], False),
+    ([True], [0], False), ([True, True, True], [0, 1, 2], False), ([False, True], [1], False),
+    ([2], [2], True), ([0], [0], True), (None, [], False),
+])
+def test_mcq_correct_reads_every_site_shape(answers, correct, broken):
+    assert payloads.mcq_correct(answers) == (correct, broken)
+
+
+def test_export_reads_true_list_as_first_choices(site):
+    """PHP returns {"0": true} as [true]: healthy, and the first choice is the correct one."""
+    raw(site, "list-multi_choice_question-et1homework", {"items": [{"id": 6489, "slug": "et1homework"}]})
+    data = json.dumps({"choices": ["a", "b"], "answers": [True]})
+    raw(site, "comp-multi_choice_question-6489", rec(6489, title="t", description="d", data=data))
+    findings, _ = export.build(site, 72)
+    assert not [f for f in findings if f.rule == "EX-002"]
+    q = yaml.safe_load((site / "content/c01/l01/components/et1homework.yaml").read_text(encoding="utf-8"))
+    assert q["correct"] == [0]
+
+
+def test_compare_accepts_true_list_but_not_a_different_answer():
+    def data(answers):
+        return json.dumps({"choices": ["a", "b"], "answers": answers})
+    local = {"data": {"fa": data({"0": True})}}
+    assert sync.compare(local, {"translations": {"data": {"fa": data([True])}}}) == []
+    for other in ([0], [1], {"1": True}, [True, True]):
+        assert sync.compare(local, {"translations": {"data": {"fa": data(other)}}})
+
+
+def test_tr_reads_null_persian_as_empty():
+    assert export.tr({"translations": {"description": []}, "attributes": {"description": '{"fa":null}'}},
+                     "description") == ""

@@ -31,7 +31,9 @@ description: >
 - The PreToolUse hook blocks array answers, out-of-range indices, `false` values and
   single-answer questions with ≠ 1 correct index. Correct the payload; do not bypass.
 - After writing, re-read with `get-assignment-item-multi-choice-question-full-tool`
-  and check `data.fa` came back as a map. Reference record with the right form: id 229.
+  and check the correct indices in `data.fa`. When they run from 0, the site returns a list
+  of `true`: `[true]` = `{"0": true}`, `[true, true]` = `{"0": true, "1": true}`. That is
+  healthy; a list of numbers is not. Reference record with the map form: id 229.
 
 Full create payload:
 ```json

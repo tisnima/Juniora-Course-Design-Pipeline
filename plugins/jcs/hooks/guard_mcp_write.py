@@ -63,9 +63,12 @@ def check_mcq(tool_input: dict) -> list[str]:
             errors.append(f"G1 data.{loc}.choices must be a list of at least 2 choices")
             choices = choices if isinstance(choices, list) else []
         if isinstance(answers, list):
+            # [true, true] is how the site returns {"0": true, "1": true}; [2] is a list of indices
+            idx = [i for i, x in enumerate(answers) if x] if all(isinstance(x, bool) for x in answers) else answers
+            example = json.dumps({str(i): True for i in idx or [0]})
             errors.append(
-                f"G1 data.{loc}.answers is a list {answers!r}. The site reads it as a map and would mark "
-                f"choice 0 correct. Send a map instead, e.g. {{\"{answers[0] if answers else 0}\": true}} "
+                f"G1 data.{loc}.answers is a list {answers!r}. A list of indices makes the site mark "
+                f"choice 0 correct. Send a map instead, e.g. {example} "
                 "(see skills/comp-multi-choice).")
             continue
         if not isinstance(answers, dict) or not answers:
