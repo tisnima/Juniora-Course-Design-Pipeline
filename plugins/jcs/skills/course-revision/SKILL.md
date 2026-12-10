@@ -12,9 +12,9 @@ description: >
 
 # Revising a live course
 
-Stages (mode `revise`): intake → export → audit → change-spec → spec (gate 0) →
-product-fit → blueprint (gate 1) → pilot (gate 2) → production → review → course-qa →
-sync-plan (gate 3) → apply-verify → retro. Command: `/jcs:revise`.
+Stages (mode `revise`): intake → export → audit → change-spec → spec →
+product-fit → blueprint (plan gate) → pilot (sample gate) → production → review → course-qa →
+sync-plan (publish gate) → apply-verify → retro. Command: `/jcs:revise`.
 
 ## Export
 `exporter` reads the course (relations → full records → components by slug) into

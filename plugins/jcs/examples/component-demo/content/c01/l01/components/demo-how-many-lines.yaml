@@ -1,0 +1,13 @@
+type: completion
+slug: demo-how-many-lines
+outcome: O1
+assesses: [print]
+title: چند خط؟
+content: این کد ____ خط روی صفحه می‌نویسه.
+answers:
+- regex: ^\s*(۳|3|سه)\s*(تا)?\s*$
+  positive: ['3', '۳', سه, ' 3', '3 ', '۳ ', سه تا, 3تا, ۳ تا, ' سه ']
+  negative: ['2', '۱', دو]
+description: هر print یه خط می‌نویسه و این کد ۳ تا print داره.
+correct_answer_text: آره، ۳ خط.
+wrong_answer_text: تعداد print ها رو بشمار.

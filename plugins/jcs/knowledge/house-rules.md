@@ -4,7 +4,21 @@ Dated decisions from people. They override every skill default. Newest first.
 Format: `- YYYY-MM-DD [source] rule (why)`. When a rule can be checked by a
 machine, turn it into a lint/guard rule and note the rule id here.
 
-- 2026-11-30 [user] Four gates, not three: gate 0 = spec review (spec.md) before any blueprint work.
+- 2026-12-10 [user] Courses built with the agents are tried in track `agent-playground`
+  (id 22) and every course there stays **disabled**. Tech team: a disabled course is hidden
+  from learners but is on the site, visible to admins (also on a phone) and counted in
+  Metabase. Enforced: manual-steps.md.
+- 2026-12-10 [user] Lesson previews use the site font Dana (DanaFaNum); `jcs preview` copies
+  the installed font into the private preview folder.
+- 2026-12-10 [user] Three gates: «طرح دوره» (spec + blueprint on one page, blueprint.md),
+  «درس نمونه» (with the phone preview), «انتشار». Replaces the 2026-11-30 four-gate rule
+  (spec and blueprint were reviewed twice). Plan and sample can be approved by a chat reply;
+  publish only with `/jcs:approve publish`. Enforced: `state approve --via chat`.
+- 2026-12-10 [user] Everything the human reads is plain spoken Persian with no internal
+  codes (R17, SPEC-016, O1, c01/l03, slugs), and each gate page opens with ≤ 5 questions
+  for the human, each with a recommendation (`.jcs/questions.yaml`). Details live in
+  separate files the human does not have to read (why: long English decision logs made
+  the gates impossible to judge).
 
 ## Defaults set when the plan was approved (2026-11-29)
 - 2026-11-29 [plan] Emoji: max 1 per teaching paragraph, only at its end; 0 in assessments. (Latest team decision, Git course; overrides the live style guide's 2-3.)

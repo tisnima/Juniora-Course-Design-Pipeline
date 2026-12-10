@@ -25,7 +25,7 @@ content/c01/l01/components/<slug>.yaml one stub per planned component
 content/c01/l01/media.md               media briefs from the blueprint
 ```
 Every stub has `TODO`. Replace all of them. Never rename a file or a slug, never add or
-drop a step: the blueprint (approved at gate 1) is the contract. If a step truly does not
+drop a step: the blueprint (approved at the plan gate) is the contract. If a step truly does not
 work, write why in `.jcs/decisions.md` and tell the orchestrator; do not change structure alone.
 
 Step file:

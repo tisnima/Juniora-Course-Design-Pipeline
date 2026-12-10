@@ -1,0 +1,16 @@
+type: multi_choice
+slug: demo-many-right
+outcome: O1
+assesses: [print]
+title: "کدوم خط‌ها بدون خطا یه پیام نشون می‌دن؟ همهٔ جواب‌های درست رو انتخاب کن."
+choices:
+- 'print("صبح بخیر")'
+- 'print("۱۲۳")'
+- 'Print("سلام")'
+- 'print("شب بخیر)'
+correct: [0, 1]
+is_multi: true
+force_ltr_choices: true
+description: "دو خط اول درستن. پایتون بین حرف بزرگ و کوچیک فرق می‌ذاره، پس Print کار نمی‌کنه؛ خط آخر هم گیومهٔ بسته نداره."
+correct_answer_text: "دقیقاً! هر دو تا رو پیدا کردی."
+wrong_answer_text: "حرف اول دستور و گیومه‌های دو طرف متن رو با دقت ببین."

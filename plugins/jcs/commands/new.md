@@ -60,8 +60,13 @@ Follow skill `jcs-pipeline`. Concretely:
    `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" spec render "<folder>/spec.yaml"` (writes spec.md).
    If the brief asks for a different production order («ترتیب ساخت»), set it now with
    `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" state production --by … --order "…" --path "<folder>"`
-   (skill `jcs-pipeline` → «Production order») and mention it at gate 0.
-4. Commit the workspace (`git add -A && git commit -m "jcs: spec ready for gate 0"`
-   inside the workspace repo; video/audio/zip in inputs/ are git-ignored on purpose).
-5. Present gate 0 exactly as described in skill `jcs-pipeline` («Presenting a gate») and
-   **stop**. Do not start the blueprint: it begins only after `/jcs:approve spec`.
+   (skill `jcs-pipeline` → «Production order») and mention it at the plan gate.
+4. Commit the workspace (`git add -A && git commit -m "jcs: spec ready"` inside the
+   workspace repo; video/audio/zip in inputs/ are git-ignored on purpose). There is no gate
+   here: tell the human in one line that the spec is ready and the plan is being drawn.
+5. `state set-stage product-fit`, then `blueprint`: spawn `course-architect` as skill
+   `jcs-pipeline` says. It writes `.jcs/questions.yaml` (the plan questions, plain Persian,
+   ≤ 5). Verify `blueprint lint` exits 0, run `blueprint render`, commit
+   (`jcs: plan ready`).
+6. Present the plan gate exactly as described in skill `jcs-pipeline` («Presenting a gate»)
+   and **stop**. The pilot starts only after the human approves the plan.

@@ -14,6 +14,9 @@ description: >
 Glossary first: `glossary()` of the Metabase MCP (definitions of started, completed,
 churned override your reading). Churned = no progress anywhere for 30+ days.
 
+Courses in track `agent-playground` (id 22) are disabled trials: their rows are admin and
+test views, not learners. Never use them as evidence or mix them into track numbers.
+
 ## Pull (analyst agent)
 For each card run `run_saved_question` with `parameters: [{id: "course", value: "<slug>"}]`
 and `row_limit: 2000`, then save the result verbatim and import it:

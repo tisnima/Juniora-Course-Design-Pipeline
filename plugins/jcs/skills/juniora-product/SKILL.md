@@ -35,8 +35,9 @@ teachers). Tracks have `available_for_role` flags; most live tracks are student-
 | 18 | hack-1 | هک و امنیت | hooded figure (not in J-Kit yet) | starter (201) + 1-6 |
 | 19 | Financial-Literacy | سواد مالی | Finance (wallet) | starter (200) + 1-4 |
 
-Hidden but useful: **8 `playground` (زمین بازی)**: test courses and CodeBattle;
-the only place to try writes. 13 `code-up-micro`: earlier micro version of Python.
+Hidden but useful: **22 `agent-playground`**: where courses built with the jcs agents
+are tried; every course in it stays disabled (admins still see it; Metabase counts it).
+**8 `playground` (زمین بازی)**: older test courses and CodeBattle. 13 `code-up-micro`: earlier micro version of Python.
 17 `quera`: archived imports. Full list with ids, slugs and enabled flags:
 `knowledge/catalog.snapshot.json` (refresh: `cli/run.py catalog refresh`).
 

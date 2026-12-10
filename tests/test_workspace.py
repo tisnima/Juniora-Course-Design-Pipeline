@@ -22,18 +22,16 @@ def test_init_twice_fails(ws):
         init_workspace(ws, git=False)
 
 
-def test_cannot_skip_spec_gate(ws):
+def test_spec_flows_into_the_blueprint_without_a_gate(ws):
     set_stage(ws, "spec")
-    with pytest.raises(StateError, match="spec"):
-        set_stage(ws, "product-fit")
-
-
-def test_cannot_skip_blueprint_gate(ws):
-    set_stage(ws, "spec")
-    approve_gate(ws, "spec")
+    set_stage(ws, "product-fit")
     set_stage(ws, "blueprint")
-    with pytest.raises(StateError, match="blueprint"):
-        set_stage(ws, "production")
+
+
+def test_cannot_skip_plan_gate(ws):
+    set_stage(ws, "blueprint")
+    with pytest.raises(StateError, match="plan"):
+        set_stage(ws, "pilot")
 
 
 def test_gate_only_at_its_stage(ws):
@@ -42,30 +40,41 @@ def test_gate_only_at_its_stage(ws):
 
 
 def test_full_gate_walk(ws):
-    set_stage(ws, "spec")
-    approve_gate(ws, "spec")
     set_stage(ws, "blueprint")
-    approve_gate(ws, "blueprint", "OK با یک تغییر")
+    approve_gate(ws, "plan", "OK با یک تغییر", via="chat")
     set_stage(ws, "pilot")
-    approve_gate(ws, "pilot")
+    approve_gate(ws, "نمونه", via="chat")          # Persian alias
     set_stage(ws, "sync-plan")
     with pytest.raises(StateError):
         set_stage(ws, "apply-verify")
+    with pytest.raises(StateError, match="live site"):
+        approve_gate(ws, "publish", via="chat")    # publishing needs the explicit command
     approve_gate(ws, "publish")
     st = set_stage(ws, "apply-verify")
-    assert st["gates"]["publish"]["approved"]
+    assert st["gates"]["publish"]["approved"] and st["gates"]["plan"]["via"] == "chat"
     assert "OK با یک تغییر" in (ws / ".jcs" / "decisions.md").read_text(encoding="utf-8")
 
 
-def test_old_state_without_spec_gate_is_migrated(ws):
+@pytest.mark.parametrize("old", ["spec", "blueprint"])
+def test_old_gate_names_mean_plan(ws, old):
+    set_stage(ws, "blueprint")
+    assert approve_gate(ws, old)["gates"]["plan"]["approved"]
+
+
+def test_old_four_gate_state_is_migrated(ws):
     import json
     p = ws / ".jcs" / "state.json"
     st = json.loads(p.read_text(encoding="utf-8"))
-    del st["gates"]["spec"]
-    st["stage"] = "product-fit"           # a v0.2 course already past spec
+    st["gates"] = {"spec": {"approved": False, "at": None, "note": ""},
+                   "blueprint": {"approved": True, "at": "2026-11-30", "note": ""},
+                   "pilot": {"approved": False, "at": None, "note": ""},
+                   "publish": {"approved": False, "at": None, "note": ""}}
+    st["stage"] = "pilot"                 # a 0.11 course waiting at the pilot gate
     p.write_text(json.dumps(st), encoding="utf-8")
-    assert load_state(ws)["gates"]["spec"]["approved"] is False
-    set_stage(ws, "blueprint")            # moving forward from past the gate still works
+    gates = load_state(ws)["gates"]
+    assert list(gates) == ["plan", "pilot", "publish"] and gates["plan"]["approved"]
+    approve_gate(ws, "pilot")
+    set_stage(ws, "production")
 
 
 def test_revise_mode_has_audit_stages(tmp_path):
@@ -79,15 +88,13 @@ def test_status_says_who_is_waited_on(ws):
     from jcs.workspace import status_text
     assert "AGENT" in status_text(ws)
     set_stage(ws, "spec")
-    assert "AGENT: Prepare spec.md" in status_text(ws)
-    (ws / "spec.md").write_text("# spec", encoding="utf-8")
-    assert "HUMAN: Gate 0" in status_text(ws)
-    approve_gate(ws, "spec")
+    assert "AGENT: Write spec.yaml" in status_text(ws)
     set_stage(ws, "blueprint")
     assert "AGENT: Prepare blueprint.md" in status_text(ws)
     (ws / "blueprint.md").write_text("# bp", encoding="utf-8")
-    assert "HUMAN: Gate 1" in status_text(ws)
-    approve_gate(ws, "blueprint")
+    assert "HUMAN: Plan gate" in status_text(ws)
+    assert "plan (طرح دوره) …" in status_text(ws)
+    approve_gate(ws, "plan")
     assert "approved" in status_text(ws)
 
 
@@ -104,65 +111,63 @@ def _age(path, seconds):
 def _to_pilot(ws):
     set_stage(ws, "spec")
     (ws / "spec.md").write_text("# spec", encoding="utf-8")
-    approve_gate(ws, "spec")
     set_stage(ws, "blueprint")
     (ws / "blueprint.md").write_text("# bp", encoding="utf-8")
-    approve_gate(ws, "blueprint")
+    approve_gate(ws, "plan")
     set_stage(ws, "pilot")
     for f in ("spec.md", "blueprint.md"):
         _age(ws / f, 60)
 
 
-def test_reopen_spec_revokes_it_and_later_gates(ws):
+def test_reopen_plan_revokes_it_and_later_gates(ws):
     from jcs.workspace import reopen_gate
     _to_pilot(ws)
-    st, built_on = reopen_gate(ws, "spec", "سن مخاطب ۱۰ تا ۱۴ بشه")
-    assert st["stage"] == "spec"
+    st, built_on = reopen_gate(ws, "plan", "سن مخاطب ۱۰ تا ۱۴ بشه")
+    assert st["stage"] == "blueprint"
     assert not any(v["approved"] for v in st["gates"].values())
     assert {"spec.md", "blueprint.md"} <= set(built_on)
     assert "سن مخاطب ۱۰ تا ۱۴ بشه" in (ws / ".jcs" / "decisions.md").read_text(encoding="utf-8")
     assert st["history"][-1]["event"] == "reopen"
-    with pytest.raises(StateError, match="spec"):
-        set_stage(ws, "product-fit")        # cannot walk forward on the old approval
+    with pytest.raises(StateError, match="plan"):
+        set_stage(ws, "pilot")              # cannot walk forward on the old approval
 
 
 def test_reopen_later_gate_keeps_earlier_ones(ws):
     from jcs.workspace import reopen_gate
     _to_pilot(ws)
-    st, _ = reopen_gate(ws, "blueprint", "فصل ۲ کوتاه‌تر")
-    assert st["stage"] == "blueprint"
-    assert st["gates"]["spec"]["approved"] and not st["gates"]["blueprint"]["approved"]
+    approve_gate(ws, "pilot")
+    set_stage(ws, "production")
+    st, _ = reopen_gate(ws, "pilot", "لحن خودمونی‌تر")
+    assert st["stage"] == "pilot"
+    assert st["gates"]["plan"]["approved"] and not st["gates"]["pilot"]["approved"]
 
 
 def test_stale_deliverable_blocks_approval_until_rewritten(ws):
     from jcs.workspace import reopen_gate, stale_gates, status_text
     _to_pilot(ws)
-    reopen_gate(ws, "spec", "تغییر سن")
-    assert stale_gates(ws) == ["spec", "blueprint"]
+    reopen_gate(ws, "spec", "تغییر سن")     # old name still works
+    assert stale_gates(ws) == ["plan"]
     text = status_text(ws)
-    assert "Stale:  spec.md, blueprint.md" in text and "spec ↺" in text
-    assert "AGENT: Gate spec was reopened (تغییر سن)" in text
+    assert "Stale:  blueprint.md" in text and "plan (طرح دوره) ↺" in text
+    assert "AGENT: Gate plan was reopened (تغییر سن)" in text
     with pytest.raises(StateError, match="older than the reopen"):
-        approve_gate(ws, "spec")
-    (ws / "spec.md").write_text("# spec v2", encoding="utf-8")
-    _age(ws / "spec.md", -5)
-    assert "HUMAN: Gate 0" in status_text(ws)
-    approve_gate(ws, "spec")
-    set_stage(ws, "blueprint")
-    assert stale_gates(ws) == ["blueprint"]
-    with pytest.raises(StateError, match="older than the reopen"):
-        approve_gate(ws, "blueprint")
+        approve_gate(ws, "plan")
+    (ws / "blueprint.md").write_text("# bp v2", encoding="utf-8")
+    _age(ws / "blueprint.md", -5)
+    assert "HUMAN: Plan gate" in status_text(ws)
+    approve_gate(ws, "plan")
+    assert stale_gates(ws) == []
 
 
 def test_reopen_needs_reason_and_a_reached_gate(ws):
     from jcs.workspace import reopen_gate
     with pytest.raises(StateError, match="before gate"):
-        reopen_gate(ws, "blueprint", "x")
-    set_stage(ws, "spec")
+        reopen_gate(ws, "plan", "x")
+    set_stage(ws, "blueprint")
     with pytest.raises(StateError, match="already open"):
-        reopen_gate(ws, "spec", "x")
+        reopen_gate(ws, "plan", "x")
     with pytest.raises(StateError, match="reason"):
-        reopen_gate(ws, "spec", "  ")
+        reopen_gate(ws, "plan", "  ")
     with pytest.raises(StateError, match="Unknown gate"):
         reopen_gate(ws, "nope", "x")
 
@@ -172,9 +177,9 @@ def test_cli_reopen_prints_and_errors_cleanly(ws, capsys):
     _to_pilot(ws)
     assert main(["state", "reopen", "pilot", "--path", str(ws)]) == 2
     assert "error:" in capsys.readouterr().err
-    assert main(["state", "reopen", "blueprint", "--note", "کوتاه‌تر", "--path", str(ws)]) == 0
+    assert main(["state", "reopen", "طرح", "--note", "کوتاه‌تر", "--path", str(ws)]) == 0
     out = capsys.readouterr().out
-    assert "back at stage 'blueprint'" in out and "Revoked: blueprint, pilot, publish" in out
+    assert "back at stage 'blueprint'" in out and "Revoked: plan, pilot, publish" in out
 
 
 # --- production order ------------------------------------------------------------

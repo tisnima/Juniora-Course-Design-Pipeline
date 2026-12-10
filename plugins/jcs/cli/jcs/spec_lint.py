@@ -419,9 +419,11 @@ def _course_label(slug) -> str:
 
 
 def render_markdown(spec: dict, findings: list[Finding], decisions: str = "") -> str:
-    """Gate 0 view of spec.yaml: one page a human can approve or correct."""
+    """Details of spec.yaml (spec.md). The human approves the plan page (blueprint.md); this is
+    the reference behind it."""
     g = lambda *k: _Ctx(spec, {}, {}).get(*k)  # noqa: E731
-    lines = [f"# Spec: {g('meta', 'title')}", "",
+    lines = [f"# جزئیات اسپک: {g('meta', 'title')}", "",
+             "صفحهٔ تأیید، `blueprint.md` (طرح دوره) است؛ این فایل فقط مرجع جزئیاته.", "",
              f"- مسیر: `{g('meta', 'track_slug')}` · سطح: {g('meta', 'level')} · نقش: {g('meta', 'role')} · "
              f"slug: `{g('meta', 'slug')}`",
              f"- مخاطب: {g('audience', 'age_min')} تا {g('audience', 'age_max')} سال · کانال: "
@@ -443,7 +445,7 @@ def render_markdown(spec: dict, findings: list[Finding], decisions: str = "") ->
               "## ساختار و اهداف عددی", "",
               f"- {g('structure', 'chapters')} فصل، درس در هر فصل: {_join(g('structure', 'lessons_per_chapter'))}، "
               f"هر درس {g('structure', 'minutes_per_lesson')} دقیقه",
-              f"- درس‌های pilot (گیت ۲): {_join(g('structure', 'pilot')) if g('structure', 'pilot') else 'ایجنت انتخاب می‌کنه'}",
+              f"- درس نمونه: {_join(g('structure', 'pilot')) if g('structure', 'pilot') else 'ایجنت انتخاب می‌کنه'}",
               f"- کل زیربخش‌ها: {g('targets', 'steps_total')} · زیربخش در هر بخش: {_rng(g('targets', 'subsections_per_section'))} · "
               f"مفهوم جدید در هر درس ≤ {g('targets', 'new_concepts_per_lesson_max')}",
               f"- first-try هدف: {_rng(g('targets', 'first_try_target'))} · تحمل: ±{g('targets', 'tolerance')}",
@@ -486,7 +488,7 @@ def render_markdown(spec: dict, findings: list[Finding], decisions: str = "") ->
     else:
         lines.append("- (هیچ فایلی نیست)")
     picked = [ln for ln in decisions.splitlines() if re.match(r"^- \d{4}-\d{2}-\d{2} spec:", ln)]
-    lines += ["", "## تصمیم‌هایی که ایجنت خودش گرفت (برای بازبینی)", ""]
+    lines += ["", "## تصمیم‌های ثبت‌شده هنگام نوشتن اسپک", ""]
     lines += picked or ["- (هیچ)"]
     return "\n".join(lines) + "\n"
 

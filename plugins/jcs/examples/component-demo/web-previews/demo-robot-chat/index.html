@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ربات</title>
+<style>
+body{margin:0;font-family:"DanaFaNum","Dana-FaNum",Tahoma,sans-serif;background:#f6f6f6;display:flex;flex-direction:column;align-items:center;padding:16px;gap:12px}
+.bot{font-size:64px;transition:transform .3s}.bot.talk{transform:scale(1.15) rotate(-6deg)}
+.bubble{background:#fff;border-radius:16px 16px 16px 4px;padding:12px 16px;min-height:24px;box-shadow:0 2px 6px #0001;max-width:280px;text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button{font-family:inherit;font-size:14px;border:1px solid #6fb51f;background:#a0e747;border-radius:20px;padding:8px 14px;box-shadow:0 2px 0 #6fb51f;cursor:pointer}
+</style></head><body>
+<div class="bot" id="bot">🤖</div>
+<div class="bubble" id="say">یه دکمه رو بزن!</div>
+<div class="row">
+<button data-t="سلام! من ربات تو هستم.">سلام کن</button>
+<button data-t="چرا کامپیوتر سرما نمی‌خوره؟ چون ویندوزش بسته‌ست! 😄">جوک بگو</button>
+<button data-t="یادت نره امروز آب بخوری! 💧">یادآوری کن</button>
+</div>
+<script>
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{const bot=document.getElementById('bot');
+document.getElementById('say').textContent=b.dataset.t;bot.classList.add('talk');setTimeout(()=>bot.classList.remove('talk'),300)});
+</script></body></html>

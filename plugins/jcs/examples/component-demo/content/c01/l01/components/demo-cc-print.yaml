@@ -1,0 +1,19 @@
+type: code_completion
+slug: demo-cc-print
+outcome: O1
+assesses: [print]
+title: "کاری کن ربات بگه «سلام دوست من!»"
+cc_type: python
+codes:
+  main.py: '[[print]]([["سلام دوست من!"]])'
+extra_buttons:
+- show
+- سلام دوست من!
+show_preview: true
+expected_output: 'سلام دوست من!
+
+  '
+correct_answer_text: "آفرین! ربات‌ت حرف زد."
+wrong_answer_text: "دستور نشون دادن print است و متن باید بین گیومه باشه."
+common_mistakes:
+- show

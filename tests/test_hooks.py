@@ -116,8 +116,7 @@ def test_workspace_blocks_before_gate3(ws):
 
 
 def _to_publish(ws):
-    for stage, gate in (("spec", "spec"), ("blueprint", "blueprint"), ("pilot", "pilot"),
-                        ("sync-plan", "publish")):
+    for stage, gate in (("blueprint", "plan"), ("pilot", "pilot"), ("sync-plan", "publish")):
         set_stage(ws, stage)
         approve_gate(ws, gate)
 
@@ -127,7 +126,7 @@ def test_workspace_allows_after_gate3(ws):
     assert guard.evaluate(ev(MCQ, {"slug": "q1", "data": mcq_data({"0": True})}, ws)) == []
 
 
-@pytest.mark.parametrize("gate", ["spec", "publish"])
+@pytest.mark.parametrize("gate", ["plan", "publish"])
 def test_reopened_gate_blocks_writes_again(ws, gate):
     from jcs.workspace import reopen_gate
     _to_publish(ws)

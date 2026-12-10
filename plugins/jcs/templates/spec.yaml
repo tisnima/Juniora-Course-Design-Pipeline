@@ -48,7 +48,7 @@ structure:
   microlearning: true       # R3: همیشه true، مگر درس مرجع
   max_subsections_per_section: 8
   certificate_rule: "complete-100"
-  pilot: []                 # درس(هایی) که اول ساخته می‌شن و در گیت ۲ بررسی‌شون می‌کنی.
+  pilot: []                 # درس(هایی) که اول ساخته می‌شن و در گیت «درس نمونه» بررسی‌شون می‌کنی.
                             # مثل: ["درس اول", "درس پروژهٔ فصل ۲"] یا ["c01/l03"]. خالی = ایجنت انتخاب می‌کنه
 
 narrative_engagement:
@@ -95,7 +95,7 @@ media:
   brand_constraints: []
 
 # هر فایلی که در پوشهٔ inputs/ دوره گذاشتی (راهنما: inputs/README.md).
-# ایجنت این فهرست رو پر می‌کنه. تو در گیت ۰ بررسیش می‌کنی.
+# ایجنت این فهرست رو پر می‌کنه. تو در گیت «طرح دوره» بررسیش می‌کنی.
 inputs: []
 #  - file: inputs/intro.mp4   # مسیر نسبت به پوشهٔ دوره
 #    kind: video              # image | video | audio | document | text | spec | data | code | archive | other

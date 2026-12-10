@@ -1,6 +1,6 @@
 ---
-description: Reopen a human gate (spec | blueprint | pilot | publish) that was already approved, to change that decision; revokes it and every later gate.
-argument-hint: "<spec|blueprint|pilot|publish> <reason / what should change>"
+description: Reopen a human gate (plan | pilot | publish) that was already approved, to change that decision; revokes it and every later gate.
+argument-hint: "<plan|pilot|publish> <reason / what should change>"
 disable-model-invocation: true
 ---
 
@@ -14,7 +14,7 @@ If the reason is empty, ask for it in one line and stop.
 2. Run `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" state reopen <gate> --note "<reason>" --path .`
    (it fails if the course has not reached that gate yet; show the error and stop).
 3. Commit (`git commit -am "jcs: gate <gate> reopened"` after `git add -A`).
-4. Tell the human in 4-6 lines: back at which stage, which gates were revoked, which
+4. Tell the human in 4-6 lines of plain Persian: back at which stage, which gates were revoked, which
    files were built on the old decision (from the CLI output), and that nothing was
    deleted and nothing on the site changed.
 5. Apply the change as skill `jcs-pipeline` → «Reopened gates» says: smallest edit to the

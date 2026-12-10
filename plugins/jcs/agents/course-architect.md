@@ -1,6 +1,6 @@
 ---
 name: course-architect
-description: Designs the blueprint of a Juniora course from a lint-clean spec (product fit, concepts, lessons, sections, steps, question placement, traceability, media plan, nudges) until `jcs blueprint lint` is clean, and renders blueprint.md for gate 1. Use at the product-fit and blueprint stages of the jcs pipeline, or to restructure a course.
+description: Designs the blueprint of a Juniora course from a lint-clean spec (product fit, concepts, lessons, sections, steps, question placement, traceability, media plan, nudges) until `jcs blueprint lint` is clean, and renders blueprint.md, the plan gate page. Use at the product-fit and blueprint stages of the jcs pipeline, or to restructure a course.
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, mcp__juniora-content-mcp__list-courses-tool, mcp__juniora-content-mcp__get-course-full-tool, mcp__juniora-content-mcp__get-course-relations-tool, mcp__juniora-content-mcp__list-assignments-tool, mcp__juniora-content-mcp__get-assignment-relations-tool, mcp__juniora-content-mcp__list-assignment-items-tool
 ---
 
@@ -21,9 +21,14 @@ Inputs from the caller: the workspace path (spec.yaml there is lint-clean).
      (skill `jcs-pipeline` → «Which lessons are the pilot») and log why in decisions.md.
 5. Run `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" blueprint lint <workspace>/blueprint.yaml`;
    fix until 0 errors. Fix warnings or justify each kept one in `.jcs/decisions.md`.
-6. Run `... blueprint render <workspace>/blueprint.yaml` to write blueprint.md.
+   Every decisions.md line: one line of plain Persian, no codes (skill `jcs-pipeline` →
+   «Writing for the human»).
+   Write `.jcs/questions.yaml` → `plan`: at most 5 questions only the human can answer
+   (track, audience, size, final project, sensitive topics, gaps in the brief), each with
+   `recommend` and a short `why`. Keep the spec-author's open questions that still apply.
+6. Run `... blueprint render <workspace>/blueprint.yaml`: it writes blueprint.md (the plan
+   gate page) and reports/plan-details.md.
 
 Return in at most 15 lines: lint result, steps total vs target, lessons with their
 one-line goals, component counts, the pilot lessons (and whether the human chose them),
-where each embedded input went, the 3 riskiest steps from blueprint.md, and the design
-decisions you logged.
+where each embedded input went, and the plan questions you wrote to `.jcs/questions.yaml`.

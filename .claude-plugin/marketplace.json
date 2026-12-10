@@ -11,7 +11,7 @@
       "name": "jcs",
       "source": "./plugins/jcs",
       "description": "Juniora Course Studio: spec-driven course pipeline for juniora-content-mcp.",
-      "version": "0.11.0"
+      "version": "0.12.0"
     }
   ]
 }

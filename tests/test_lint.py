@@ -237,13 +237,15 @@ def test_scaffold_from_blueprint(tmp_path):
 def test_pilot_report_defaults_to_blueprint_pilot_and_takes_several(ws):
     import yaml
     from jcs.report import pilot_report
-    assert "# درس pilot:" in pilot_report(ws).read_text(encoding="utf-8")       # default: first lesson
+    md = pilot_report(ws).read_text(encoding="utf-8")                            # default: first lesson
+    assert md.startswith("# درس نمونه") and "reports/preview/index.html" in md
+    assert (ws / "reports" / "preview" / "c01-l01.html").exists()
     bp = yaml.safe_load((ws / "blueprint.yaml").read_text(encoding="utf-8"))
     bp["pilot"] = ["c01/l01", "c01/l01"]
     (ws / "blueprint.yaml").write_text(yaml.safe_dump(bp, allow_unicode=True), encoding="utf-8")
     md = pilot_report(ws).read_text(encoding="utf-8")
-    assert md.startswith("# pilot: 2 درس") and md.count("## درس pilot:") == 2
-    assert "| `c01/l01` | 0 |" in md
+    assert md.count("## فصل ۱، درس ۱") == 2
+    assert "| ۰ | ۰ |" in md
 
 
 def test_pilot_report(ws):

@@ -23,7 +23,10 @@ Inputs from the caller: the workspace path, and the title / idea / brief / exist
 4. Run `python "${CLAUDE_PLUGIN_ROOT}/cli/run.py" spec lint <workspace>/spec.yaml`
    and fix until it exits 0. Fix warnings, or justify each one you keep in decisions.md.
 5. Every assumption you made (age range, caps you chose) goes into
-   `.jcs/decisions.md` as `- YYYY-MM-DD spec: <decision> (why)`.
+   `.jcs/decisions.md` as `- YYYY-MM-DD spec: <decision> (چون <why>)`: one line, plain
+   Persian, no rule codes or ids (skill `jcs-pipeline` → «Writing for the human»). A choice
+   only the human can make, or one you are unsure of, goes to `.jcs/questions.yaml`
+   under `plan` instead (question, recommend, why).
 
 Return to the caller, in at most 12 lines: lint result (errors/warnings), the outcomes
 (ids + text), steps target, the assumptions you logged, and any question that truly
