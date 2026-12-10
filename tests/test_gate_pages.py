@@ -141,16 +141,3 @@ def test_manual_steps_keep_a_playground_course_disabled(ws):
     assert is_playground(ws)
     md = write_manual_steps(ws, plan).read_text(encoding="utf-8")
     assert "فعال نکن" in md and "غیرفعال بمونه" in md
-
-
-def test_guard_blocks_enabling_in_playground(ws):
-    import importlib.util
-    from conftest import PLUGIN
-    spec = importlib.util.spec_from_file_location("guard", PLUGIN / "hooks" / "guard_mcp_write.py")
-    guard = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(guard)
-    ev = {"tool_name": "mcp__juniora-content-mcp__update-course-tool", "cwd": str(ws),
-          "tool_input": {"id": 1, "is_enabled": True}}
-    assert not any(e.startswith("G7") for e in guard.evaluate(ev))
-    _playground(ws)
-    assert any(e.startswith("G7") for e in guard.evaluate(ev))

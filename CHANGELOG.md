@@ -8,7 +8,7 @@
   use only; `--no-font` to skip) and falls back to the installed names.
 - `examples/component-demo`: one lesson with every component, for checking the preview.
 - Trial track `agent-playground` (id 22): every course in it stays disabled. Manual steps
-  say «فعال نکن», and guard G7 blocks `is_enabled: true` in a playground workspace.
+  say «فعال نکن» instead of the enable list.
   Disabled courses still show in Metabase, so playground data is excluded from evidence.
 
 ## 0.12.0 (2026-12-10), three gates, plain-Persian gate pages, phone preview

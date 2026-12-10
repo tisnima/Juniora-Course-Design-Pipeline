@@ -13,7 +13,6 @@ Always checked:
 Checked only inside a course workspace (a folder with .jcs/state.json):
   G5  writes are allowed only after gate 3 (pre-publish) is approved
   G6  subsection tokens must point to a slug that exists locally or in ledger.json
-  G7  a course in the agent-playground track is never enabled (is_enabled true is blocked)
 """
 from __future__ import annotations
 
@@ -165,21 +164,6 @@ def known_slugs(ws: Path) -> set[str]:
     return slugs
 
 
-PLAYGROUND_TRACK = "agent-playground"
-TRACK_RE = re.compile(r"(?m)^\s*track_slug:\s*[\"']?([A-Za-z0-9_-]+)")
-
-
-def in_playground(ws: Path) -> bool:
-    """True when blueprint.yaml or spec.yaml names the agent-playground track (stdlib only)."""
-    for name in ("blueprint.yaml", "spec.yaml"):
-        f = ws / name
-        if f.is_file():
-            m = TRACK_RE.search(f.read_text(encoding="utf-8", errors="replace"))
-            if m:
-                return m.group(1) == PLAYGROUND_TRACK
-    return False
-
-
 def gate3_approved(ws: Path) -> bool:
     try:
         state = json.loads((ws / ".jcs" / "state.json").read_text(encoding="utf-8"))
@@ -201,10 +185,6 @@ def evaluate(event: dict) -> list[str]:
     if ws is not None and not gate3_approved(ws):
         errors.append(f"G5 workspace {ws.name}: gate 3 (pre-publish) is not approved. Run /jcs:qa and "
                       "/jcs:publish; writes to the live site happen only after /jcs:approve publish.")
-
-    if ws is not None and tool_input.get("is_enabled") in (True, 1, "true", "1") and in_playground(ws):
-        errors.append("G7 this course is in the agent-playground track: it and its records stay disabled "
-                      "(is_enabled must not be true). Admins can see disabled courses.")
 
     if model.endswith("multi-choice-question"):
         errors += check_mcq(tool_input)

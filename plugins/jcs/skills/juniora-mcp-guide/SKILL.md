@@ -24,7 +24,7 @@ Plugin root below is `${CLAUDE_PLUGIN_ROOT}` (= `plugins/jcs` in the repo).
    can be rolled back, and only by staff in the revisions panel.
 2. **No deletes.** Never create throwaway records on the live site. Try courses built with
    the jcs agents in hidden track 22 (`agent-playground`); every course there stays
-   disabled (house rule 2026-12-10, guard G7). Disabled = hidden from learners, but on the
+   disabled (house rule 2026-12-10). Disabled = hidden from learners, but on the
    site, visible to admins (also on a phone) and counted in Metabase.
 3. **New records are DISABLED** and the MCP cannot enable them (gap #9). Enabling is
    a manual step in the staff panel; list it in `reports/manual-steps.md`.

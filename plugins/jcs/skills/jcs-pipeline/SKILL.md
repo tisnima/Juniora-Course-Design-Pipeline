@@ -43,8 +43,7 @@ the `mcp__juniora-content-mcp__*` tools (OAuth); skill `juniora-mcp-guide` has t
 4. **Never write to the site before the publish gate.** The guard hook blocks it anyway.
 5. `knowledge/house-rules.md` and the course's `.jcs/decisions.md` override skill defaults.
 6. **Trial courses go to track `agent-playground`** (id 22) unless the human names another
-   track. A course there is never enabled: the manual steps say so and guard G7 blocks
-   `is_enabled: true`. Admins can open it (also on a phone) for the final look; it shows
+   track. A course there is never enabled: the manual steps say «فعال نکن». Admins can open it (also on a phone) for the final look; it shows
    up in Metabase, so never mix its numbers into playbook evidence.
 7. Gate feedback becomes rules: when a human approves with notes or asks for changes,
    write each point as a course rule in `.jcs/decisions.md`; if it applies to all

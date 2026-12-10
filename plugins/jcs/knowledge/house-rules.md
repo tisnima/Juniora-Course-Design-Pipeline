@@ -7,7 +7,7 @@ machine, turn it into a lint/guard rule and note the rule id here.
 - 2026-12-10 [user] Courses built with the agents are tried in track `agent-playground`
   (id 22) and every course there stays **disabled**. Tech team: a disabled course is hidden
   from learners but is on the site, visible to admins (also on a phone) and counted in
-  Metabase. Enforced: manual-steps.md, guard G7.
+  Metabase. Enforced: manual-steps.md.
 - 2026-12-10 [user] Lesson previews use the site font Dana (DanaFaNum); `jcs preview` copies
   the installed font into the private preview folder.
 - 2026-12-10 [user] Three gates: «طرح دوره» (spec + blueprint on one page, blueprint.md),
